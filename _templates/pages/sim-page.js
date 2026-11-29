@@ -35,7 +35,7 @@ function SimPage({ root = '../' } = {}) {
   <script defer src="${r}sim/vendor/scratch-blocks/messages-ca.js"></script>
   <script defer src="${r}sim/codey-native-blocks.js?v=5"></script>
   <script defer src="${r}sim/scene-3d.js?v=23"></script>
-  <script defer src="${r}sim/codey.js?v=17"></script>
+  <script defer src="${r}sim/codey.js?v=21"></script>
   <link rel="stylesheet" href="${r}sim/spike.css?v=12">
   <script defer src="${r}sim/spike-engine.js?v=12"></script>
   <script defer src="${r}sim/spike-projects.js?v=6"></script>

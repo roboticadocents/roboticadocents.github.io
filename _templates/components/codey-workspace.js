@@ -1,74 +1,96 @@
 'use strict';
 const {ViewControls,Preview3D}=require('./sim-view');
-const { icon } = require('../../sim/codey-blocks');
+const { COLORS } = require('../../sim/codey-engine');
+const colourLabels = {black:'Negre', white:'Blanc', red:'Roig', green:'Verd', blue:'Blau', yellow:'Groc', cyan:'Cian', purple:'Morat'};
+function sceneButton(attribute, label, path, pressed) {
+  const state = pressed === undefined ? '' : ` aria-pressed="${pressed}"`;
+  return `<button type="button" class="sim-btn sim-btn-outline" ${attribute}${state} title="${label}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg></button>`;
+}
+
+function sceneTools() {
+  return `<div class="cr-world-tools" data-view-planar role="group" aria-label="Edició de l’escenari">
+    ${sceneButton('data-cr-tool="robot"', 'Posició inicial', 'M5 21V3l14 4-14 5', false)}
+    ${sceneButton('data-cr-rotate', 'Orientació inicial · gira 90°', 'M4 20V9h11 M11 5l5 4-5 4 M10 20v-5H5')}
+    <span class="cr-tool-divider" aria-hidden="true"></span>
+    ${sceneButton('data-cr-tool="obstacle"', 'Afig un obstacle', 'M3 8h12v12H3z M18 3v8 M14 7h8', true)}
+    <span class="cr-tool-divider" aria-hidden="true"></span>
+    ${sceneButton('data-cr-tool="line"', 'Línia lliure', 'M3 18c6-15 9 8 18-12', false)}
+    ${sceneButton('data-cr-tool="straight"', 'Recta', 'M3 19L21 5', false)}
+    ${sceneButton('data-cr-tool="curve"', 'Corbes', 'M3 18Q12 -3 21 15', false)}
+    ${sceneButton('data-cr-tool="ellipse"', 'El·lipse', 'M21 12a9 6 0 1 1-18 0 9 6 0 1 1 18 0z', false)}
+    ${sceneButton('data-cr-tool="rectangle"', 'Rectangle', 'M3 5h18v14H3z', false)}
+    <button type="button" class="sim-btn sim-btn-outline cr-picker-trigger" popovertarget="cr-width-picker" aria-label="Amplària: 24 px" title="Amplària"><b data-cr-width-display>24 px</b></button>
+    <button type="button" class="sim-btn sim-btn-outline cr-picker-trigger" popovertarget="cr-color-picker" aria-label="Color: Negre" title="Color"><i class="cr-swatch" data-cr-color-swatch style="--swatch:${COLORS.black}"></i><b data-cr-color-display>Negre</b></button>
+    <div popover id="cr-width-picker" class="cr-picker" role="group" aria-label="Amplària del traç">
+      <div class="cr-width-options">${[8,16,24,40,60].map(width=>`<button type="button" data-cr-width-option="${width}" aria-pressed="${width===24}">${width}</button>`).join('')}</div>
+      <label>Amplària (px) <input data-cr-line-width type="number" min="8" max="60" value="24" step="1"></label>
+    </div>
+    <div popover id="cr-color-picker" class="cr-picker" role="group" aria-label="Color del traç">
+      <div class="cr-color-options">${Object.entries(colourLabels).map(([key,label])=>`<button type="button" data-cr-color-option="${key}" aria-pressed="${key==='black'}"><i class="cr-swatch" style="--swatch:${COLORS[key]}"></i>${label}</button>`).join('')}</div>
+    </div>
+    <span class="cr-tool-divider" aria-hidden="true"></span>
+    ${sceneButton('data-cr-reset', 'Reinicia l’escenari', 'M4 5v6h6 M4 11a8 8 0 1 1 1 7')}
+    ${sceneButton('data-cr-clear-scene', 'Buida l’escenari', 'M3 6h18 M9 6V3h6v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7')}
+  </div>`;
+}
+
 function CodeyWorkspace({ root }) {
   return `<section class="cr-workspace" id="panel-controls-codey-rocky" role="tabpanel" aria-labelledby="tab-codey-rocky" data-codey-workspace hidden>
     <div class="cr-stage-panel">
-      <div class="cr-section-heading"><button type="button" class="sim-btn sim-btn-outline" data-cr-reset>↺ Reinicia l’escenari</button><button type="button" class="sim-btn sim-btn-outline" data-cr-clear-scene>Buida l’escenari</button></div>
       <div class="cr-device">
         <div class="cr-device-face"><canvas width="320" height="160" data-cr-led aria-label="Pantalla LED de 16 per 8 punts"></canvas><span class="cr-rgb" data-cr-rgb role="img" aria-label="Indicador RGB verd"></span></div>
-        <div class="cr-device-buttons"><button type="button" data-cr-event="A">A</button><button type="button" data-cr-event="B">B</button><button type="button" data-cr-event="C">C</button><span>Prem un botó per activar el seu programa.</span></div>
+        <div class="cr-device-buttons"><button type="button" data-cr-event="A">A</button><button type="button" data-cr-event="B">B</button><button type="button" data-cr-event="C">C</button></div>
+        <div class="cr-sensors cr-readings" data-orientation="front" role="group" aria-label="Sensor de Rocky">
+          <div class="cr-direction" role="radiogroup" aria-label="Orientació del sensor">
+            <label><input type="radio" name="cr-direction" data-cr-orientation value="front" checked><span><b aria-hidden="true">→</b> Frontal</span></label>
+            <label><input type="radio" name="cr-direction" data-cr-orientation value="down"><span><b aria-hidden="true">↓</b> Terra</span></label>
+          </div>
+          <div class="cr-front-reading">
+            <div class="cr-signal-head">IR reflectit <strong data-cr-ir>0</strong></div>
+            <div class="cr-ir-track" aria-hidden="true"><i></i></div>
+          </div>
+          <div class="cr-ground-reading">
+            <div class="cr-gray-reading">
+              <div class="cr-signal-head">Grisos <strong data-cr-gray>—</strong></div>
+              <div class="cr-gray-track" aria-hidden="true"><i></i></div>
+            </div>
+            <div class="cr-detected-color" aria-label="Color detectat"><i aria-hidden="true"></i><strong data-cr-color>—</strong></div>
+          </div>
+        </div>
       </div>
+      <div class="cr-preview">
       ${ViewControls()}
       <div class="cr-world-viewport" data-view-planar><canvas class="cr-world" width="800" height="500" data-cr-world tabindex="0" aria-label="Escenari de Rocky. Usa les fletxes per moure el cursor i Espai per aplicar l’eina seleccionada."></canvas></div>
-      ${Preview3D('Vista 3D del moviment de Codey Rocky',{id:'cr'})}
+      ${Preview3D('Vista 3D del moviment de Codey Rocky',{id:'cr',showHelp:false})}
       <p class="sim-view-help" data-view-status role="status" hidden></p>
-      <p class="sim-view-hint" data-view-note hidden>Per dibuixar o moure elements sobre la pista, tria 2D.</p>
-      <div class="cr-sensors">
-        <label>Llum <output data-cr-light-value>70</output><input data-cr-sensor="light" type="range" min="0" max="100" value="70"></label>
-        <label>So <output data-cr-sound-value>20</output><input data-cr-sensor="sound" type="range" min="0" max="100" value="20"></label>
-        <div class="cr-obstacle-reading">IR reflectit <strong data-cr-ir>0</strong><small>0–100 · creix en apropar-se</small></div>
-        <div class="cr-obstacle-reading">Grisos <strong data-cr-gray>—</strong><small>Model: 0 fosc · 100 clar</small></div>
-        <div class="cr-obstacle-reading">Color <strong data-cr-color>—</strong></div>
-      </div>
-      <details class="cr-scene-settings"><summary>Edita l’escenari i calibra el sensor</summary><div class="cr-scene-settings-body">
-      <div class="cr-world-tools" role="group" aria-label="Edició de l’escenari">
-        <button type="button" class="sim-btn sim-btn-secondary" data-cr-tool="obstacle" aria-pressed="true">Obstacle</button>
-        <button type="button" class="sim-btn sim-btn-outline" data-cr-tool="move-obstacle" aria-pressed="false">Mou obstacle</button>
-        <button type="button" class="sim-btn sim-btn-outline" data-cr-tool="robot" aria-pressed="false">Posició inicial</button>
-        <button type="button" class="sim-btn sim-btn-outline" data-cr-tool="line" aria-pressed="false">Dibuixa línia</button>
-        <button type="button" class="sim-btn sim-btn-outline" data-cr-tool="surface" aria-pressed="false">Superfície de color</button>
-        <button type="button" class="sim-btn sim-btn-outline" data-cr-tool="remove" aria-pressed="false">Lleva element</button>
-        <button type="button" class="sim-btn sim-btn-outline" data-cr-rotate>Gira l’inici 90°</button>
-      </div>
-      <details class="cr-track-settings" open><summary>Pista i sensor</summary>
-        <div class="cr-track-controls">
-          <label>Sensor <select data-cr-orientation><option value="front">Cap endavant · IR</option><option value="down">Cap al terra · grisos i color</option></select></label>
-          <label>Pista <select data-cr-track><option value="none">Lliure</option><option value="straight">Recta</option><option value="curve">Corbes</option><option value="circuit">Circuit tancat</option></select></label>
-          <label>Amplària <input data-cr-line-width type="number" min="8" max="60" value="24" step="2"></label>
-          <label>Color <select data-cr-surface-color><option value="black">Negre</option><option value="white">Blanc</option><option value="red">Roig</option><option value="green">Verd</option><option value="blue">Blau</option><option value="yellow">Groc</option><option value="cyan">Cian</option><option value="purple">Morat</option></select></label>
-          <button type="button" class="sim-btn sim-btn-outline" data-cr-clear-lines>Neteja la pista</button>
+      ${sceneTools()}
+        <div class="cr-ambient" role="group" aria-label="Ambient de l’escenari">
+          <label title="Nivell de llum ambiental (0–100)">Llum <input aria-label="Llum ambiental" data-cr-sensor="light" type="range" min="0" max="100" value="70"><output data-cr-light-value>70</output></label>
+          <label title="Nivell de so ambiental (0–100)">So <input aria-label="So ambiental" data-cr-sensor="sound" type="range" min="0" max="100" value="20"><output data-cr-sound-value>20</output></label>
         </div>
-      </details>
-      <p class="cr-hint" data-view-planar>Clica o toca l’escenari amb l’eina seleccionada. Arrossega amb «Mou obstacle» o «Dibuixa línia». Amb el teclat, usa les fletxes i prem Espai per seleccionar i col·locar l’obstacle.</p>
-      <details class="cr-calibration"><summary>Calibratge de la línia</summary>
-        <p>Amb el sensor cap al terra, situa el punt de lectura sobre el fons i després sobre la línia.</p>
-        <div class="cr-track-controls"><button type="button" class="sim-btn sim-btn-outline" data-cr-sample="background">Mesura el fons</button><output data-cr-sample-background>—</output><button type="button" class="sim-btn sim-btn-outline" data-cr-sample="line">Mesura la línia</button><output data-cr-sample-line>—</output><button type="button" class="sim-btn sim-btn-secondary" data-cr-apply-threshold>Aplica el llindar mitjà</button></div>
-        <p data-cr-calibration-status role="status">Encara no hi ha dues mesures.</p>
-      </details>
-      <p class="cr-model-note">Model didàctic simplificat: IR i grisos són lectures de 0 a 100, no centímetres ni un percentatge de distància. El punt blau indica l’únic sensor de superfície; el feix frontal inclou les vores. Cal calibrar lectures, velocitats i girs amb el robot físic.</p>
-      </div></details>
+      </div>
     </div>
     <div class="cr-program-panel">
-      <div class="cr-section-heading"><button type="button" class="sim-btn sim-btn-outline" data-cr-clear>Buida</button></div>
-      <details class="cr-project"><summary>Guarda o obri un projecte</summary><p class="cr-hint">Peces natives de Scratch Blocks amb un subconjunt de blocs Codey equivalents als de mBlock. Arrossega i encaixa les peces; el botó dret permet duplicar-les o llevar-les. El simulador conserva el programa i les peces soltes.</p>
-      <div class="cr-project-controls"><button type="button" class="sim-btn sim-btn-outline" data-cr-export>Descarrega el projecte</button><label class="sim-btn sim-btn-outline">Obri un projecte<input class="visually-hidden" type="file" accept=".json,application/json" data-cr-import></label></div></details>
-      <details class="cr-activities"><summary data-cr-activity-summary>Activitats: paper, simulador i robot</summary>
-        <label class="cr-example-label">Activitat <select data-cr-activity><option value="">Tria una activitat</option></select></label>
-        <label class="cr-example-label">Exercici <select data-cr-exercise disabled><option value="0">Tria primer l’activitat</option></select></label>
-        <p class="cr-hint" data-cr-activity-prompt>Resol el mateix repte en paper, al simulador o amb Codey Rocky.</p>
-        <div class="cr-project-controls"><button type="button" class="sim-btn sim-btn-secondary" data-cr-load-activity disabled>Carrega l’exercici</button><a data-cr-activity-link hidden>Guia i fitxa</a></div>
-      </details>
-      <label class="cr-example-label">Exemple <select data-cr-example>
-        <option value="line">Segueix la vora de la línia</option><option value="color">Atura’t sobre el roig</option><option value="obstacle">Atura’t davant d’un obstacle</option><option value="while">Repeteix fins a trobar un obstacle</option><option value="buttons">Botons i cares</option><option value="light">Si baixa la llum…</option><option value="route">Moviment amb temps</option><option value="blank">Programa nou</option>
-      </select></label>
-      <div class="cr-event-tabs" role="group" aria-label="Programa que vols editar">
-        <button type="button" data-cr-script="start" aria-pressed="true">${icon('event')}<span>En iniciar</span></button><button type="button" data-cr-script="A" aria-pressed="false">${icon('event')}<span>Botó A</span></button><button type="button" data-cr-script="B" aria-pressed="false">${icon('event')}<span>Botó B</span></button><button type="button" data-cr-script="C" aria-pressed="false">${icon('event')}<span>Botó C</span></button>
+      <div class="cr-section-heading cr-project-bar">
+        <div class="cr-project-actions" role="group" aria-label="Projecte">
+          ${sceneButton('data-cr-new', 'Programa nou', 'M5 3h9l5 5v13H5z M14 3v5h5 M9 14h6 M12 11v6')}
+          ${sceneButton('data-cr-open', 'Obri un projecte', 'M3 18V5h6l2 2h9v3 M3 19l3-9h16l-3 9z')}
+          ${sceneButton('data-cr-export', 'Descarrega el projecte', 'M12 3v12 M7 10l5 5 5-5 M4 16v5h16v-5')}
+          <select aria-label="Projecte predefinit" data-cr-activity><option value="">Tria un projecte</option><optgroup label="Activitats" data-cr-activity-options></optgroup><optgroup label="Exemples"><option value="example:line">Segueix la vora de la línia</option><option value="example:color">Atura’t sobre el roig</option><option value="example:obstacle">Atura’t davant d’un obstacle</option><option value="example:while">Repeteix fins a trobar un obstacle</option><option value="example:buttons">Botons i cares</option><option value="example:light">Si baixa la llum…</option><option value="example:route">Moviment amb temps</option><option value="example:blank">Programa nou</option></optgroup></select>
+          <select aria-label="Exercici" data-cr-exercise-row hidden data-cr-exercise disabled><option value="0">Tria primer l’activitat</option></select>
+          <button type="button" class="sim-btn sim-btn-primary" data-cr-load-activity hidden>Carrega</button>
+          <input type="file" accept=".json,application/json" data-cr-import hidden>
+        </div>
+        ${sceneButton('data-cr-editor-fullscreen hidden', 'Pantalla completa', 'M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6')}
+      </div>
+      <div class="cr-exercise-info" hidden>
+        <span data-cr-activity-prompt></span>
+        <a data-cr-activity-link hidden>Guia i fitxa</a>
       </div>
       <div class="cr-program" data-cr-program></div>
       <div class="cr-execution"><div class="cr-run-controls"><button type="button" class="sim-btn sim-btn-primary" data-cr-run>▶ Executa</button><button type="button" class="sim-btn sim-btn-secondary" data-cr-step>Pas a pas</button><button type="button" class="sim-btn sim-btn-outline" data-cr-stop>■ Atura</button></div>
-      <p class="cr-condition-reading" data-cr-condition>La lectura i el resultat de la condició apareixeran ací.</p>
-      <p class="cr-status" data-cr-status role="status" aria-live="polite">Preparat.</p>
+      <p class="cr-condition-reading" data-cr-condition></p>
+      <p class="cr-program-error" data-cr-error role="alert" hidden></p>
       </div>
 
     </div>

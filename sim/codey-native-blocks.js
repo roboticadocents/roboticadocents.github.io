@@ -86,7 +86,7 @@
   function listXml(list){let xml='';for(let i=list.length-1;i>=0;i--)xml=blockXml(list[i],xml);return xml;}
   function toolbox(){
     const entry=(type,values={})=>`<block type="${type}">${Object.entries(values).map(([name,value])=>input(name,shadow(value,typeof value==='string'?'text':'math_number'))).join('')}</block>`;
-    return `<xml><category name="Aspecte" id="Aspecte" colour="#9966ff" secondaryColour="#9966ff">${entry('cr_face')}${entry('cr_faceTimed',{SECONDS:1})}${entry('cr_show',{VALUE:'hello'})}</category><category name="Il·luminació" id="Il·luminació" colour="#b080d5" secondaryColour="#b080d5"><block type="cr_rgb"><value name="COLOUR"><shadow type="colour_picker">${field('COLOUR','#ff0000')}</shadow></value></block>${entry('cr_rgbOff')}</category><category name="Acció" id="Acció" colour="#4c97ff" secondaryColour="#4c97ff">${['forward','back','left','right'].map(t=>entry('cr_'+t,{POWER:50,SECONDS:1})).join('')}${entry('cr_drive',{POWER:50})}${entry('cr_tracks',{LEFT:50,RIGHT:50})}${entry('cr_stop')}</category><category name="Detecció" id="Detecció" colour="#4cbfe6" secondaryColour="#4cbfe6">${Object.keys(sensorLabels).map(s=>entry('cr_sensor_'+s)).join('')}${entry('cr_obstacle')}${entry('cr_color')}</category><category name="Control" id="Control" colour="#ffab19" secondaryColour="#ffab19">${entry('control_wait',{DURATION:1})}${entry('control_repeat',{TIMES:3})}${entry('control_forever')}${entry('control_if')}${entry('control_if_else')}${entry('control_wait_until')}${entry('control_repeat_until')}</category><category name="Operadors" id="Operadors" colour="#59c059" secondaryColour="#59c059">${['lt','gt','equals'].map(s=>'<block type="operator_'+s+'">'+input('OPERAND1',shadow('',s==='equals'?'text':'math_number'))+input('OPERAND2',shadow(50,s==='equals'?'text':'math_number'))+'</block>').join('')}${['and','or','not'].map(s=>entry('operator_'+s)).join('')}</category></xml>`;
+    return `<xml><category name="Esdeveniments" id="Esdeveniments" colour="#e6ac00" secondaryColour="#e6ac00">${entry('cr_start')}${['A','B','C'].map(key=>'<block type="cr_button">'+field('BUTTON',key)+'</block>').join('')}</category><category name="Aspecte" id="Aspecte" colour="#9966ff" secondaryColour="#9966ff">${entry('cr_face')}${entry('cr_faceTimed',{SECONDS:1})}${entry('cr_show',{VALUE:'hello'})}</category><category name="Il·luminació" id="Il·luminació" colour="#b080d5" secondaryColour="#b080d5"><block type="cr_rgb"><value name="COLOUR"><shadow type="colour_picker">${field('COLOUR','#ff0000')}</shadow></value></block>${entry('cr_rgbOff')}</category><category name="Acció" id="Acció" colour="#4c97ff" secondaryColour="#4c97ff">${['forward','back','left','right'].map(t=>entry('cr_'+t,{POWER:50,SECONDS:1})).join('')}${entry('cr_drive',{POWER:50})}${entry('cr_tracks',{LEFT:50,RIGHT:50})}${entry('cr_stop')}</category><category name="Detecció" id="Detecció" colour="#4cbfe6" secondaryColour="#4cbfe6">${Object.keys(sensorLabels).map(s=>entry('cr_sensor_'+s)).join('')}${entry('cr_obstacle')}${entry('cr_color')}</category><category name="Control" id="Control" colour="#ffab19" secondaryColour="#ffab19">${entry('control_wait',{DURATION:1})}${entry('control_repeat',{TIMES:3})}${entry('control_forever')}${entry('control_if')}${entry('control_if_else')}${entry('control_wait_until')}${entry('control_repeat_until')}</category><category name="Operadors" id="Operadors" colour="#59c059" secondaryColour="#59c059">${['lt','gt','equals'].map(s=>'<block type="operator_'+s+'">'+input('OPERAND1',shadow('',s==='equals'?'text':'math_number'))+input('OPERAND2',shadow(50,s==='equals'?'text':'math_number'))+'</block>').join('')}${['and','or','not'].map(s=>entry('operator_'+s)).join('')}</category></xml>`;
   }
   function readExpression(block){
     if(!block)return {kind:'boolean',value:false};
@@ -146,20 +146,6 @@
     for(const node of nodes)if(!allowed.has(node.getAttribute('type')))throw new Error('El projecte conté una peça desconeguda.');
     return dom;
   }
-  function updateThresholdXml(text,threshold){
-    const dom=validateXml(text);
-    const value=(node,name)=>Array.from(node.children).find(child=>child.tagName.toLowerCase()==='value'&&child.getAttribute('name')===name);
-    const piece=node=>node&&(Array.from(node.children).find(child=>child.tagName.toLowerCase()==='block')||Array.from(node.children).find(child=>child.tagName.toLowerCase()==='shadow'));
-    for(const node of dom.querySelectorAll('block'))if(['operator_lt','operator_gt','operator_equals'].includes(node.getAttribute('type'))){
-      const left=piece(value(node,'OPERAND1')),right=piece(value(node,'OPERAND2'));
-      const numeric=left?.getAttribute('type')==='cr_sensor_gray'?right:right?.getAttribute('type')==='cr_sensor_gray'?left:null;
-      if(numeric){
-        const field=numeric.querySelector('field[name="NUM"],field[name="TEXT"]');
-        if(field&&field.textContent.trim()!==''&&Number.isFinite(Number(field.textContent)))field.textContent=String(threshold);
-      }
-    }
-    return B.Xml.domToText(dom);
-  }
   function create({element,onChange,onDraft,onError}){
     element.replaceChildren();element.classList.add('cr-native-workspace');element.setAttribute('aria-label','Editor de blocs Codey. Arrossega les peces de la paleta i encaixa-les al programa.');
     const workspace=B.inject(element,{media,toolbox:toolbox(),scrollbars:true,trashcan:true,sounds:false,zoom:{controls:true,wheel:true,startScale:.8,maxScale:1.5,minScale:.4,scaleSpeed:1.15},grid:{spacing:24,length:1,colour:'#d9d9df',snap:false}});
@@ -168,13 +154,28 @@
     toolboxMenu.getWidth=()=>flyout.isVisible()?expandedWidth:expandedWidth-flyout.getWidth();
     const setVisible=flyout.setVisible.bind(flyout);
     flyout.setVisible=visible=>{setVisible(visible);requestAnimationFrame(()=>{resize();const metrics=workspace.getMetrics();workspace.translate(workspace.scrollX+metrics.absoluteLeft,workspace.scrollY+metrics.absoluteTop);});};
-    let eventKey='start',busy=false,timer=null,hat=null,lastXml='',lastActive=null;
+    let busy=false,timer=null,lastXml=null,lastActive=null;
     function resize(){if(element.offsetWidth&&element.offsetHeight)B.svgResize(workspace);}
     const observer=new ResizeObserver(()=>requestAnimationFrame(resize));observer.observe(element);
     function serialise(){return B.Xml.domToText(B.Xml.workspaceToDom(workspace));}
     function flush(){
-      clearTimeout(timer);timer=null;if(busy||!hat||workspace.isDragging())return;
-      try{const xml=serialise();onDraft(xml,eventKey);const list=readList(hat.getNextBlock());if(xml!==lastXml){lastXml=xml;onChange(list,eventKey,xml);}return true;}catch(error){onError(error.message);return false;}
+      clearTimeout(timer);timer=null;
+      if(busy||workspace.isDragging())return false;
+      try{
+        const xml=serialise();
+        if(xml===lastXml)return true;
+        onDraft(xml);
+        const scripts={start:[],A:[],B:[],C:[]},seen=new Set();
+        for(const hat of workspace.getTopBlocks(true)){
+          if(hat.type!=='cr_start'&&hat.type!=='cr_button')continue;
+          const key=hat.type==='cr_start'?'start':hat.getFieldValue('BUTTON');
+          if(seen.has(key))throw new Error('Usa un sol bloc d’inici per a cada esdeveniment.');
+          seen.add(key);
+          scripts[key]=readList(hat.getNextBlock());
+        }
+        onChange(scripts,xml);lastXml=xml;
+        return true;
+      }catch(error){lastXml=null;onError(error.message);return false;}
     }
     function installImages(){for(const block of workspace.getAllBlocks(false))if(['cr_face','cr_faceTimed'].includes(block.type)&&!block.isInsertionMarker()){
       let data={};try{data=JSON.parse(block.data||'{}');}catch(_){}
@@ -194,13 +195,45 @@
     element.addEventListener('mouseup',()=>setTimeout(flush,0));
     workspace.addChangeListener(event=>{if(busy)return;installImages();if(event.type===B.Events.CREATE)workspace.getFlyout().setVisible(false);clearTimeout(timer);timer=setTimeout(flush,80);});
     return {workspace,flush,resize,validateXml,
-      setProgram(list,key,xml){
-        busy=true;clearTimeout(timer);eventKey=key;lastActive=null;
-        try{workspace.clear();detached=[];const chain=listXml(list);const loose=detached.map((text,index)=>text.replace('<block ',`<block x="24" y="${450+index*150}" `)).join('');const dom=xml?validateXml(xml):B.Xml.textToDom(`<xml><block type="${key==='start'?'cr_start':'cr_button'}" id="cr-hat-${key}" x="24" y="24">${key==='start'?'':field('BUTTON',key)}${list.length?'<next>'+chain+'</next>':''}</block>${loose}</xml>`);B.Xml.domToWorkspace(dom,workspace);hat=workspace.getAllBlocks(false).find(b=>b.type===(key==='start'?'cr_start':'cr_button'));if(!hat)throw new Error('Falta la peça d’inici.');hat.setDeletable(false);hat.setEditable(false);workspace.getToolbox()?.clearSelection();workspace.getFlyout().setVisible(false);installImages();lastXml=serialise();onChange(readList(hat.getNextBlock()),eventKey,lastXml);}catch(error){onError(error.message);}finally{busy=false;}requestAnimationFrame(()=>{resize();const metrics=workspace.getMetrics();workspace.scrollbar.set(-metrics.contentLeft,-metrics.contentTop);});
+      setProgram(program,stored){
+        busy=true;clearTimeout(timer);lastActive=null;lastXml=null;
+        try{
+          workspace.clear();
+          if(stored.all){
+            B.Xml.domToWorkspace(validateXml(stored.all),workspace);
+          }else{
+            let column=0;
+            for(const key of ['start','A','B','C']){
+              const list=program[key];
+              if(!stored[key]&&!list.length&&key!=='start')continue;
+              let dom;
+              if(stored[key]){
+                dom=validateXml(stored[key]);
+              }else{
+                detached=[];
+                const chain=listXml(list);
+                const loose=detached.map((text,i)=>text.replace('<block ',`<block x="24" y="${450+i*150}" `)).join('');
+                dom=B.Xml.textToDom(`<xml><block type="${key==='start'?'cr_start':'cr_button'}" x="24" y="24">${key==='start'?'':field('BUTTON',key)}${chain?'<next>'+chain+'</next>':''}</block>${loose}</xml>`);
+              }
+              for(const node of dom.children){
+                node.setAttribute('x',Number(node.getAttribute('x')||24)+column*380);
+                if(['cr_start','cr_button'].includes(node.getAttribute('type'))){
+                  node.removeAttribute('deletable');node.removeAttribute('editable');
+                }
+              }
+              B.Xml.domToWorkspace(dom,workspace);
+              column++;
+            }
+          }
+          workspace.getToolbox()?.clearSelection();workspace.getFlyout().setVisible(false);
+          installImages();
+        }catch(error){onError(error.message);return;}finally{busy=false;}
+        flush();
+        requestAnimationFrame(()=>{resize();const metrics=workspace.getMetrics();workspace.scrollbar.set(-metrics.contentLeft,-metrics.contentTop);});
       },
       highlight(id){if(lastActive!==id){if(lastActive&&workspace.getBlockById(lastActive))workspace.glowBlock(lastActive,false);if(id&&workspace.getBlockById(id))workspace.glowBlock(id,true);lastActive=id;}},
       dispose(){observer.disconnect();workspace.dispose();}
     };
   }
-  window.CodeyNativeBlocks={create,validateXml,updateThresholdXml};
+  window.CodeyNativeBlocks={create,validateXml};
 })();
