@@ -27,8 +27,7 @@ function SpikeWorkspace(){
       </div>
       <div class="cr-preview sp-preview">
         ${ViewControls()}
-        ${Preview3D('Vista 3D del muntatge de SPIKE Prime',{id:'sp',width:960,height:600,showHelp:false})}
-        <p class="sim-view-help" data-view-status role="status" hidden></p>
+        ${Preview3D('Vista 3D del muntatge de SPIKE Prime',{width:960,height:600})}
       <div class="sp-scene" data-sp-panel="" data-view-planar><svg viewBox="0 0 720 300" role="img" aria-labelledby="sp-scene-title">
         <title id="sp-scene-title">Vista superior del banc de proves amb un motor i un sensor de distància</title>
         <rect x="1" y="1" width="718" height="298" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
@@ -121,7 +120,9 @@ function SpikeWorkspace(){
       <div class="cr-edit-feedback"><span data-sp-edit-status role="status"></span><button type="button" class="cr-insert" data-sp-cancel-move hidden>Cancel·la el moviment</button></div>
       <div class="cr-program" data-sp-program></div>
       </div>
-      <div class="cr-execution"><div class="cr-run-controls"><button type="button" class="sim-btn sim-btn-primary" data-sp-run>▶ Executa</button><button type="button" class="sim-btn sim-btn-secondary" data-sp-step>Pas a pas</button><button type="button" class="sim-btn sim-btn-outline" data-sp-stop>■ Atura</button></div></div>
+      <div class="cr-execution"><div class="cr-run-controls"><button type="button" class="sim-btn sim-btn-primary" data-sp-run>▶ Executa</button><button type="button" class="sim-btn sim-btn-secondary" data-sp-step>Pas a pas</button><button type="button" class="sim-btn sim-btn-outline" data-sp-stop>■ Atura</button></div>
+      <p class="cr-status" data-sp-status role="status"></p>
+      </div>
     </div>
   </section>`;
 }

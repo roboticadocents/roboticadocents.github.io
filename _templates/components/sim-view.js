@@ -17,12 +17,11 @@ function ViewControls(){
   </div>`;
 }
 
-function Preview3D(label,{id,width=800,height=500,showHelp=true}){
-  const helpId=`${id}-camera-help`;
+function Preview3D(label,{width=800,height=500}={}){
   return `<div class="sim-preview-3d" data-view-preview hidden>
-    <canvas width="${width}" height="${height}" data-view-canvas role="img" aria-label="${label}" tabindex="0"${showHelp ? ` aria-describedby="${helpId}"` : ''}></canvas>${showHelp ? `
-    <p class="sim-view-help" id="${helpId}">Arrossega o usa les fletxes per girar.</p>` : ''}
-  </div>`;
+    <canvas width="${width}" height="${height}" data-view-canvas role="img" aria-label="${label}" tabindex="0"></canvas>
+  </div>
+  <p class="sim-view-help" data-view-status role="status" hidden></p>`;
 }
 
 function sceneButton(attribute, label, path, pressed) {

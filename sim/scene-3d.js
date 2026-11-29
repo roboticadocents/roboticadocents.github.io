@@ -7,7 +7,6 @@
     const canvas=preview.querySelector('[data-view-canvas]');
     const camera=controls.querySelector('[data-view-camera]');
     const buttons=[...controls.querySelectorAll('[data-view]')];
-    const note=root.querySelector('[data-view-note]');
     const storageKey='robotica-view-'+key;
     const status=root.querySelector('[data-view-status]');
     const threeButton=buttons.find(button=>button.dataset.view==='3d');
@@ -42,7 +41,6 @@
     function show(view){
       root.dataset.simView=view;
       preview.hidden=camera.hidden=view!=='3d';
-      if(note)note.hidden=view!=='3d';
       for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.view===view));
     }
     let preferred='2d';

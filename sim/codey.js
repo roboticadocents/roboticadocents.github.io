@@ -63,6 +63,7 @@
   if(stored)restoreScene(stored);
   const world = $('[data-cr-world]'), ctx = world.getContext('2d');
   const led = $('[data-cr-led]'), ledCtx = led.getContext('2d');
+  const status=$('[data-cr-status]');
   function project() {return {type:'robotica-codey',version:2,program,environment:engine.environment,startPose,workspaceXml,activity:activeActivity};}
   let sceneRevision=0;
   function save() {sceneRevision++;try {localStorage.setItem('robotica-codey-v2',JSON.stringify(project()));}catch(_){}}
@@ -253,6 +254,15 @@
     return true;
   }
 
+  function removeObstacle(x,y) {
+    const index=obstacleAt(x,y);
+    if(index===-1)return;
+    halt();
+    engine.environment.obstacles.splice(index,1);
+    engine.trace='Obstacle llevat.';
+    save();
+  }
+
   function editWorld(x,y) {
     x=numeric(x,25,WIDTH-25,25);y=numeric(y,25,HEIGHT-25,25);
     if(tool==='robot') {
@@ -304,6 +314,7 @@
     keyboardCursor=false;
     drawing=null;
     const p=worldPoint(e);
+    if(tool==='remove'){removeObstacle(p.x,p.y);return;}
     const obstacle=engine.environment.obstacles[obstacleAt(p.x,p.y)];
     if(obstacle){
       keyboardObstacle=null;
@@ -344,6 +355,7 @@
     if(e.key==='Escape'){keyboardObstacle=null;drawing=null;}
     if(e.key===' '||e.key==='Enter'){
       e.preventDefault();
+      if(tool==='remove'){removeObstacle(cursor.x,cursor.y);return;}
       if(drawing){finishDrawing();return;}
       if(keyboardObstacle&&engine.environment.obstacles.includes(keyboardObstacle)){
         if(moveObstacle(keyboardObstacle,cursor.x-keyboardObstacle.w/2,cursor.y-keyboardObstacle.h/2)){
@@ -474,6 +486,7 @@
     led.setAttribute('aria-label',engine.output.text?'Pantalla: '+engine.output.text:'Pantalla LED: '+({happy:'cara feliç',sad:'cara trista',surprise:'cara de sorpresa',blank:'buida',custom:'cara personalitzada'}[engine.output.face]||''));
     const rgb=$('[data-cr-rgb]');rgb.style.backgroundColor=engine.output.rgb;rgb.setAttribute('aria-label','Indicador RGB: '+({'#22c55e':'verd','#ef4444':'roig','#3b82f6':'blau','#facc15':'groc','#000000':'apagat'}[engine.output.rgb]||engine.output.rgb));
     renderSensorReadings();
+    if(status.textContent!==engine.trace)status.textContent=engine.trace;
     if(nativeEditor)nativeEditor.highlight(engine.active);
     $('[data-cr-run]').setAttribute('aria-pressed',String(engine.running));
   }

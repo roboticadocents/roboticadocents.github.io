@@ -80,6 +80,7 @@
   let nativeEditor=null;
   let audioContext,oscillator,gain;
   const matrix=$('[data-sp-matrix]'),pixels=[...matrix.children];
+  const status=$('[data-sp-status]');
   const cssColors={red:'#ef4444',green:'#22c55e',blue:'#2563eb',yellow:'#facc15',white:'#fff',
     black:'#111827',azure:'#38bdf8',violet:'#8b5cf6',magenta:'#ec4899',none:'#e2e8f0'};
   let target=program,targetIndex=null,movingId=null,lists=new Map();
@@ -98,7 +99,10 @@
     $('[data-sp-project]').value=key;
     $('[data-sp-load-example]').hidden=!setup;
     $('[data-sp-guide]').hidden=!setup;
-    if(setup)$('[data-sp-guide]').href='muntatges-spike/#'+setup.guide;
+    if(setup){
+      $('[data-sp-guide]').href='muntatges-spike/#'+setup.guide;
+      engine.trace=setup.task;
+    }
     for(const panel of root.querySelectorAll('[data-sp-panel]'))panel.hidden=panel.dataset.spPanel!==key;
     $('[data-sp-distance-controls]').hidden=Boolean(key&&!['cart','wheel'].includes(key));
     $('[data-sp-claw-control]').hidden=key!=='claw';
@@ -402,6 +406,8 @@
     const x=objectOrigin+engine.environment.distance*distanceScale;
     $('[data-sp-object]').setAttribute('transform',`translate(${x} 0)`);$('[data-sp-object]').style.display=engine.environment.present?'':'none';
     $('[data-sp-beam]').setAttribute('x2',x);$('[data-sp-beam]').style.display=engine.environment.present?'':'none';
+    const message=engine.pending?.type==='condition'?'Esperant que es complisca la condició.':engine.trace;
+    if(status.textContent!==message)status.textContent=message;
     nativeEditor?.highlight(engine.active);
     root.querySelectorAll('[data-sp-block]').forEach(b=>b.classList.toggle('is-executing',b.dataset.spBlock===engine.active));
     $('[data-sp-run]').setAttribute('aria-pressed',String(engine.running));

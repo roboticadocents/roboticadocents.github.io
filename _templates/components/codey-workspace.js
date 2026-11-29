@@ -1,8 +1,7 @@
 'use strict';
-const {ViewControls,Preview3D}=require('./sim-view');
+const {ViewControls,Preview3D,sceneButton}=require('./sim-view');
 const { COLORS } = require('../../sim/codey-engine');
 const colourLabels = {black:'Negre', white:'Blanc', red:'Roig', green:'Verd', blue:'Blau', yellow:'Groc', cyan:'Cian', purple:'Morat'};
-const { sceneButton } = require('./sim-view');
 
 function sceneTools() {
   return `<div class="cr-world-tools" data-view-planar role="group" aria-label="Edició de l’escenari">
@@ -10,6 +9,7 @@ function sceneTools() {
     ${sceneButton('data-cr-rotate', 'Orientació inicial · gira 90°', 'M4 20V9h11 M11 5l5 4-5 4 M10 20v-5H5')}
     <span class="cr-tool-divider" aria-hidden="true"></span>
     ${sceneButton('data-cr-tool="obstacle"', 'Afig un obstacle', 'M3 8h12v12H3z M18 3v8 M14 7h8', true)}
+    ${sceneButton('data-cr-tool="remove"', 'Lleva un obstacle', 'M3 8h12v12H3z M14 5h8', false)}
     <span class="cr-tool-divider" aria-hidden="true"></span>
     ${sceneButton('data-cr-tool="line"', 'Línia lliure', 'M3 18c6-15 9 8 18-12', false)}
     ${sceneButton('data-cr-tool="straight"', 'Recta', 'M3 19L21 5', false)}
@@ -31,7 +31,7 @@ function sceneTools() {
   </div>`;
 }
 
-function CodeyWorkspace({ root }) {
+function CodeyWorkspace() {
   return `<section class="cr-workspace" id="panel-controls-codey-rocky" role="tabpanel" aria-labelledby="tab-codey-rocky" data-codey-workspace hidden>
     <div class="cr-stage-panel">
       <div class="cr-device">
@@ -58,8 +58,7 @@ function CodeyWorkspace({ root }) {
       <div class="cr-preview">
       ${ViewControls()}
       <div class="cr-world-viewport" data-view-planar><canvas class="cr-world" width="800" height="500" data-cr-world tabindex="0" aria-label="Escenari de Rocky. Usa les fletxes per moure el cursor i Espai per aplicar l’eina seleccionada."></canvas></div>
-      ${Preview3D('Vista 3D del moviment de Codey Rocky',{id:'cr',showHelp:false})}
-      <p class="sim-view-help" data-view-status role="status" hidden></p>
+      ${Preview3D('Vista 3D del moviment de Codey Rocky')}
       ${sceneTools()}
         <div class="cr-ambient" role="group" aria-label="Ambient de l’escenari">
           <label title="Nivell de llum ambiental (0–100)">Llum <input aria-label="Llum ambiental" data-cr-sensor="light" type="range" min="0" max="100" value="70"><output data-cr-light-value>70</output></label>
@@ -73,7 +72,7 @@ function CodeyWorkspace({ root }) {
           ${sceneButton('data-cr-new', 'Programa nou', 'M5 3h9l5 5v13H5z M14 3v5h5 M9 14h6 M12 11v6')}
           ${sceneButton('data-cr-open', 'Obri un projecte', 'M3 18V5h6l2 2h9v3 M3 19l3-9h16l-3 9z')}
           ${sceneButton('data-cr-export', 'Descarrega el projecte', 'M12 3v12 M7 10l5 5 5-5 M4 16v5h16v-5')}
-          <select aria-label="Projecte predefinit" data-cr-activity><option value="">Tria un projecte</option><optgroup label="Activitats" data-cr-activity-options></optgroup><optgroup label="Exemples"><option value="example:line">Segueix la vora de la línia</option><option value="example:color">Atura’t sobre el roig</option><option value="example:obstacle">Atura’t davant d’un obstacle</option><option value="example:while">Repeteix fins a trobar un obstacle</option><option value="example:buttons">Botons i cares</option><option value="example:light">Si baixa la llum…</option><option value="example:route">Moviment amb temps</option><option value="example:blank">Programa nou</option></optgroup></select>
+          <select aria-label="Projecte predefinit" data-cr-activity><option value="">Tria un projecte</option><optgroup label="Activitats" data-cr-activity-options></optgroup><optgroup label="Exemples"><option value="example:line">Segueix la vora de la línia</option><option value="example:color">Atura’t sobre el roig</option><option value="example:obstacle">Atura’t davant d’un obstacle</option><option value="example:while">Repeteix fins a trobar un obstacle</option><option value="example:buttons">Botons i cares</option><option value="example:light">Si baixa la llum…</option><option value="example:route">Moviment amb temps</option></optgroup></select>
           <select aria-label="Exercici" data-cr-exercise-row hidden data-cr-exercise disabled><option value="0">Tria primer l’activitat</option></select>
           <button type="button" class="sim-btn sim-btn-primary" data-cr-load-activity hidden>Carrega</button>
           <input type="file" accept=".json,application/json" data-cr-import hidden>
@@ -86,6 +85,7 @@ function CodeyWorkspace({ root }) {
       </div>
       <div class="cr-program" data-cr-program></div>
       <div class="cr-execution"><div class="cr-run-controls"><button type="button" class="sim-btn sim-btn-primary" data-cr-run>▶ Executa</button><button type="button" class="sim-btn sim-btn-secondary" data-cr-step>Pas a pas</button><button type="button" class="sim-btn sim-btn-outline" data-cr-stop>■ Atura</button></div>
+      <p class="cr-status" data-cr-status role="status"></p>
       <p class="cr-program-error" data-cr-error role="alert" hidden></p>
       </div>
 
