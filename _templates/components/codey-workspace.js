@@ -4,7 +4,7 @@ const { icon } = require('../../sim/codey-blocks');
 function CodeyWorkspace({ root }) {
   return `<section class="cr-workspace" id="panel-controls-codey-rocky" role="tabpanel" aria-labelledby="tab-codey-rocky" data-codey-workspace hidden>
     <div class="cr-stage-panel">
-      <div class="cr-section-heading"><h2>Codey Rocky</h2><button type="button" class="sim-btn sim-btn-outline" data-cr-reset>↺ Reinicia l’escenari</button><button type="button" class="sim-btn sim-btn-outline" data-cr-clear-scene>Buida l’escenari</button></div>
+      <div class="cr-section-heading"><button type="button" class="sim-btn sim-btn-outline" data-cr-reset>↺ Reinicia l’escenari</button><button type="button" class="sim-btn sim-btn-outline" data-cr-clear-scene>Buida l’escenari</button></div>
       <div class="cr-device">
         <div class="cr-device-face"><canvas width="320" height="160" data-cr-led aria-label="Pantalla LED de 16 per 8 punts"></canvas><span class="cr-rgb" data-cr-rgb role="img" aria-label="Indicador RGB verd"></span></div>
         <div class="cr-device-buttons"><button type="button" data-cr-event="A">A</button><button type="button" data-cr-event="B">B</button><button type="button" data-cr-event="C">C</button><span>Prem un botó per activar el seu programa.</span></div>
@@ -50,7 +50,7 @@ function CodeyWorkspace({ root }) {
       </div></details>
     </div>
     <div class="cr-program-panel">
-      <div class="cr-section-heading"><h2>Programa Codey</h2><button type="button" class="sim-btn sim-btn-outline" data-cr-clear>Buida</button></div>
+      <div class="cr-section-heading"><button type="button" class="sim-btn sim-btn-outline" data-cr-clear>Buida</button></div>
       <details class="cr-project"><summary>Guarda o obri un projecte</summary><p class="cr-hint">Peces natives de Scratch Blocks amb un subconjunt de blocs Codey equivalents als de mBlock. Arrossega i encaixa les peces; el botó dret permet duplicar-les o llevar-les. El simulador conserva el programa i les peces soltes.</p>
       <div class="cr-project-controls"><button type="button" class="sim-btn sim-btn-outline" data-cr-export>Descarrega el projecte</button><label class="sim-btn sim-btn-outline">Obri un projecte<input class="visually-hidden" type="file" accept=".json,application/json" data-cr-import></label></div></details>
       <details class="cr-activities"><summary data-cr-activity-summary>Activitats: paper, simulador i robot</summary>
