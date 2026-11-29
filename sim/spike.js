@@ -97,19 +97,14 @@
     root.dataset.spScenario=key;
     $('[data-sp-project]').value=key;
     $('[data-sp-load-example]').hidden=!setup;
-    $('[data-sp-brief]').hidden=!setup;
-    $('[data-sp-task]').textContent=setup?.task??'';
-    $('[data-sp-note]').textContent=setup?.note??'';
+    $('[data-sp-guide]').hidden=!setup;
     if(setup)$('[data-sp-guide]').href='muntatges-spike/#'+setup.guide;
     for(const panel of root.querySelectorAll('[data-sp-panel]'))panel.hidden=panel.dataset.spPanel!==key;
     $('[data-sp-distance-controls]').hidden=Boolean(key&&!['cart','wheel'].includes(key));
-    $('[data-sp-distance-title]').parentElement.hidden=Boolean(key&&!['cart','wheel'].includes(key));
     $('[data-sp-claw-control]').hidden=key!=='claw';
     $('[data-sp-wheel-reading]').hidden=key!=='wheel';
-    if(key==='claw'||key==='wheel'||key==='sorter')$('[data-sp-hub]').open=true;
     $('[data-sp-distance-title]').textContent='Distància '+engine.distancePort;
     $('[data-sp-range-label]').textContent=key==='cart'?'Distància inicial de la zona':'Distància de l’objecte';
-    $('[data-sp-fixed-ports]').textContent='Força B · Distància '+engine.distancePort;
     $('[data-sp-motor-port]').disabled=Boolean(setup);
     $('[data-sp-color-port]').disabled=Boolean(setup?.color);
   }
@@ -117,7 +112,6 @@
     $('[data-sp-motor-port]').value=engine.motorPort;
     $('[data-sp-color-port]').value=engine.colorPort;
     $('[data-sp-motor-label]').textContent='Motor '+engine.motorPort;
-    $('[data-sp-color-label]').textContent='Color '+engine.colorPort;
     const {present,distance,force,color,left,right}=engine.environment;
     $('[data-sp-present]').checked=present;
     $('[data-sp-claw-present]').checked=present;
@@ -126,6 +120,7 @@
     $('[data-sp-force]').value=force;
     $('[data-sp-force-label]').textContent=force+' N';
     $('[data-sp-color]').value=color;
+    $('.sp-color-sample').style.background=cssColors[color];
     $('[data-sp-button="left"]').checked=left;
     $('[data-sp-button="right"]').checked=right;
   }
@@ -214,9 +209,10 @@
     if(button.hasAttribute('data-sp-step'))engine.step();
     if(button.hasAttribute('data-sp-stop')){halt();engine.trace='Programa aturat. El motor conserva l’angle.';}
     if(button.hasAttribute('data-sp-reset')){engine.reset();engine.trace='Motor a 0°. Es conserva el programa.';}
-    if(button.hasAttribute('data-sp-remove-object')){
-      engine.environment.present=false;
-      syncEnvironment();save();
+    if(button.hasAttribute('data-sp-open'))$('[data-sp-import]').click();
+    if(button.hasAttribute('data-sp-fullscreen')){
+      const editor=nativeEditor?$('[data-sp-native]'):$('[data-sp-fallback]');
+      editor.requestFullscreen().catch(error=>{$('[data-sp-native-status]').textContent=error.message;});
     }
     if(button.hasAttribute('data-sp-clear-scene')){
       restoreEnvironment(projects[engine.project]?.environment);
@@ -249,7 +245,7 @@
   root.addEventListener('change',async event=>{
     const input=event.target;
     if(input.hasAttribute('data-sp-present')||input.hasAttribute('data-sp-claw-present')){engine.environment.present=input.checked;save();}
-    if(input.hasAttribute('data-sp-color')){engine.environment.color=input.value;if(input.value!=='none')engine.delivery='';save();}
+    if(input.hasAttribute('data-sp-color')){engine.environment.color=input.value;$('.sp-color-sample').style.background=cssColors[input.value];if(input.value!=='none')engine.delivery='';save();}
     if(input.hasAttribute('data-sp-button')){engine.environment[input.dataset.spButton]=input.checked;save();}
     if(input.hasAttribute('data-sp-field')){
       const b=find(input.closest('[data-sp-block]').dataset.spBlock).block,key=input.dataset.spField;
@@ -282,7 +278,7 @@
         const next=readProject(JSON.parse(await file.text()));
         halt();loadProject(next);engine.reset();target=program;targetIndex=null;movingId=null;
         syncProject();syncEnvironment();save();render();engine.trace='Projecte obert.';
-      }catch(error){engine.trace=error instanceof SyntaxError?'El fitxer no conté un JSON vàlid.':'No s’ha pogut obrir: '+error.message;}
+      }catch(error){$('[data-sp-native-status]').textContent=error instanceof SyntaxError?'El fitxer no conté un JSON vàlid.':'No s’ha pogut obrir: '+error.message;}
       input.value='';
     }
   });
@@ -399,7 +395,6 @@
   function draw(){
     drawHub();
     view?.draw(engine.project,engine,cssColors[engine.environment.color]);
-    $('[data-sp-model-note]').hidden=root.dataset.simView!=='3d'||!projects[engine.project]?.approximateModel;
     drawProject();
     $('[data-sp-rotor]').setAttribute('transform',`rotate(${engine.angle} 170 135)`);
     $('[data-sp-angle]').textContent=Math.round(engine.angle)+'°';
@@ -407,10 +402,6 @@
     const x=objectOrigin+engine.environment.distance*distanceScale;
     $('[data-sp-object]').setAttribute('transform',`translate(${x} 0)`);$('[data-sp-object]').style.display=engine.environment.present?'':'none';
     $('[data-sp-beam]').setAttribute('x2',x);$('[data-sp-beam]').style.display=engine.environment.present?'':'none';
-    const condition=engine.lastCondition||'La lectura de la condició apareixerà ací.';
-    const status=engine.pending?.type==='condition'?'Esperant que es complisca la condició.':engine.trace;
-    if($('[data-sp-condition]').textContent!==condition)$('[data-sp-condition]').textContent=condition;
-    if($('[data-sp-status]').textContent!==status)$('[data-sp-status]').textContent=status;
     nativeEditor?.highlight(engine.active);
     root.querySelectorAll('[data-sp-block]').forEach(b=>b.classList.toggle('is-executing',b.dataset.spBlock===engine.active));
     $('[data-sp-run]').setAttribute('aria-pressed',String(engine.running));
@@ -437,6 +428,8 @@
     else{halt();engine.trace='Simulació aturada en canviar de robot.';}
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)halt();});
+  $('[data-sp-fullscreen]').hidden=!document.fullscreenEnabled;
+  document.addEventListener('fullscreenchange',()=>requestAnimationFrame(()=>nativeEditor?.resize()));
   syncProject();syncEnvironment();render();initNativeEditor();let last=performance.now();
   function frame(now){if(!root.hidden){const speed=Number(document.querySelector('[data-speed-select]').value)||520;engine.tick(Math.min((now-last)/1000,.1)*(520/speed));draw();}last=now;requestAnimationFrame(frame);}requestAnimationFrame(frame);
 })();

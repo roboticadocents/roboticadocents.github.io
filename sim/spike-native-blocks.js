@@ -108,14 +108,14 @@
     return {type,...Object.fromEntries(args.map(a=>[a.name,a.type==='input_value'?
       decodeExpression(b.getInputTargetBlock(a.name),depth+1):readField(a,b)]))};
   }
-  const toolbox=Object.entries({motor:'Motors',lights:'Llums',sound:'So',control:'Control',sensor:'Sensors',operators:'Operadors'}).map(([category,label])=>{
+  const toolbox=Object.entries({event:'Esdeveniments',motor:'Motors',lights:'Llums',sound:'So',control:'Control',sensor:'Sensors',operators:'Operadors'}).map(([category,label])=>{
     const statements=Object.entries(commands)
       .filter(([type,config])=>config[2]===category&&type!=='while')
       .map(([type,[,args]])=>`<block type="sp_${type}">${args.filter(a=>a.type==='field_matrix').map(a=>writeField(a,{})).join('')}</block>`).join('');
     const values=Object.entries(expressions).filter(([,config])=>config[2]===category)
       .map(([type,[,args]])=>`<block type="${Object.hasOwn(predicates,type)?'sp_pred_':'sp_report_'}${type}">${args
         .filter(a=>a.check==='Number').map(a=>value(a.name,numericShadow(0))).join('')}</block>`).join('');
-    const entries=(category==='sensor'?distanceXml():'')+statements+values;
+    const entries=category==='event'?'<block type="sp_start"></block>':(category==='sensor'?distanceXml():'')+statements+values;
     return `<category name="${label}" id="sp-${category}" colour="${colours[category].colour}" secondaryColour="${colours[category].colourSecondary}">${entries}</category>`;
   }).join('');
 
@@ -183,9 +183,11 @@
     };
     function flush(){
       clearTimeout(timer);
-      if(loading||!hat||workspace.isDragging())return false;
+      if(loading||workspace.isDragging())return false;
       try{
-        const list=decodeList(hat.getNextBlock());
+        const starts=workspace.getTopBlocks(false).filter(block=>block.type==='sp_start');
+        if(starts.length>1)throw new Error('Usa un sol bloc d’inici del programa.');
+        const list=starts.length?decodeList(starts[0].getNextBlock()):[];
         const key=JSON.stringify(list);
         if(key!==last){last=key;onChange(list);}
         onError('');
@@ -207,8 +209,6 @@
         const chain=encodeList(list);
         B.Xml.domToWorkspace(B.Xml.textToDom(`<xml><block type="sp_start" id="sp-program-start" x="24" y="24">${chain?`<next>${chain}</next>`:''}</block></xml>`),workspace);
         hat=workspace.getBlockById('sp-program-start');
-        hat.setDeletable(false);
-        hat.setMovable(false);
         last=JSON.stringify(decodeList(hat.getNextBlock()));
         closePalette();
         highlighted=null;

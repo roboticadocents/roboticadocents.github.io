@@ -2,10 +2,7 @@
 const {ViewControls,Preview3D}=require('./sim-view');
 const { COLORS } = require('../../sim/codey-engine');
 const colourLabels = {black:'Negre', white:'Blanc', red:'Roig', green:'Verd', blue:'Blau', yellow:'Groc', cyan:'Cian', purple:'Morat'};
-function sceneButton(attribute, label, path, pressed) {
-  const state = pressed === undefined ? '' : ` aria-pressed="${pressed}"`;
-  return `<button type="button" class="sim-btn sim-btn-outline" ${attribute}${state} title="${label}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg></button>`;
-}
+const { sceneButton } = require('./sim-view');
 
 function sceneTools() {
   return `<div class="cr-world-tools" data-view-planar role="group" aria-label="Edició de l’escenari">
@@ -89,7 +86,6 @@ function CodeyWorkspace({ root }) {
       </div>
       <div class="cr-program" data-cr-program></div>
       <div class="cr-execution"><div class="cr-run-controls"><button type="button" class="sim-btn sim-btn-primary" data-cr-run>▶ Executa</button><button type="button" class="sim-btn sim-btn-secondary" data-cr-step>Pas a pas</button><button type="button" class="sim-btn sim-btn-outline" data-cr-stop>■ Atura</button></div>
-      <p class="cr-condition-reading" data-cr-condition></p>
       <p class="cr-program-error" data-cr-error role="alert" hidden></p>
       </div>
 

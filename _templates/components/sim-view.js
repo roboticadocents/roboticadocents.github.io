@@ -25,4 +25,9 @@ function Preview3D(label,{id,width=800,height=500,showHelp=true}){
   </div>`;
 }
 
-module.exports={ViewControls,Preview3D};
+function sceneButton(attribute, label, path, pressed) {
+  const state = pressed === undefined ? '' : ` aria-pressed="${pressed}"`;
+  return `<button type="button" class="sim-btn sim-btn-outline" ${attribute}${state} title="${label}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg></button>`;
+}
+
+module.exports={ViewControls,Preview3D,sceneButton};

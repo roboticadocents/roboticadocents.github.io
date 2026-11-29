@@ -474,7 +474,6 @@
     led.setAttribute('aria-label',engine.output.text?'Pantalla: '+engine.output.text:'Pantalla LED: '+({happy:'cara feliç',sad:'cara trista',surprise:'cara de sorpresa',blank:'buida',custom:'cara personalitzada'}[engine.output.face]||''));
     const rgb=$('[data-cr-rgb]');rgb.style.backgroundColor=engine.output.rgb;rgb.setAttribute('aria-label','Indicador RGB: '+({'#22c55e':'verd','#ef4444':'roig','#3b82f6':'blau','#facc15':'groc','#000000':'apagat'}[engine.output.rgb]||engine.output.rgb));
     renderSensorReadings();
-    $('[data-cr-condition]').textContent=engine.lastCondition||'';
     if(nativeEditor)nativeEditor.highlight(engine.active);
     $('[data-cr-run]').setAttribute('aria-pressed',String(engine.running));
   }
