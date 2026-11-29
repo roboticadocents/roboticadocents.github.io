@@ -23,6 +23,36 @@ jobs:
           typst-version: ^0.14.0
       - name: Instal·lar Ghostscript per optimitzar els PDF
         run: sudo apt-get update && sudo apt-get install --yes ghostscript
+      # Versió en castellà: es compila des de la branca `traduccion-es` i es publica a /es/.
+      # El valencià de `main` continua sent la llengua principal a l'arrel del lloc.
+      - name: Obtindre la branca castellana (traduccion-es)
+        uses: actions/checkout@v4
+        with:
+          ref: traduccion-es
+          persist-credentials: false
+          path: .es-src
+      - name: Recuperar memòria cau dels PDF en castellà
+        id: printable-cache-es
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/robotica200-print-pdf-cache-es
+          key: robotica200-print-pdfs-es-${{ runner.os }}-${{ hashFiles('.es-src/_content/**/*.md', '.es-src/_assets/**/*', '.es-src/_scripts/md_to_typst.py') }}
+          restore-keys: |
+            robotica200-print-pdfs-es-${{ runner.os }}-
+      - name: Compilar la web i els PDF en castellà
+        working-directory: .es-src
+        env:
+          ROBOTICA_PDF_CACHE: ${{ runner.temp }}/robotica200-print-pdf-cache-es
+        run: node _scripts/build.js --pdf
+      - name: Guardar memòria cau dels PDF en castellà
+        if: github.event_name != 'pull_request' && steps.printable-cache-es.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/robotica200-print-pdf-cache-es
+          key: robotica200-print-pdfs-es-${{ runner.os }}-${{ hashFiles('.es-src/_content/**/*.md', '.es-src/_assets/**/*', '.es-src/_scripts/md_to_typst.py') }}
+      - name: Validar la web en castellà
+        working-directory: .es-src
+        run: node _scripts/test.js
       - name: Recuperar memòria cau dels PDF imprimibles
         id: printable-cache
         uses: actions/cache/restore@v4
@@ -34,7 +64,7 @@ jobs:
       - name: Compilar només els PDF modificats
         env:
           ROBOTICA_PDF_CACHE: ${{ runner.temp }}/robotica200-print-pdf-cache
-        run: node _scripts/build.js --pdf
+        run: node _scripts/build.js --pdf --es-built
       - name: Guardar memòria cau actualitzada dels PDF
         if: github.event_name != 'pull_request' && steps.printable-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -47,6 +77,7 @@ jobs:
           node --check _scripts/build.js
           node --check _scripts/dev.js
           node --check _scripts/test.js
+          node --check _scripts/build-bilingual.js
       - name: Executar suite de validació (HTML estàtic, Markdown semàntic i tutorials)
         run: node _scripts/test.js
       - name: Preparar web estàtica descarregable

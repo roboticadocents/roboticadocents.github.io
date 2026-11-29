@@ -1,5 +1,5 @@
 'use strict';
-const {ViewControls,Preview3D}=require('./sim-view');
+const {ViewControls,Preview3D,sceneButton}=require('./sim-view');
 const {definitions,colors,motorPort}=require('../../sim/spike-engine');
 const projects=require('../../sim/spike-projects');
 const {icon}=require('../../sim/codey-blocks');
@@ -8,11 +8,27 @@ function SpikeWorkspace(){
   const palette=Object.entries(categories).map(([category,label])=>`<details class="cr-palette-family cr-category-${category}" name="sp-block-family"><summary><span class="cr-category-dot" aria-hidden="true"></span>${label}</summary><div class="cr-palette">${Object.entries(definitions).filter(([type,d])=>type!=='while'&&d.category===category).map(([type,d])=>`<button type="button" data-sp-add="${type}" class="cr-category-${category}">${icon(d.icon)}<span>${d.label}</span></button>`).join('')}</div></details>`).join('');
   return `<section class="cr-workspace sp-workspace" id="panel-controls-spike" role="tabpanel" aria-labelledby="tab-spike" data-spike-workspace hidden>
     <div class="cr-stage-panel">
-      <div class="cr-section-heading"><h2>SPIKE Prime</h2><button type="button" class="sim-btn sim-btn-outline" data-sp-reset>↺ Reinicia</button><button type="button" class="sim-btn sim-btn-outline" data-sp-clear-scene>Buida l’escenari</button></div>
-      <div class="sp-project-brief" data-sp-brief hidden><p data-sp-task></p><p data-sp-note></p><a href="muntatges-spike/" data-sp-guide>Guia de muntatge</a><p data-sp-model-note hidden>Model 3D aproximat. Per al muntatge físic, segueix la guia original.</p></div>
-      ${ViewControls()}
-      ${Preview3D('Vista 3D de l’escenari de SPIKE Prime',{id:'sp',width:960,height:600})}
-      <p class="sim-view-help" data-view-status role="status" hidden></p>
+      <div class="sp-device">
+        <div class="sp-hub-face">
+          <div class="sp-led-matrix" role="img" aria-label="Matriu apagada" data-sp-matrix>${'<i></i>'.repeat(25)}</div>
+          <span class="sp-hub-light" data-sp-hub-light role="img" aria-label="Llum del botó central apagada"></span>
+        </div>
+        <div class="sp-hub-buttons" role="group" aria-label="Botons del hub">
+          <label title="Botó esquerre"><input type="checkbox" data-sp-button="left" aria-label="Botó esquerre"><span aria-hidden="true">◀</span></label>
+          <label title="Botó dret"><input type="checkbox" data-sp-button="right" aria-label="Botó dret"><span aria-hidden="true">▶</span></label>
+        </div>
+        <div class="sp-instruments">
+      <div class="sp-readings"><div class="sp-port-reading">Motor <select aria-label="Port del motor" data-sp-motor-port>${motorPort.options.map(([label,key])=>`<option value="${key}">${label}</option>`).join('')}</select> <strong data-sp-angle>0°</strong></div><div data-sp-wheel-reading hidden>Embarcament <strong data-sp-boarding>Cabina 1</strong></div><div><span data-sp-distance-title>Distància D</span> <strong data-sp-distance-value>Sense objecte</strong></div></div>
+          <div class="sp-sensor-inputs">
+            <label>Força B <input type="range" min="0" max="10" step="1" value="0" data-sp-force><output data-sp-force-label>0 N</output></label>
+            <div class="sp-port-reading">Color <select aria-label="Port del sensor de color" data-sp-color-port><option value="C">C</option><option value="B">B</option><option value="D">D</option></select><i class="sp-color-sample" aria-hidden="true"></i><select aria-label="Color de la peça" data-sp-color>${colors.map(([label,key])=>`<option value="${key}">${key==='none'?'Sense peça':label}</option>`).join('')}</select></div>
+          </div>
+        </div>
+      </div>
+      <div class="cr-preview sp-preview">
+        ${ViewControls()}
+        ${Preview3D('Vista 3D del muntatge de SPIKE Prime',{id:'sp',width:960,height:600,showHelp:false})}
+        <p class="sim-view-help" data-view-status role="status" hidden></p>
       <div class="sp-scene" data-sp-panel="" data-view-planar><svg viewBox="0 0 720 300" role="img" aria-labelledby="sp-scene-title">
         <title id="sp-scene-title">Vista superior del banc de proves amb un motor i un sensor de distància</title>
         <rect x="1" y="1" width="718" height="298" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
@@ -71,47 +87,41 @@ function SpikeWorkspace(){
         <g data-sp-sort-arm><path data-sp-arm-line d="M260 160v-79" stroke="#2563eb" stroke-width="17" stroke-linecap="round"/><circle cx="260" cy="160" r="16" fill="#155e75"/></g>
         <rect data-sp-sort-piece x="-17" y="-14" width="34" height="28" rx="5"/>
       </svg></div>
-      <div class="sp-readings"><div>Posició del motor <strong data-sp-angle>0°</strong></div><div data-sp-wheel-reading hidden>Cabina més baixa <strong data-sp-boarding>Cabina 1</strong></div><div><span data-sp-distance-title>Distància D</span> <strong data-sp-distance-value>Sense objecte</strong></div></div>
-      <div class="sp-object-controls" data-sp-distance-controls><label><input type="checkbox" data-sp-present> Objecte davant del sensor</label><button type="button" class="sim-btn sim-btn-outline" data-sp-remove-object>Lleva l’objecte</button><label><span data-sp-range-label>Distància de l’objecte</span> <output data-sp-distance-label>80 cm</output><input type="range" min="5" max="200" step="1" value="80" data-sp-distance></label></div>
+        <div class="sp-world-bar">
+          <div class="sp-environment">
+      <div class="sp-object-controls" data-sp-distance-controls><label><input type="checkbox" data-sp-present> Objecte</label><label><span data-sp-range-label>Distància de l’objecte</span> <output data-sp-distance-label>80 cm</output><input type="range" min="5" max="200" step="1" value="80" data-sp-distance></label></div>
       <label class="sp-piece-control" data-sp-claw-control hidden><input type="checkbox" data-sp-claw-present> Peça entre les mordasses</label>
-      <details class="sp-hub" data-sp-hub><summary>Hub i sensors</summary>
-        <div class="sp-hub-content">
-          <div class="sp-hub-output">
-            <div class="sp-led-matrix" role="img" aria-label="Matriu apagada" data-sp-matrix>${'<i></i>'.repeat(25)}</div>
-            <span class="sp-hub-light" data-sp-hub-light role="img" aria-label="Llum del botó central apagada"></span>
-            <output data-sp-sound>Sense so</output>
           </div>
-          <div class="sp-hub-inputs">
-            <label>Força B <output data-sp-force-label>0 N</output><input type="range" min="0" max="10" step="1" value="0" data-sp-force></label>
-            <label><span data-sp-color-label>Color C</span> <select data-sp-color>${colors.map(([label,key])=>`<option value="${key}"${key==='none'?' selected':''}>${key==='none'?'Sense peça':label}</option>`).join('')}</select></label>
-            <label><input type="checkbox" data-sp-button="left"> Botó esquerre premut</label>
-            <label><input type="checkbox" data-sp-button="right"> Botó dret premut</label>
-            <label><input type="checkbox" data-sp-mute> Silencia el so</label>
+          <div class="sp-world-actions" role="group" aria-label="Escenari">
+            ${sceneButton('data-sp-reset','Reinicia el muntatge','M4 5v6h6 M4 11a8 8 0 1 1 1 7')}
+            ${sceneButton('data-sp-clear-scene','Restableix l’escenari','M3 6h18 M9 6V3h6v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7')}
           </div>
         </div>
-      </details>
-      <details class="cr-scene-settings"><summary>Ports del banc de proves</summary>
-        <div class="cr-scene-settings-body sp-port-settings">
-          <label>Motor <select data-sp-motor-port>${motorPort.options.map(([label,key])=>`<option value="${key}">${label}</option>`).join('')}</select></label>
-          <label>Sensor de color <select data-sp-color-port><option value="C">C</option><option value="B">B</option><option value="D">D</option></select></label>
-          <span data-sp-fixed-ports>Força B · Distància D</span>
-        </div>
-      </details>
+      </div>
+      <div class="sp-utilities"><label title="Silencia el so"><input type="checkbox" data-sp-mute> Silencia</label><output data-sp-sound>Sense so</output>
+      <a href="muntatges-spike/" data-sp-guide hidden>Guia de muntatge</a></div>
     </div>
     <div class="cr-program-panel">
-      <div class="cr-section-heading"><h2>Programa SPIKE Prime</h2><button type="button" class="sim-btn sim-btn-outline" data-sp-clear>Buida</button></div>
-      <details class="cr-project"><summary>Guarda o obri un projecte</summary><p class="cr-hint">Es desa automàticament en aquest navegador. El JSON és del simulador, no de l’app SPIKE.</p><div class="cr-project-controls"><button type="button" class="sim-btn sim-btn-outline" data-sp-export>Descarrega el projecte</button><button type="button" class="sim-btn sim-btn-outline" data-sp-backup hidden>Descarrega el programa anterior</button><label class="sim-btn sim-btn-outline">Obri un projecte<input class="visually-hidden" type="file" accept=".json,application/json" data-sp-import></label></div></details>
-      <label class="cr-example-label">Projecte <select data-sp-project><option value="">Banc de proves</option>${Object.entries(projects).map(([key,project],index)=>`<option value="${key}">${index+1}. ${project.title}</option>`).join('')}</select></label>
-      <button type="button" class="sim-btn sim-btn-outline sp-load-example" data-sp-load-example hidden>Carrega el programa d’exemple</button>
+      <div class="cr-section-heading cr-project-bar">
+        <div class="cr-project-actions" role="group" aria-label="Projecte">
+          ${sceneButton('data-sp-clear','Programa nou','M5 3h9l5 5v13H5z M14 3v5h5 M9 14h6 M12 11v6')}
+          ${sceneButton('data-sp-open','Obri un projecte','M3 18V5h6l2 2h9v3 M3 19l3-9h16l-3 9z')}
+          ${sceneButton('data-sp-export','Descarrega el projecte','M12 3v12 M7 10l5 5 5-5 M4 16v5h16v-5')}
+          <input hidden type="file" accept=".json,application/json" data-sp-import>
+          <select aria-label="Muntatge SPIKE" data-sp-project><option value="">Banc de proves</option>${Object.entries(projects).map(([key,project])=>`<option value="${key}">${project.title}</option>`).join('')}</select>
+          <button type="button" class="sim-btn sim-btn-outline" data-sp-load-example hidden title="Carrega el programa d’exemple">Carrega l’exemple</button>
+          ${sceneButton('data-sp-backup hidden','Descarrega el programa anterior','M4 5v6h6 M4 11a8 8 0 1 1 1 7 M12 8v5l3 2')}
+        </div>
+        ${sceneButton('data-sp-fullscreen hidden','Pantalla completa','M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6')}
+      </div>
       <div data-sp-native hidden aria-label="Editor de blocs de SPIKE Prime"></div><p data-sp-native-status role="status"></p>
       <div data-sp-fallback>
       <div class="sp-event">${icon('event')} Quan s’inicia el programa</div>
       <div class="cr-palette-families" role="group" aria-label="Blocs de SPIKE Prime">${palette}</div>
-      <p class="cr-hint">Per treballar amb els blocs originals, obri l’app oficial i crea un projecte de blocs de paraules per a SPIKE Prime. En aquest simulador, afig blocs al punt seleccionat. Obri ⋯ per inserir, duplicar o moure.</p>
       <div class="cr-edit-feedback"><span data-sp-edit-status role="status"></span><button type="button" class="cr-insert" data-sp-cancel-move hidden>Cancel·la el moviment</button></div>
       <div class="cr-program" data-sp-program></div>
       </div>
-      <div class="cr-execution"><div class="cr-run-controls"><button type="button" class="sim-btn sim-btn-primary" data-sp-run>▶ Executa</button><button type="button" class="sim-btn sim-btn-secondary" data-sp-step>Pas a pas</button><button type="button" class="sim-btn sim-btn-outline" data-sp-stop>■ Atura</button></div><p class="cr-condition-reading" data-sp-condition>La lectura de la condició apareixerà ací.</p><p class="cr-status" role="status" aria-live="polite" data-sp-status>Preparat.</p></div>
+      <div class="cr-execution"><div class="cr-run-controls"><button type="button" class="sim-btn sim-btn-primary" data-sp-run>▶ Executa</button><button type="button" class="sim-btn sim-btn-secondary" data-sp-step>Pas a pas</button><button type="button" class="sim-btn sim-btn-outline" data-sp-stop>■ Atura</button></div></div>
     </div>
   </section>`;
 }
