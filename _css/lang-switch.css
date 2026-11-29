@@ -1,0 +1,17 @@
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .35rem .7rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #fff;
+  color: #0f172a;
+  font: 600 .85rem/1.2 var(--font-sans, "Plus Jakarta Sans", sans-serif);
+  white-space: nowrap;
+}
+.lang-switch a { color: #1d4ed8; }
+@media (max-width: 768px) {
+  .header-inner { position: relative; }
+  .header-inner .lang-switch { position: absolute; top: 0; right: 0; }
+}

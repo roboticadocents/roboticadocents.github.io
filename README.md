@@ -62,7 +62,19 @@ El contingut de detall viu en Markdown amb front matter a `activitats/`, `tutori
 
 El contingut editorial és Markdown; el build genera les pàgines HTML i els catàlegs estàtics dins de `dist/`. Les fitxes publicades tenen una URL per recurs i comparteixen les plantilles Web Components del lloc.
 
-La publicació és estàtica: GitHub Actions construeix `dist/` en cada push i GitHub Pages el serveix. Per fer-ho localment, executa `node _scripts/build.js`; per veure el resultat, serveix `dist/` per HTTP, per exemple amb `python3 -m http.server --directory dist`. La generació de PDF requereix Python 3, Typst i Ghostscript.
+GitHub Pages publica el valencià de `main` a l’arrel i el castellà de `traduccion-es` a `/es/`. El selector VA | ES enllaça les fitxes equivalents amb el mapa de rutes de la branca castellana. Si falta la traducció, enllaça la portada de l’altre idioma.
+
+Per provar les dues versions des de `main` amb una còpia actualitzada de `origin/traduccion-es`:
+
+```sh
+git worktree add --detach .es-src origin/traduccion-es
+node _scripts/build.js
+(cd .es-src && node _scripts/build.js)
+node _scripts/build-bilingual.js
+python3 -m http.server --directory dist-bilingue
+```
+
+El primer pas només cal en preparar la còpia castellana. Per actualitzar-la, executa `git fetch origin` i `git -C .es-src switch --detach origin/traduccion-es`. GitHub Actions compila amb `--pdf` en els dos idiomes i publica `dist-bilingue/`.
 
 Consulta les plantilles base per mantindre la mateixa estructura editorial i visual en totes les fitxes:
 - Activitats: [`_content/activitats/TEMPLATE-ACTIVITAT.md`](_content/activitats/TEMPLATE-ACTIVITAT.md). Fitxers `pc-[slug].md` per a pensament computacional, `tb-[slug].md` per a Tale-Bot i `cs-[slug].md` per a Coding Set, tots dins d’`_content/activitats/`.
