@@ -24,7 +24,7 @@ function SimPage({ root = '../' } = {}) {
   <link rel="stylesheet" href="${r}_css/styles.css?v=10">
   <link rel="stylesheet" href="${r}sim/sim.css?v=10">
   <link rel="icon" type="image/svg+xml" href="${r}_assets/icons/logo.svg">
-  <script defer src="${r}sim/sim.js?v=9"></script>
+  <script defer src="${r}sim/sim.js?v=10"></script>
   <link rel="stylesheet" href="${r}sim/codey.css?v=10">
   <script defer src="${r}sim/codey-engine.js?v=9"></script>
   <script defer src="${r}sim/codey-blocks.js?v=4"></script>
@@ -34,10 +34,10 @@ function SimPage({ root = '../' } = {}) {
   <script defer src="${r}sim/vendor/scratch-blocks/messages.js"></script>
   <script defer src="${r}sim/vendor/scratch-blocks/messages-ca.js"></script>
   <script defer src="${r}sim/codey-native-blocks.js?v=5"></script>
-  <script defer src="${r}sim/scene-3d.js?v=23"></script>
-  <script defer src="${r}sim/codey.js?v=17"></script>
+  <script defer src="${r}sim/scene-3d.js?v=24"></script>
+  <script defer src="${r}sim/codey.js?v=18"></script>
   <link rel="stylesheet" href="${r}sim/spike.css?v=12">
-  <script defer src="${r}sim/spike-engine.js?v=12"></script>
+  <script defer src="${r}sim/spike-engine.js?v=13"></script>
   <script defer src="${r}sim/spike-projects.js?v=6"></script>
   <script defer src="${r}sim/spike-native-blocks.js?v=7"></script>
   <script defer src="${r}sim/spike.js?v=21"></script>

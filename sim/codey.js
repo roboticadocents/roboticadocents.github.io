@@ -134,7 +134,15 @@
       syncSceneControls();
       save();
     }
-    if(button.hasAttribute('data-cr-clear-lines')){halt();engine.environment.lines=[];engine.environment.patches=[];$('[data-cr-track]').value='none';save();}
+    if(button.hasAttribute('data-cr-clear-lines')){
+      halt();
+      engine.environment.lines=[];
+      engine.environment.patches=[];
+      calibration={background:null,line:null};
+      $('[data-cr-track]').value='none';
+      syncSceneControls();
+      save();
+    }
     if(button.hasAttribute('data-cr-sample')) {
       const value=engine.sensor('gray');
       if(value===null){$('[data-cr-calibration-status]').textContent='Orienta primer el sensor cap al terra.';return;}
@@ -184,7 +192,12 @@
       halt();activeActivity=null;program=example(input.value);workspaceXml={};engine.program=program;selectedEvent='start';
       if(input.value==='line')loadTrack('circuit');
       else if(input.value==='color'){loadTrack('none');engine.environment.patches=[{x:430,y:210,w:80,h:80,color:'red'}];startPose={x:160,y:250,angle:0};}
-      else if(['obstacle','while'].includes(input.value)){engine.environment={...engine.environment,orientation:'front',lines:[],patches:[],obstacles:[{x:430,y:190,w:65,h:120}]};startPose={x:160,y:250,angle:0};}
+      else if(['obstacle','while'].includes(input.value)){
+        engine.environment={...engine.environment,orientation:'front',lines:[],patches:[],obstacles:[{x:430,y:190,w:65,h:120}]};
+        startPose={x:160,y:250,angle:0};
+        calibration={background:null,line:null};
+        $('[data-cr-track]').value='none';
+      }
       engine.reset();engine.pose={...startPose};engine.trace='Exemple carregat. Executa el programa o prem A, B o C.';syncSceneControls();save();renderProgram();
     }
     if(input.hasAttribute('data-cr-orientation')){halt();engine.environment.orientation=input.value;save();}
@@ -343,7 +356,21 @@
     if(nativeEditor)nativeEditor.highlight(engine.active);
     $('[data-cr-run]').setAttribute('aria-pressed',String(engine.running));
   }
-  document.addEventListener('simrobotchange',e=>{if(e.detail.robot!=='codey-rocky'){nativeEditor?.flush();window.Blockly?.hideChaff();halt();engine.trace='Simulació aturada en canviar de robot.';}else{initNativeEditor();renderProgram();requestAnimationFrame(()=>nativeEditor?.resize());}});
+  document.addEventListener('simrobotchange',event=>{
+    if(event.detail.robot!=='codey-rocky'){
+      if(nativeEditor){
+        nativeEditor.flush();
+        window.Blockly.hideChaff(true);
+        nativeEditor.workspace.getToolbox()?.clearSelection();
+      }
+      halt();
+      engine.trace='Simulació aturada en canviar de robot.';
+      return;
+    }
+    initNativeEditor();
+    renderProgram();
+    requestAnimationFrame(()=>nativeEditor?.resize());
+  });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)halt();});
   function initNativeEditor(){
     if(nativeEditor||!window.CodeyNativeBlocks)return;

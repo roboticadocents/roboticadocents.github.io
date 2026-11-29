@@ -21,6 +21,19 @@ const cycle=()=>[b('forever',{body:[b('waitUntil'),b('motor'),b('waitUntil',{com
  e.stop();const angle=e.angle,clock=e.clock;run(e,5);assert.equal(e.angle,angle);assert.equal(e.clock,clock);
  e.reset();assert.equal(e.angle,0);e.step();assert.equal(e.angle,90);assert.equal(e.running,false);
 }
+// Després d’acabar o d’aturar l’execució, Pas a pas torna a començar.
+{
+ const e=new Engine([b('motor',{angle:70})]);
+ e.start();run(e,3);
+ assert.equal(e.running,false);
+ e.step();
+ assert.equal(e.angle,70);
+ assert.equal(e.active,e.program[0].id);
+ e.stop();
+ assert.equal(e.angle,70);
+ e.step();
+ assert.equal(e.active,e.program[0].id);
+}
 // Pas a pas no es bloqueja esperant un sensor; les esperes finites s'acaben.
 {
  const e=new Engine([b('waitUntil'),b('motor',{angle:70}),b('wait',{seconds:2}),b('motor',{angle:0})]);

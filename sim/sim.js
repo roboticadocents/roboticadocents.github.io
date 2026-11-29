@@ -169,7 +169,7 @@
     isRunning: false,
     runToken: 0,
     stepCursor: 0,
-    hasStartedStepping: false,
+    steppingProgram: null,
     infinitePassCount: 0,
     // Estat Tale-Bot
     tb: {
@@ -336,6 +336,7 @@
       if (best) {
         e.preventDefault();
         candidates.forEach(c => c.setAttribute('tabindex', c === best ? '0' : '-1'));
+        if (container === gridCellsEl) state.activeCellIndex = candidates.indexOf(best);
         best.focus();
         best.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       }
@@ -530,10 +531,11 @@
     state.activeCellIndex = state.startPose.row * cols + state.startPose.col;
 
     renderBoardHeaders();
-    resetRobotToStart(true);
+    resetRobotToStart();
   }
 
   function renderGridCells() {
+    const restoreFocus = gridCellsEl.contains(document.activeElement);
     gridCellsEl.innerHTML = '';
     for (let row = 0; row < state.gridRows; row++) {
       for (let col = 0; col < state.gridCols; col++) {
@@ -585,6 +587,7 @@
         gridCellsEl.appendChild(btn);
       }
     }
+    if (restoreFocus) gridCellsEl.children[state.activeCellIndex]?.focus({ preventScroll: true });
   }
 
   function updateRobotActor() {
@@ -635,8 +638,8 @@
     const coord = cellName(col, row);
 
     if (state.matTool === 'robot') {
-      if (hasObstacle(col, row)) {
-        setStatus(`La casella ${coord} té un obstacle. Retira'l abans de situar-hi el robot.`, 'warning');
+      if (hasObstacle(col, row) || state.initialBoxes.some(box => box.col === col && box.row === row)) {
+        setStatus(`La casella ${coord} està ocupada. Buida-la abans de situar-hi el robot.`, 'warning');
         return;
       }
       if (state.startPose.col === col && state.startPose.row === row) {
@@ -645,7 +648,7 @@
         state.startPose.col = col;
         state.startPose.row = row;
       }
-      resetRobotToStart(false);
+      resetRobotToStart();
     } else if (state.matTool === 'flag') {
       if (hasFlag(col, row)) {
         state.flags = state.flags.filter(f => !(f.col === col && f.row === row));
@@ -669,6 +672,10 @@
         state.obstacles.push({ col, row });
       }
     } else if (state.matTool === 'box') {
+      if (col === state.startPose.col && row === state.startPose.row) {
+        setStatus(`La casella d’inici (${coord}) ha de quedar lliure.`, 'warning');
+        return;
+      }
       if (state.boxes.some(b => b.col === col && b.row === row)) {
         state.boxes = state.boxes.filter(b => !(b.col === col && b.row === row));
         state.initialBoxes = state.boxes.map(b => ({ ...b }));
@@ -705,22 +712,24 @@
     updateRobotActor();
   }
 
-  function resetRobotToStart(clearStepCursor = true) {
+  function resetStepProgress() {
+    state.stepCursor = 0;
+    state.steppingProgram = null;
+    state.infinitePassCount = 0;
+    state.tb.activeLed = -1;
+    state.tb.activeRepLed = -1;
+    state.cs.activeMainSlot = -1;
+    state.cs.activeFuncSlot = -1;
+  }
+
+  function resetRobotToStart() {
     if (state.isRunning) stopExecution();
     state.pose.col = state.startPose.col;
     state.pose.row = state.startPose.row;
     state.pose.dir = state.startPose.dir;
     state.pose.visualAngle = DIRS[state.startPose.dir].angle;
     state.boxes = state.initialBoxes.map(b => ({ col: b.col, row: b.row }));
-    if (clearStepCursor) {
-      state.stepCursor = 0;
-      state.hasStartedStepping = false;
-      state.infinitePassCount = 0;
-      state.tb.activeLed = -1;
-      state.tb.activeRepLed = -1;
-      state.cs.activeMainSlot = -1;
-      state.cs.activeFuncSlot = -1;
-    }
+    resetStepProgress();
     showBubble('');
     renderGridCells();
     updateRobotActor();
@@ -732,7 +741,7 @@
     if (state.isRunning) stopExecution();
     clearCanvas();
     robotActor.classList.remove('is-dancing', 'is-bumped');
-    resetRobotToStart(true);
+    resetRobotToStart();
     playTone(500, 85, 'sine', 0.06);
   }
 
@@ -856,7 +865,7 @@
       return;
     }
     state.tb.sequence.push(cmd);
-    state.stepCursor = 0;
+    resetStepProgress();
     const freqMap = { forward: 523, back: 392, right: 659, left: 587, record: 740, dance: 880 };
     playTone(freqMap[cmd] || 520, 95, 'sine', 0.08);
     renderTaleBotUI();
@@ -866,7 +875,7 @@
     if (state.isRunning) stopExecution();
     if (!state.tb.sequence.length) return;
     state.tb.sequence.pop();
-    state.stepCursor = 0;
+    resetStepProgress();
     playTone(330, 100, 'triangle', 0.08);
     renderTaleBotUI();
   }
@@ -875,11 +884,7 @@
     if (state.isRunning) stopExecution();
     state.tb.sequence = [];
     state.tb.repeat = 0;
-    state.stepCursor = 0;
-    state.hasStartedStepping = false;
-    state.infinitePassCount = 0;
-    state.tb.activeLed = -1;
-    state.tb.activeRepLed = -1;
+    resetStepProgress();
     playMelody([[440, 0, 90], [330, 95, 140]]);
     renderTaleBotUI();
   }
@@ -987,6 +992,7 @@
         if (state.isRunning) stopExecution();
         if (slotData) {
           slots[idx] = null;
+          resetStepProgress();
           state.cs.selectedSlot = idx;
           playTone(330, 80, 'triangle', 0.06);
         } else {
@@ -1035,6 +1041,7 @@
         const cycle = ['', '2', '3', '4', '5', 'random'];
         const nextIdx = (cycle.indexOf(slotData.number || '') + 1) % cycle.length;
         slotData.number = cycle[nextIdx];
+        resetStepProgress();
         playTone(620, 75, 'sine', 0.07);
         renderCodingSetUI();
       });
@@ -1055,6 +1062,7 @@
           const payload = JSON.parse(e.dataTransfer.getData('text/plain') || '{}');
           if (payload.kind === 'add-block' && payload.type) {
             slots[idx] = { type: payload.type, number: payload.type === 'loop' ? '2' : '' };
+            resetStepProgress();
             state.cs.selectedSlot = idx;
             playTone(540, 85, 'sine', 0.08);
             renderCodingSetUI();
@@ -1063,6 +1071,7 @@
               const temp = slots[idx];
               slots[idx] = slots[payload.fromIndex];
               slots[payload.fromIndex] = temp;
+                resetStepProgress();
               state.cs.selectedSlot = idx;
               playTone(540, 85, 'sine', 0.08);
               renderCodingSetUI();
@@ -1107,7 +1116,7 @@
 
     slots[targetIdx] = { type, number: type === 'loop' ? '2' : '' };
     state.cs.selectedSlot = targetIdx;
-    state.stepCursor = 0;
+    resetStepProgress();
     playTone(540, 85, 'sine', 0.08);
     renderCodingSetUI();
   }
@@ -1141,6 +1150,7 @@
       return;
     }
     target.number = numStr;
+    resetStepProgress();
     state.cs.selectedSlot = idx;
     playTone(640, 80, 'sine', 0.08);
     renderCodingSetUI();
@@ -1247,6 +1257,9 @@
       i += 1;
     }
 
+    if (!steps.length) {
+      return { error: 'El programa principal no conté cap ordre executable.' };
+    }
     return { steps };
   }
 
@@ -1422,11 +1435,11 @@
   function stopExecution() {
     state.runToken += 1;
     state.isRunning = false;
-    state.tb.activeLed = -1;
-    state.tb.activeRepLed = -1;
+    resetStepProgress();
     robotActor.classList.remove('is-dancing');
     updatePlayButtonsState();
     renderTaleBotUI();
+    renderCodingSetUI();
   }
 
   async function runFullProgram() {
@@ -1442,7 +1455,7 @@
       return;
     }
 
-    resetRobotToStart(true);
+    resetRobotToStart();
     clearCanvas();
     drawSegment(state.pose.col, state.pose.row, state.pose.col, state.pose.row);
 
@@ -1482,39 +1495,26 @@
 
     if (token !== state.runToken) return;
     stopExecution();
-    state.tb.activeLed = -1;
-    state.tb.activeRepLed = -1;
-    state.cs.activeMainSlot = -1;
-    state.cs.activeFuncSlot = -1;
-    renderTaleBotUI();
-    renderCodingSetUI();
     checkVictoryCondition();
   }
 
   async function runNextSingleStep() {
     if (state.isRunning) stopExecution();
-    const compiled = state.robot === 'tale-bot' ? compileTaleBotQueue() : compileCodingSetQueue();
-    if (compiled.error) {
-      playTone(210, 180, 'sawtooth', 0.09);
-      setStatus(compiled.error, 'warning');
-      return;
-    }
-
-    if (state.stepCursor === 0 && !state.hasStartedStepping) {
-      resetRobotToStart(true);
+    let compiled = state.steppingProgram;
+    if (!compiled || (!compiled.isInfinite && state.stepCursor >= compiled.steps.length)) {
+      compiled = state.robot === 'tale-bot' ? compileTaleBotQueue() : compileCodingSetQueue();
+      if (compiled.error) {
+        playTone(210, 180, 'sawtooth', 0.09);
+        setStatus(compiled.error, 'warning');
+        return;
+      }
+      resetRobotToStart();
       clearCanvas();
       drawSegment(state.pose.col, state.pose.row, state.pose.col, state.pose.row);
-      state.hasStartedStepping = true;
+      state.steppingProgram = compiled;
     } else if (state.stepCursor >= compiled.steps.length) {
-      if (compiled.isInfinite) {
-        state.stepCursor = 0;
-        state.infinitePassCount += 1;
-      } else {
-        resetRobotToStart(true);
-        clearCanvas();
-        drawSegment(state.pose.col, state.pose.row, state.pose.col, state.pose.row);
-        state.hasStartedStepping = true;
-      }
+      state.stepCursor = 0;
+      state.infinitePassCount += 1;
     }
 
     const baseStep = compiled.steps[state.stepCursor];
@@ -1524,11 +1524,9 @@
 
     const ok = await executeSingleStep(step);
     if (!ok) {
-      state.stepCursor = 0;
-      state.hasStartedStepping = false;
-      state.infinitePassCount = 0;
-      state.tb.activeRepLed = -1;
+      resetStepProgress();
       renderTaleBotUI();
+      renderCodingSetUI();
       return;
     }
     state.stepCursor += 1;
@@ -1574,13 +1572,7 @@
     tbOnlyTools.forEach(btn => {
       btn.hidden = robotSlug !== 'tale-bot';
     });
-    if (robotSlug !== 'tale-bot') {
-      state.boxes = [];
-      state.initialBoxes = [];
-      if (state.matTool === 'box') {
-        setMatTool('robot');
-      }
-    }
+    if (robotSlug !== 'tale-bot' && state.matTool === 'box') setMatTool('robot');
 
     const codeyWorkspace = document.querySelector('[data-codey-workspace]');
     if (codeyWorkspace) codeyWorkspace.hidden = robotSlug !== 'codey-rocky';
@@ -1588,7 +1580,7 @@
     if (spikeWorkspace) spikeWorkspace.hidden = robotSlug !== 'spike';
     document.dispatchEvent(new CustomEvent('simrobotchange', { detail: { robot: robotSlug } }));
     updateAccessoryButtons();
-    if (!['codey-rocky', 'spike'].includes(robotSlug)) resetRobotToStart(true);
+    if (!['codey-rocky', 'spike'].includes(robotSlug)) resetRobotToStart();
 
     if (pushUrl && window.history && window.history.replaceState) {
       const url = new URL(window.location.href);
@@ -1636,13 +1628,13 @@
 
   rotateStartBtn.addEventListener('click', () => {
     state.startPose.dir = (state.startPose.dir + 3) % 4;
-    resetRobotToStart(false);
+    resetRobotToStart();
     playTone(540, 70, 'sine', 0.06);
   });
 
   if (resetRobotBtn) {
     resetRobotBtn.addEventListener('click', () => {
-      resetRobotToStart(true);
+      resetRobotToStart();
       playTone(480, 80, 'sine', 0.06);
     });
   }
@@ -1679,7 +1671,7 @@
     state.initialBoxes = [];
     state.oidCells = [];
     state.flags = [];
-    resetRobotToStart(true);
+    resetRobotToStart();
     playTone(400, 80, 'triangle', 0.06);
   });
 
@@ -1716,6 +1708,7 @@
   tbRepeatBtn.addEventListener('click', () => {
     if (state.isRunning) stopExecution();
     state.tb.repeat = (state.tb.repeat + 1) % 6;
+      resetStepProgress();
     playTone(580 + state.tb.repeat * 55, 85, 'sine', 0.08);
     renderTaleBotUI();
   });
@@ -1759,9 +1752,8 @@
     csClearMainBtn.addEventListener('click', () => {
       if (state.isRunning) stopExecution();
       state.cs.boardSlots = Array.from({ length: 18 }, () => null);
+      resetStepProgress();
       state.cs.selectedSlot = 0;
-      state.cs.activeMainSlot = -1;
-      state.cs.activeFuncSlot = -1;
       playMelody([[440, 0, 80], [330, 90, 120]]);
       renderCodingSetUI();
     });

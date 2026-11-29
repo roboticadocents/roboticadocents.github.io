@@ -45,14 +45,14 @@ function hubDisplay(hub){
 
 export async function loadMechanism(project){
   const name=project||'bench';
-  packedModels??=fetch(asset('spike-muntatges.mpd?v=2')).then(response=>{
+  packedModels??=fetch(asset('spike-muntatges.mpd?v=4')).then(response=>{
     if(!response.ok)throw new Error('No s’ha pogut llegir l’arxiu LDraw');
     return response.text();
   }).catch(error=>{packedModels=undefined;throw error;});
   const loader=new LDrawLoader();
   loader.smoothNormals=false;
   loader.setConditionalLineMaterial(LDrawConditionalLineMaterial);
-  const [packed]=await Promise.all([packedModels,loader.preloadMaterials(asset('spike-colors.ldr?v=1'))]);
+  const [packed]=await Promise.all([packedModels,loader.preloadMaterials(asset('spike-colors.ldr?v=2'))]);
   const ref=name=>'1 16 0 0 0 1 0 0 0 1 0 0 0 1 '+name+'.ldr\n';
   const source='0 FILE escena.ldr\n'+ref(name)+(projectPieces[name]?ref(projectPieces[name]):'')+packed;
   const model=await new Promise((resolve,reject)=>loader.parse(source,resolve,reject));
@@ -66,13 +66,13 @@ export async function loadMechanism(project){
   switch(name){
     case 'dial':{
       const needle=part('dial-needle');
-      update=engine=>{needle.rotation.y=rotation(-engine.angle);};
+      update=engine=>{needle.rotation.y=rotation(engine.angle);};
       break;
     }
     case 'claw':{
       const left=part('jaw-left'),right=part('jaw-right'),piece=part('claw-object');
       update=engine=>{
-        const opening=rotation(32-Math.min(65,engine.angle)*.39);
+        const opening=rotation(32-Math.min(65,engine.angle)*.36);
         left.rotation.y=-opening;
         right.rotation.y=opening;
         piece.visible=engine.environment.present;
@@ -80,11 +80,13 @@ export async function loadMechanism(project){
       break;
     }
     case 'cart':{
-      const left=part('cart-wheel-e'),right=part('cart-wheel-a'),destination=part('cart-destination');
+      const left=part('cart-wheel-e'),right=part('cart-wheel-a');
+      const destination=part('cart-destination'),caster=part('cart-caster');
       update=engine=>{
         platform.position.x=-166+engine.travel*1.48;
         left.rotation.z=rotation(engine.motorAt('E')?.angle??0);
         right.rotation.z=rotation(engine.motorAt('A')?.angle??0);
+        caster.rotation.y=rotation(engine.motorAt('C')?.angle??0);
         destination.position.x=-75+engine.environment.distance*1.48;
         destination.visible=engine.environment.present;
       };
@@ -101,7 +103,7 @@ export async function loadMechanism(project){
         node.material=Array.isArray(node.material)?copies:copies[0];
         materials.push(...copies);
       });
-      const grip=new Vector3(0,10,-61);
+      const grip=new Vector3(0,11,-59);
       update=(engine,color)=>{
         const lift=(engine.motorAt('F')?.angle??0)/235;
         pivot.rotation.y=rotation(engine.angle);
@@ -110,7 +112,7 @@ export async function loadMechanism(project){
         if(!piece.visible)return;
         if(engine.delivery){
           const tray=engine.delivery==='yellow'?yellow:pink;
-          piece.position.copy(tray.position).add(new Vector3(0,-14,0));
+          piece.position.copy(tray.position).add(new Vector3(0,-10,0));
         }else{
           model.updateMatrixWorld(true);
           piece.position.copy(model.worldToLocal(arm.localToWorld(grip.clone())));
@@ -135,7 +137,7 @@ export async function loadMechanism(project){
   const bounds=[];
   const minX=name==='bench'?-128:wide?-242:-112,maxX=name==='bench'?330:wide?260:112;
   const depth=wide?110:104;
-  for(const x of [minX,maxX])for(const z of [-depth,depth])for(const y of [0,name==='sorter'?110:80]){
+  for(const x of [minX,maxX])for(const z of [-depth,depth])for(const y of [0,['sorter','dial'].includes(name)?115:80]){
     bounds.push({center:new Vector3(x,y,z),radius:0});
   }
   const ground=floor(maxX-minX,depth*2);
@@ -157,7 +159,7 @@ export async function loadMechanism(project){
       const {environment}=engine;
       const lights=[engine.hubColor,...engine.pixels].join('/');
       const frame=[engine.angle,engine.travel,engine.delivery,engine.motorAt('E')?.angle,
-        engine.motorAt('F')?.angle,environment.present,environment.distance,environment.color,lights].join('/');
+        engine.motorAt('F')?.angle,engine.motorAt('C')?.angle,environment.present,environment.distance,environment.color,lights].join('/');
       if(frame===lastFrame)return false;
       lastFrame=frame;
       if(lights!==lastLights){

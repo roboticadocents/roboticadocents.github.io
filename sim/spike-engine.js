@@ -125,7 +125,7 @@
       this.travel=0;this.wheelAngle=0;this.delivery='';this.stop();this.clock=0;this.timerStart=0;this.active=null;this.lastCondition='';
       this.trace='Preparat.';this.budget=0;this.accumulator=0;this.started=false;this.hubColor='none';this.volume=100;this.setMatrix(dark);
     }
-    stop(){this.running=false;this.frames=[];this.pending=null;for(const motor of Object.values(this.motors))motor.spin=0;this.note=null;}
+    stop(){this.running=false;this.started=false;this.frames=[];this.pending=null;for(const motor of Object.values(this.motors))motor.spin=0;this.note=null;}
     start(){this.reset();this.started=true;this.frames=[{blocks:this.program,index:0,remaining:1}];this.running=true;this.trace='Programa iniciat.';}
     distance(){
       if(!this.environment.present)return null;
