@@ -23,33 +23,6 @@ jobs:
           typst-version: ^0.14.0
       - name: Instal·lar Ghostscript per optimitzar els PDF
         run: sudo apt-get update && sudo apt-get install --yes ghostscript
-      - name: Recuperar memòria cau dels PDF imprimibles
-        id: printable-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: ${{ runner.temp }}/robotica200-print-pdf-cache
-          key: robotica200-print-pdfs-${{ runner.os }}-${{ hashFiles('_content/**/*.md', '_assets/**/*', '_scripts/md_to_typst.py') }}
-          restore-keys: |
-            robotica200-print-pdfs-${{ runner.os }}-
-      - name: Compilar només els PDF modificats
-        env:
-          ROBOTICA_PDF_CACHE: ${{ runner.temp }}/robotica200-print-pdf-cache
-        run: node _scripts/build.js --pdf
-      - name: Guardar memòria cau actualitzada dels PDF
-        if: github.event_name != 'pull_request' && steps.printable-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ runner.temp }}/robotica200-print-pdf-cache
-          key: robotica200-print-pdfs-${{ runner.os }}-${{ hashFiles('_content/**/*.md', '_assets/**/*', '_scripts/md_to_typst.py') }}
-      - name: Comprovar JavaScript
-        run: |
-          node --check _js/ui.js
-          node --check _scripts/build.js
-          node --check _scripts/dev.js
-          node --check _scripts/test.js
-          node --check _scripts/build-bilingual.js
-      - name: Executar suite de validació (HTML estàtic, Markdown semàntic i tutorials)
-        run: node _scripts/test.js
       # Versió en castellà: es compila des de la branca `traduccion-es` i es publica a /es/.
       # El valencià de `main` continua sent la llengua principal a l'arrel del lloc.
       - name: Obtindre la branca castellana (traduccion-es)
@@ -80,25 +53,45 @@ jobs:
       - name: Validar la web en castellà
         working-directory: .es-src
         run: node _scripts/test.js
-      - name: Compondre la web bilingüe (VA a /, ES a /es/)
-        run: >-
-          node _scripts/build-bilingual.js
-          --ca dist
-          --es .es-src/dist
-          --map .es-src/_scripts/legacy-content-map.json
-          --out dist-bilingue
+      - name: Recuperar memòria cau dels PDF imprimibles
+        id: printable-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/robotica200-print-pdf-cache
+          key: robotica200-print-pdfs-${{ runner.os }}-${{ hashFiles('_content/**/*.md', '_assets/**/*', '_scripts/md_to_typst.py') }}
+          restore-keys: |
+            robotica200-print-pdfs-${{ runner.os }}-
+      - name: Compilar només els PDF modificats
+        env:
+          ROBOTICA_PDF_CACHE: ${{ runner.temp }}/robotica200-print-pdf-cache
+        run: node _scripts/build.js --pdf --es-built
+      - name: Guardar memòria cau actualitzada dels PDF
+        if: github.event_name != 'pull_request' && steps.printable-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/robotica200-print-pdf-cache
+          key: robotica200-print-pdfs-${{ runner.os }}-${{ hashFiles('_content/**/*.md', '_assets/**/*', '_scripts/md_to_typst.py') }}
+      - name: Comprovar JavaScript
+        run: |
+          node --check _js/ui.js
+          node --check _scripts/build.js
+          node --check _scripts/dev.js
+          node --check _scripts/test.js
+          node --check _scripts/build-bilingual.js
+      - name: Executar suite de validació (HTML estàtic, Markdown semàntic i tutorials)
+        run: node _scripts/test.js
       - name: Preparar web estàtica descarregable
         uses: actions/upload-artifact@v4
         with:
           name: robotica200-web
-          path: dist-bilingue
+          path: dist
           include-hidden-files: true
           if-no-files-found: error
       - name: Preparar artefacto de Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist-bilingue
+          path: dist
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

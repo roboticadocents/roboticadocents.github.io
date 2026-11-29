@@ -158,8 +158,9 @@ function setupWatchers() {
     if (relPath === '_scripts/dev.js') return;
     if (relPath.startsWith('dist' + path.sep)) return;
     if (relPath.startsWith('_cache' + path.sep)) return;
-    if (isBuilding && relPath.startsWith(path.join('_assets', 'blocks') + path.sep)) return;
-    if (isBuilding && relPath === path.join('sim', 'index.html')) return;
+    const sourcePath = relPath.replace(/^\.es-src[\\/]/, '');
+    if (isBuilding && sourcePath.startsWith(path.join('_assets', 'blocks') + path.sep)) return;
+    if (isBuilding && sourcePath === path.join('sim', 'index.html')) return;
 
     changedFiles.add(relPath);
     if (
@@ -198,6 +199,7 @@ function setupWatchers() {
 
   for (const folder of ['_content', '_templates', '_scripts', '_css', '_js', '_assets', 'sim', 'test-blocks']) {
     watchTree(path.join(ROOT_DIR, folder), triggerChange);
+    watchTree(path.join(ROOT_DIR, '.es-src', folder), triggerChange);
   }
 }
 
@@ -320,7 +322,10 @@ setInterval(() => {
 
 async function start() {
   console.log('🔨 Executant build inicial...');
-  await runBuild();
+  if (!await runBuild()) {
+    process.exitCode = 1;
+    return;
+  }
   setupWatchers();
 
   const server = createServer();

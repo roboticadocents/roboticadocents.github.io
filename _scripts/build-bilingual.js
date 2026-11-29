@@ -6,30 +6,11 @@
  *   /      -> valencià (build de `main`)
  *   /es/   -> castellà (build de la branca `traduccion-es`)
  *
- * No modifica continguts ni plantilles: copia els dos `dist` amb els seus
- * recursos, afig el selector d'idioma VA | ES i els alternates hreflang.
- *
- * Ús:
- *   node _scripts/build-bilingual.js --ca dist --es .es-src/dist \
- *     --map .es-src/_scripts/legacy-content-map.json --out dist-bilingue
- * També accepta les variables CA_DIST, ES_DIST, LEGACY_MAP i OUT_DIR.
+ * Incorpora la compilació castellana al dist valencià acabat de generar.
+ * build.js crida aquesta funció mentre manté el bloqueig de compilació.
  */
-
 const fs = require('node:fs');
 const path = require('node:path');
-
-const ROOT = path.resolve(__dirname, '..');
-
-function arg(name, envName, fallback) {
-  const i = process.argv.indexOf(`--${name}`);
-  const value = i !== -1 ? process.argv[i + 1] : process.env[envName];
-  return path.resolve(ROOT, value || fallback);
-}
-
-const CA_DIST = arg('ca', 'CA_DIST', 'dist');
-const ES_DIST = arg('es', 'ES_DIST', '.es-src/dist');
-const LEGACY_MAP = arg('map', 'LEGACY_MAP', '.es-src/_scripts/legacy-content-map.json');
-const OUT = arg('out', 'OUT_DIR', 'dist-bilingue');
 
 // Les rutes i els slugs traduïts es mantenen a la branca castellana.
 function translatedPath(page, legacy) {
@@ -95,22 +76,14 @@ function inject(file, target, { lang, equivalent, legacy }) {
   fs.writeFileSync(file, html);
 }
 
-function overlaps(a, b) {
-  return a === b || a.startsWith(b + path.sep) || b.startsWith(a + path.sep);
-}
-
-function main() {
-  if (overlaps(CA_DIST, OUT) || overlaps(ES_DIST, OUT) || OUT === ROOT || ROOT.startsWith(OUT + path.sep) || OUT === path.parse(OUT).root) {
-    throw new Error('El directori de destinació ha de ser independent dels builds.');
-  }
-  const legacy = JSON.parse(fs.readFileSync(LEGACY_MAP, 'utf8'));
-  const ca = sitePages(CA_DIST);
-  const es = sitePages(ES_DIST);
+function compose(dist, spanishRoot) {
+  const esDist = path.join(spanishRoot, 'dist');
+  const legacy = JSON.parse(fs.readFileSync(path.join(spanishRoot, '_scripts/legacy-content-map.json'), 'utf8'));
+  const ca = sitePages(dist);
+  const es = sitePages(esDist);
   if (!ca.has('/') || !es.has('/')) throw new Error('Falta la portada d’un dels dos idiomes.');
-  fs.rmSync(OUT, { recursive: true, force: true });
-  fs.cpSync(CA_DIST, OUT, { recursive: true });
-  const esOut = path.join(OUT, 'es');
-  fs.cpSync(ES_DIST, esOut, { recursive: true });
+  const esOut = path.join(dist, 'es');
+  fs.cpSync(esDist, esOut, { recursive: true });
   const inverse = new Map();
   for (const [page, source] of ca) {
     const translated = translatedPath(page, legacy);
@@ -122,14 +95,14 @@ function main() {
       console.warn(`Sense traducció castellana: ${page}`);
     }
     const target = equivalent ? '/es' + translated : '/es/';
-    inject(path.join(OUT, path.relative(CA_DIST, source)), target, { lang: 'ca', equivalent, legacy });
+    inject(source, target, { lang: 'ca', equivalent, legacy });
   }
   for (const [page, source] of es) {
-    inject(path.join(esOut, path.relative(ES_DIST, source)), inverse.get(page) || '/', {
+    inject(path.join(esOut, path.relative(esDist, source)), inverse.get(page) || '/', {
       lang: 'es', equivalent: inverse.has(page), legacy
     });
   }
   console.log(`Web bilingüe: ${inverse.size} parelles, ${ca.size} pàgines VA i ${es.size} pàgines ES.`);
 }
 
-if (require.main === module) main();
+module.exports = { compose };

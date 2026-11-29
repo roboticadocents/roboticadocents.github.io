@@ -11,7 +11,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 const renderer = require('./lib/markdown');
 const { ACTIVITY_TOPICS } = require('./lib/activity-topics');
 const contentRedirects = require('./content-redirects.json');
@@ -617,7 +617,14 @@ function scanMakeCodeSnippets() {
   return snippets;
 }
 
-async function build({ pdf = false } = {}) {
+async function build({ pdf = false, spanishBuilt = false } = {}) {
+  const spanishRoot = path.join(ROOT_DIR, '.es-src');
+  if (!fs.existsSync(spanishRoot)) {
+    execFileSync('git', ['worktree', 'add', '--detach', spanishRoot, 'origin/traduccion-es'], { cwd: ROOT_DIR, stdio: 'inherit' });
+  }
+  if (!spanishBuilt) {
+    execFileSync(process.execPath, ['_scripts/build.js', ...(pdf ? ['--pdf'] : [])], { cwd: spanishRoot, stdio: 'inherit' });
+  }
   includePDFs = pdf;
   prepareDist();
 
@@ -687,6 +694,8 @@ async function build({ pdf = false } = {}) {
     fs.writeFileSync(rootSimFile, simHTML, 'utf8');
   }
 
+  require('./build-bilingual').compose(DIST_DIR, spanishRoot);
+
   console.log('✓ Build estàtic completat amb èxit:');
   console.log(`  - ${activitats.length} activitats (/activitat/<slug>/index.html)`);
   console.log(`  - ${tutorials.length} tutorials (/tutorial/<slug>/index.html)`);
@@ -754,11 +763,11 @@ async function main(options = {}) {
 
 if (require.main === module) {
   const args = process.argv.slice(2);
-  if (args.some(arg => arg !== '--pdf')) {
-    console.error('Ús: node _scripts/build.js [--pdf]');
+  if (args.some(arg => !['--pdf', '--es-built'].includes(arg))) {
+    console.error('Ús: node _scripts/build.js [--pdf] [--es-built]');
     process.exit(1);
   }
-  main({ pdf: args.includes('--pdf') }).catch(err => {
+  main({ pdf: args.includes('--pdf'), spanishBuilt: args.includes('--es-built') }).catch(err => {
     console.error('✗ Error durant el build:', err);
     process.exit(1);
   });
