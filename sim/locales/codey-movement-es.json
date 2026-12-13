@@ -1,0 +1,26 @@
+{
+  "slug": "cr-movimiento-discreto-continuo",
+  "title": "Del paso al control de los motores",
+  "topic": "Algoritmos",
+  "objective": "Distinguir una orden de paso o giro de una orden de motor con potencia y tiempo, y explicar cuándo se detiene el movimiento.",
+  "sda": "cr-reparto",
+  "robot": "Prepara una zona despejada y marca el punto de partida. Empieza con poca potencia. Programa C para detener los motores y pruébalo antes del movimiento continuo. En el ejercicio 2, B también detiene el robot. Recupera la posición y la orientación iniciales antes de cada ensayo. Mide con regla o transportador y repite tres veces con la misma configuración.",
+  "cycle": "Segundo ciclo",
+  "exercises": [
+    {
+      "title": "¿Un segundo o dos?",
+      "prompt": "Pulsa A. El robot avanza al 20 % durante 1 s. Vuelve al mismo punto de partida, cambia solo la duración a 2 s y repite. Predice en qué ensayo llegará más lejos y cuándo se detendrá. Después cambia solo la potencia y registra qué ocurre.",
+      "answer": "El movimiento con duración se detiene al acabar el tiempo. En el simulador, con la misma potencia y sin obstáculos, 2 s dan más recorrido que 1 s. Con el robot, compara las distancias medidas. El 20 % indica la potencia programada."
+    },
+    {
+      "title": "¿Qué hacen los motores durante la espera?",
+      "prompt": "Pulsa A y observa el movimiento mientras espera 1 s y cuando muestra FIN. ¿Se ha detenido? Pulsa B para detenerlo. Corrige la secuencia de A para que se detenga tras la espera y siga mostrando FIN.",
+      "answer": "El movimiento sin duración mantiene los motores activos. La espera retrasa el bloque siguiente y el robot sigue en movimiento, incluso cuando muestra FIN. B o C ejecutan el bloque de parada. Una solución consiste en añadir ese bloque después de la espera y antes de mostrar el texto."
+    },
+    {
+      "title": "Un giro que hay que medir",
+      "prompt": "Pulsa A. El robot gira a la izquierda al 20 % durante 0,5 s. Recupera la orientación inicial y prueba con 1 s. ¿Qué giro es mayor? ¿Podemos dar por hecho que mide 90°? Elige y calibra una duración que se acerque a un cuarto de vuelta.",
+      "answer": "Con la misma potencia, el simulador gira más con 1 s que con 0,5 s. Mide el ángulo y ajusta la duración hasta acercarte a 90°. Repite la calibración con el robot físico."
+    }
+  ]
+}

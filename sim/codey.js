@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  const t = globalThis.RoboticsTranslate;
   const root = document.querySelector('[data-codey-workspace]');
   if (!root || !window.CodeySimulation) return;
   const { Engine, WIDTH, HEIGHT, R, COLORS, trackPreset, cleanExpression } = window.CodeySimulation;
@@ -11,8 +12,8 @@
   let activities=[];
   const blankPattern = () => Array(8).fill('0000000000000000');
   const numeric = (v,min,max,fallback) => Number.isFinite(Number(v)) ? Math.max(min,Math.min(max,Number(v))) : fallback;
-  const colorNames={black:'Negre',white:'Blanc',red:'Roig',green:'Verd',blue:'Blau',yellow:'Groc',cyan:'Cian',purple:'Morat'};
-  const sensorOptions=[['infrared','IR reflectit (0–100)'],['gray','Grisos (0–100)'],['color','Color de la superfície'],['light','Llum'],['sound','So']];
+  const colorNames={black:t('Negre'),white:t('Blanc'),red:t('Roig'),green:t('Verd'),blue:t('Blau'),yellow:t('Groc'),cyan:t('Cian'),purple:t('Morat')};
+  const sensorOptions=[['infrared',t('IR reflectit (0–100)')],['gray',t('Grisos (0–100)')],['color',t('Color de la superfície')],['light',t('Llum')],['sound',t('So')]];
   const {blocks: blockStyles} = window.CodeyBlocks;
   const names=Object.fromEntries(Object.entries(blockStyles).map(([type,b])=>[type,b.label]));
   let counter=0;
@@ -27,15 +28,15 @@
     if(name==='color')program.start=[block('until',{sensor:'color',compare:'=',value:'red',body:[block('forward',{power:15,seconds:.1})]}),block('stop'),block('rgb',{value:'#ef4444'})];
     if(name==='light')program.start=[block('forever',{body:[block('if',{sensor:'light',compare:'<',threshold:40,then:[block('rgb',{value:'#facc15'})],else:[block('rgbOff')]}),block('wait',{seconds:.1})]})];
     if(name==='route')program.start=[block('forward'),block('right'),block('forward')];
-    if(name==='buttons'){program.start=[block('text',{value:'Prem A, B o C'})];program.A=[block('faceTimed',{value:'happy',seconds:1})];}
+    if(name==='buttons'){program.start=[block('text',{value:t('Prem A, B o C')})];program.A=[block('faceTimed',{value:'happy',seconds:1})];}
     return name==='blank'?{start:[],A:[],B:[],C:[]}:program;
   }
   function cleanProgram(value) {
     if(!value||typeof value!=='object')throw new Error('Falta el programa.');let total=0;
     function clean(list,depth=0) {
-      if(!Array.isArray(list)||list.length>150||(depth>8&&list.length))throw new Error('Estructura de blocs no vàlida.');
+      if(!Array.isArray(list)||list.length>150||(depth>8&&list.length))throw new Error(t('Estructura de blocs no vàlida.'));
       return list.map(b=>{
-        if(!b||!names[b.type]||++total>300)throw new Error('Bloc desconegut o programa massa llarg.');
+        if(!b||!names[b.type]||++total>300)throw new Error(t('Bloc desconegut o programa massa llarg.'));
         const legacy=b.sensor==='obstacle';
         return block(b.type,{value:String(b.value||'').slice(0,40),hasElse:b.hasElse!==false,direction:['forward','backward','turn_left','turn_right'].includes(b.direction)?b.direction:'forward',condition:b.condition?cleanExpression(b.condition):undefined,expression:b.expression?cleanExpression(b.expression):undefined,bindings:b.bindings?Object.fromEntries(Object.entries(b.bindings).filter(([key])=>['power','left','right','seconds','count'].includes(key)).map(([key,value])=>[key,cleanExpression(value)])):undefined,pattern:Array.isArray(b.pattern)&&b.pattern.length===8&&b.pattern.every(r=>/^[01]{16}$/.test(r))?b.pattern:blankPattern(),power:numeric(b.power,0,100,30),left:numeric(b.left,-100,100,10),right:numeric(b.right,-100,100,10),seconds:numeric(b.seconds,0,3600,1),count:Math.round(numeric(b.count,0,10000,3)),sensor:legacy?'infrared':sensorOptions.some(([v])=>v===b.sensor)?b.sensor:'infrared',compare:legacy?(b.obstacleValue==='false'?'<':'>'):['<','>','<=','>=','=','!='].includes(b.compare)?b.compare:'>',threshold:legacy?60:numeric(b.threshold,0,100,50),body:clean(b.body||[],depth+1),then:clean(b.then||[],depth+1),else:clean(b.else||[],depth+1)});
       });
@@ -99,14 +100,19 @@
     $('[data-cr-load-activity]').hidden=!exercise&&!$('[data-cr-activity]').value.startsWith('example:');
     $('.cr-exercise-info').hidden=!activity;
     $('[data-cr-activity-prompt]').textContent=exercise?.prompt||'';
-    const link=$('[data-cr-activity-link]');link.hidden=!activity;if(activity)link.href=new URL(`../activitat/${activity.slug}/`,activitiesURL).href;
+    const link=$('[data-cr-activity-link]');
+    link.hidden=!activity;
+    if(activity){
+      const directory=document.documentElement.lang==='es'?'actividad':'activitat';
+      link.href=new URL(`../${directory}/${activity.slug}/`,activitiesURL).href;
+    }
   }
   function loadExample(name){
       halt();activeActivity=null;program=example(name);workspaceXml={};engine.program=program;
       if(name==='line')loadTrack('circuit');
       else if(name==='color'){loadTrack('none');engine.environment.patches=[{x:430,y:210,w:80,h:80,color:'red'}];startPose={x:160,y:250,angle:0};}
       else if(['obstacle','while'].includes(name)){engine.environment={...engine.environment,orientation:'front',lines:[],patches:[],obstacles:[{x:430,y:190,w:65,h:120}]};startPose={x:160,y:250,angle:0};}
-      engine.reset();engine.pose={...startPose};engine.trace='Exemple carregat. Executa el programa o prem A, B o C.';syncSceneControls();save();renderProgram();
+      engine.reset();engine.pose={...startPose};engine.trace=t('Exemple carregat. Executa el programa o prem A, B o C.');syncSceneControls();save();renderProgram();
   }
   function loadActivity(){
     const activity=selectedActivity(),index=Number($('[data-cr-exercise]').value),exercise=activity?.exercises[index];if(!exercise)return;
@@ -114,18 +120,18 @@
     halt();program=cleanProgram(exercise.starter);workspaceXml={};engine.program=program;
     restoreScene(exercise);engine.reset();engine.pose={...startPose};
     syncSceneControls();save();renderProgram();
-    engine.trace='Exercici carregat. Prediu el resultat abans d’executar.';
+    engine.trace=t('Exercici carregat. Prediu el resultat abans d’executar.');
   }
 
   function renderProgram(){
     if(nativeEditor)nativeEditor.setProgram(program,workspaceXml);
-    else $('[data-cr-program]').textContent='No s’ha pogut carregar l’editor de blocs. Torna a carregar la pàgina.';
+    else $('[data-cr-program]').textContent=t('No s’ha pogut carregar l’editor de blocs. Torna a carregar la pàgina.');
   }
   function setWidth(value){
     lineWidth=value===''?lineWidth:Math.round(numeric(value,8,60,lineWidth));
     $('[data-cr-line-width]').value=lineWidth;
     $('[data-cr-width-display]').textContent=lineWidth+' px';
-    $('[popovertarget="cr-width-picker"]').setAttribute('aria-label','Amplària: '+lineWidth+' px');
+    $('[popovertarget="cr-width-picker"]').setAttribute('aria-label',t('Amplària: ')+lineWidth+' px');
     for(const option of root.querySelectorAll('[data-cr-width-option]')){
       option.setAttribute('aria-pressed',String(Number(option.dataset.crWidthOption)===lineWidth));
     }
@@ -186,9 +192,9 @@
     }
     if (button.hasAttribute('data-cr-run')) { engine.reset();engine.pose={...startPose};engine.trigger('start'); }
     if (button.hasAttribute('data-cr-step')) engine.step();
-    if (button.hasAttribute('data-cr-stop')) { halt();engine.trace='Programa aturat.'; }
+    if (button.hasAttribute('data-cr-stop')) { halt();engine.trace=t('Programa aturat.'); }
     if (button.hasAttribute('data-cr-event')) engine.trigger(button.dataset.crEvent);
-    if (button.hasAttribute('data-cr-reset')) { engine.reset();engine.pose={...startPose};engine.trace='Robot retornat a la posició inicial; es conserva la pista.'; }
+    if (button.hasAttribute('data-cr-reset')) { engine.reset();engine.pose={...startPose};engine.trace=t('Robot retornat a la posició inicial; es conserva la pista.'); }
     if (button.hasAttribute('data-cr-rotate')) { halt();startPose.angle=(startPose.angle+90)%360;engine.pose={...startPose};save(); }
     if(button.hasAttribute('data-cr-clear-scene')){
       engine.environment.obstacles=[];
@@ -196,7 +202,7 @@
       engine.environment.patches=[];
       engine.reset();
       engine.pose={...startPose};
-      engine.trace='Escenari buit. Es conserva el programa i la posició inicial.';
+      engine.trace=t('Escenari buit. Es conserva el programa i la posició inicial.');
       syncSceneControls();
       save();
     }
@@ -213,12 +219,12 @@
     if(input.hasAttribute('data-cr-import')) {
       const file=input.files[0];if(!file)return;
       try{
-        if(file.size>1500000)throw new Error('Fitxer massa gran.');const data=JSON.parse(await file.text());
-        if(data.type!=='robotica-codey'||data.version!==2)throw new Error('No és un projecte de Codey Rocky compatible.');
+        if(file.size>1500000)throw new Error(t('Fitxer massa gran.'));const data=JSON.parse(await file.text());
+        if(data.type!=='robotica-codey'||data.version!==2)throw new Error(t('No és un projecte de Codey Rocky compatible.'));
         const nextProgram=cleanProgram(data.program);const nextWorkspaces=cleanWorkspaces(data.workspaceXml);cleanEnvironment(data.environment);
         halt();activeActivity=data.activity&&activities.some(a=>a.slug===data.activity.slug&&a.exercises[Number(data.activity.exercise)-1])?{slug:data.activity.slug,exercise:Number(data.activity.exercise)}:null;program=nextProgram;workspaceXml=nextWorkspaces;engine.program=program;restoreScene(data);engine.reset();engine.pose={...startPose};syncSceneControls();save();renderProgram();
-        engine.trace='Projecte obert: programa i escenari restaurats.';
-      }catch(error){editorError('No s’ha pogut obrir el projecte: '+error.message);}
+        engine.trace=t('Projecte obert: programa i escenari restaurats.');
+      }catch(error){editorError(t('No s’ha pogut obrir el projecte: ')+error.message);}
       input.value='';return;
     }
     if(input.hasAttribute('data-cr-orientation')){halt();engine.environment.orientation=input.value;syncSceneControls();save();}
@@ -246,11 +252,11 @@
     const overlaps=pose=>pose.x>=nextX-R&&pose.x<=nextX+obstacle.w+R&&
       pose.y>=nextY-R&&pose.y<=nextY+obstacle.h+R;
     if(overlaps(startPose)||overlaps(engine.pose)){
-      engine.trace='Deixa espai al voltant del robot i de la seua posició inicial.';
+      engine.trace=t('Deixa espai al voltant del robot i de la seua posició inicial.');
       return false;
     }
     obstacle.x=nextX;obstacle.y=nextY;
-    engine.trace='Obstacle mogut.';
+    engine.trace=t('Obstacle mogut.');
     return true;
   }
 
@@ -259,14 +265,14 @@
     if(index===-1)return;
     halt();
     engine.environment.obstacles.splice(index,1);
-    engine.trace='Obstacle llevat.';
+    engine.trace=t('Obstacle llevat.');
     save();
   }
 
   function editWorld(x,y) {
     x=numeric(x,25,WIDTH-25,25);y=numeric(y,25,HEIGHT-25,25);
     if(tool==='robot') {
-      halt();if(engine.environment.obstacles.some(b=>x>=b.x-20&&x<=b.x+b.w+20&&y>=b.y-20&&y<=b.y+b.h+20)){engine.trace='La posició inicial ha de quedar fora dels obstacles.';return;}
+      halt();if(engine.environment.obstacles.some(b=>x>=b.x-20&&x<=b.x+b.w+20&&y>=b.y-20&&y<=b.y+b.h+20)){engine.trace=t('La posició inicial ha de quedar fora dels obstacles.');return;}
       startPose={x,y,angle:startPose.angle};engine.pose={...startPose};
     }else if(tool==='obstacle'){
       if(engine.environment.obstacles.length<30)engine.environment.obstacles.push({x:Math.min(WIDTH-60,x-25),y:Math.min(HEIGHT-60,y-25),w:50,h:50});
@@ -370,7 +376,7 @@
           return;
         }
         halt();
-        engine.trace='Obstacle seleccionat.';
+        engine.trace=t('Obstacle seleccionat.');
       }
     }
   });
@@ -483,8 +489,8 @@
     view?.draw('codey-rocky',engine,{pattern,revision:sceneRevision},sceneOptions);
     ledCtx.fillStyle='#0f172a';ledCtx.fillRect(0,0,320,160);
     for(let y=0;y<8;y++)for(let x=0;x<16;x++){ledCtx.fillStyle=pattern[y][x]==='1'?'#38bdf8':'#1e293b';ledCtx.beginPath();ledCtx.arc(x*20+10,y*20+10,6,0,Math.PI*2);ledCtx.fill();}
-    led.setAttribute('aria-label',engine.output.text?'Pantalla: '+engine.output.text:'Pantalla LED: '+({happy:'cara feliç',sad:'cara trista',surprise:'cara de sorpresa',blank:'buida',custom:'cara personalitzada'}[engine.output.face]||''));
-    const rgb=$('[data-cr-rgb]');rgb.style.backgroundColor=engine.output.rgb;rgb.setAttribute('aria-label','Indicador RGB: '+({'#22c55e':'verd','#ef4444':'roig','#3b82f6':'blau','#facc15':'groc','#000000':'apagat'}[engine.output.rgb]||engine.output.rgb));
+    led.setAttribute('aria-label',engine.output.text?'Pantalla: '+engine.output.text:'Pantalla LED: '+({happy:t('cara feliç'),sad:t('cara trista'),surprise:'cara de sorpresa',blank:t('buida'),custom:t('cara personalitzada')}[engine.output.face]||''));
+    const rgb=$('[data-cr-rgb]');rgb.style.backgroundColor=engine.output.rgb;rgb.setAttribute('aria-label','Indicador RGB: '+({'#22c55e':t('verd'),'#ef4444':t('roig'),'#3b82f6':t('blau'),'#facc15':t('groc'),'#000000':t('apagat')}[engine.output.rgb]||engine.output.rgb));
     renderSensorReadings();
     if(status.textContent!==engine.trace)status.textContent=engine.trace;
     if(nativeEditor)nativeEditor.highlight(engine.active);
@@ -498,7 +504,7 @@
         nativeEditor.workspace.getToolbox()?.clearSelection();
       }
       halt();
-      engine.trace='Simulació aturada en canviar de robot.';
+      engine.trace=t('Simulació aturada en canviar de robot.');
       return;
     }
     initNativeEditor();
@@ -517,12 +523,12 @@
   }
   if(!root.hidden)initNativeEditor();
   syncSceneControls();if(nativeEditor)renderProgram();
-  fetch(activitiesURL).then(response=>{if(!response.ok)throw new Error('Activitats no disponibles');return response.json();}).then(data=>{
+  fetch(activitiesURL).then(response=>{if(!response.ok)throw new Error(t('Activitats no disponibles'));return response.json();}).then(data=>{
     activities=data.activities||[];const select=$('[data-cr-activity]');
     for(const activity of activities){const option=document.createElement('option');option.value=activity.slug;option.textContent=activity.title;$('[data-cr-activity-options]').append(option);}
     const params=new URLSearchParams(location.search),slug=params.get('activity');
     if(activities.some(activity=>activity.slug===slug)){select.value=slug;updateActivity();const index=Number(params.get('exercise')||1)-1;if(Number.isInteger(index)&&index>=0&&index<selectedActivity().exercises.length)$('[data-cr-exercise]').value=String(index);updateExercise();if(activeActivity?.slug!==slug||activeActivity?.exercise!==index+1)loadActivity();}
-  }).catch(()=>{$('.cr-exercise-info').hidden=false;$('[data-cr-activity-prompt]').textContent='No s’han pogut carregar les activitats. Torna a carregar la pàgina.';});
+  }).catch(()=>{$('.cr-exercise-info').hidden=false;$('[data-cr-activity-prompt]').textContent=t('No s’han pogut carregar les activitats. Torna a carregar la pàgina.');});
   let last=performance.now();
   function frame(now){
     if(!root.hidden){const speed=Number(document.querySelector('[data-speed-select]').value)||520;engine.tick(Math.min((now-last)/1000,.1)*(520/speed),.08);draw(now);}

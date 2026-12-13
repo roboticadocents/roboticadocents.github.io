@@ -1,41 +1,42 @@
 /* Editor natiu Scratch Blocks per al subconjunt Codey del simulador. */
 (function(){
   'use strict';
+  const t = globalThis.RoboticsTranslate;
   const B=window.Blockly;if(!B)return;
   const {cleanExpression}=window.CodeySimulation;
   const media=new URL('./vendor/scratch-blocks/media/',document.currentScript.src).href;
   const icon='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><g fill="none" stroke="white" stroke-width="1.6"><rect x="4" y="2" width="16" height="14" rx="4"/><path d="M7 8h2m6 0h2M8 12h8M5 18h14l2 4H3z"/></g></svg>');
   const faces={happy:['0000000000000000','0001100000011000','0001100000011000','0000000000000000','0010000000000100','0001000000001000','0000111111110000','0000000000000000'],sad:['0000000000000000','0001100000011000','0001100000011000','0000000000000000','0000111111110000','0001000000001000','0010000000000100','0000000000000000'],surprise:['0000000000000000','0001100000011000','0001100000011000','0000000000000000','0000001111000000','0000010000100000','0000001111000000','0000000000000000'],blank:Array(8).fill('0000000000000000')};
   const defaultImage=["0000000000000000", "0001100000011000", "0011110000111100", "0011110000111100", "0011110000111100", "0011110000111100", "0001100000011000", "0000000000000000"];
-  const colourOptions=[['vermell','red'],['verd','green'],['blau','blue'],['groc','yellow'],['cian','cyan'],['morat','purple'],['negre','black'],['blanc','white']];
-  const sensorLabels={infrared:'intensitat de la llum infraroja reflectida del sensor de color',gray:'valor en la escala de grisos del sensor de color',light:'intensitat de la llum ambiental',sound:'sonoritat'};
+  const colourOptions=[[t('vermell'),'red'],[t('verd'),'green'],[t('blau'),'blue'],[t('groc'),'yellow'],['cian','cyan'],['morat','purple'],[t('negre'),'black'],[t('blanc'),'white']];
+  const sensorLabels={infrared:t('intensitat de la llum infraroja reflectida del sensor de color'),gray:t('valor en la escala de grisos del sensor de color'),light:t('intensitat de la llum ambiental'),sound:t('sonoritat')};
   const colours={action:['#4c97ff','#2b84ff','#0a71ff'],looks:['#9966ff','#8142ff','#691fff'],lighting:['#b080d5','#a066cd','#904dc4'],sensing:['#4cbfe6','#31b5e2','#1ea8d7']};
   function image(pattern){let svg='<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40" viewBox="0 0 80 40"><rect width="80" height="40" rx="3" fill="#323232"/>';for(let y=0;y<8;y++)for(let x=0;x<16;x++)svg+=`<rect x="${x*5+1}" y="${y*5+1}" width="3" height="3" fill="${pattern[y][x]==='1'?'#fff':'#575757'}"/>`;return 'data:image/svg+xml,'+encodeURIComponent(svg+'</svg>');}
   function device(type,message,args,category){
     B.Blocks[type]={init(){this.jsonInit({message0:'%1 '+message.replace(/%(\d+)/g,(_,n)=>'%'+(Number(n)+1)),args0:[{type:'field_image',src:icon,width:28,height:26,alt:'Codey'},...args],inputsInline:true,colour:colours[category][0],colourSecondary:colours[category][1],colourTertiary:colours[category][2],extensions:['shape_statement']});}};
   }
   const numberInput=name=>({type:'input_value',name,check:'Number'});
-  for(const [type,label] of [['forward','avança'],['back','recula'],['left',"gira a l'esquerra"],['right','gira a la dreta']])device('cr_'+type,`${label} al %1% de potència durant %2 s`,[numberInput('POWER'),numberInput('SECONDS')],'action');
-  device('cr_drive','%1 al %2% de potència',[{type:'field_dropdown',name:'DIRECTION',options:[['mou endavant','forward'],['mou enrere','backward'],["gira a l’esquerra",'turn_left'],['gira a la dreta','turn_right']]},numberInput('POWER')],'action');
-  device('cr_tracks','la roda esquerra gira al %1% de potència, la dreta al %2%',[numberInput('LEFT'),numberInput('RIGHT')],'action');
-  device('cr_stop','deixa de moure',[],'action');
-  const matrixField={type:'field_image',name:'IMAGE',src:image(defaultImage),width:80,height:40,alt:'Edita la imatge de 16 × 8'};
-  device('cr_face','mostra la imatge %1',[matrixField],'looks');
-  device('cr_faceTimed','mostra la imatge %1 durant %2 s',[matrixField,numberInput('SECONDS')],'looks');
+  for(const [type,label] of [['forward',t('avança')],['back',t('recula')],['left',t("gira a l'esquerra")],['right',t('gira a la dreta')]])device('cr_'+type,t("{0} al %1% de potència durant %2 s", label),[numberInput('POWER'),numberInput('SECONDS')],'action');
+  device('cr_drive',t('%1 al %2% de potència'),[{type:'field_dropdown',name:'DIRECTION',options:[[t('mou endavant'),'forward'],[t('mou enrere'),'backward'],[t("gira a l’esquerra"),'turn_left'],[t('gira a la dreta'),'turn_right']]},numberInput('POWER')],'action');
+  device('cr_tracks',t('la roda esquerra gira al %1% de potència, la dreta al %2%'),[numberInput('LEFT'),numberInput('RIGHT')],'action');
+  device('cr_stop',t('deixa de moure'),[],'action');
+  const matrixField={type:'field_image',name:'IMAGE',src:image(defaultImage),width:80,height:40,alt:t('Edita la imatge de 16 × 8')};
+  device('cr_face',t('mostra la imatge %1'),[matrixField],'looks');
+  device('cr_faceTimed',t('mostra la imatge %1 durant %2 s'),[matrixField,numberInput('SECONDS')],'looks');
   for(const type of ['cr_face','cr_faceTimed']){
     const init=B.Blocks[type].init;
     B.Blocks[type].init=function(){init.call(this);this.appendDummyInput('IMAGE_DATA').appendField(new B.FieldTextInput(''),'PATTERN');this.getInput('IMAGE_DATA').setVisible(false);};
   }
   function storedPattern(block,data){const bits=block.getFieldValue('PATTERN');return /^[01]{128}$/.test(bits||'')?Array.from({length:8},(_,y)=>bits.slice(y*16,y*16+16)):validPattern(data.pattern)?data.pattern:defaultImage.slice();}
-  device('cr_show','mostra %1',[{type:'input_value',name:'VALUE'}],'looks');
-  device('cr_rgb',"el led RGB s'encén de %1",[{type:'input_value',name:'COLOUR',check:'Colour'}],'lighting');
-  device('cr_rgbOff','apaga el LED RGB',[],'lighting');
+  device('cr_show',t('mostra %1'),[{type:'input_value',name:'VALUE'}],'looks');
+  device('cr_rgb',t("el led RGB s'encén de %1"),[{type:'input_value',name:'COLOUR',check:'Colour'}],'lighting');
+  device('cr_rgbOff',t('apaga el LED RGB'),[],'lighting');
   for(const [name,label] of Object.entries(sensorLabels))B.Blocks['cr_sensor_'+name]={init(){this.jsonInit({message0:'%1 '+label,args0:[{type:'field_image',src:icon,width:28,height:26,alt:'Codey'}],output:'Number',outputShape:B.OUTPUT_SHAPE_ROUND,colour:colours.sensing[0],colourSecondary:colours.sensing[1],colourTertiary:colours.sensing[2]});}};
-  B.Blocks.cr_sensor_color={init(){this.jsonInit({message0:'color detectat · compatibilitat',output:'String',outputShape:B.OUTPUT_SHAPE_ROUND,colour:colours.sensing[0]});}};
-  B.Blocks.cr_obstacle={init(){this.jsonInit({message0:'%1 hi ha obstacles al davant?',args0:[{type:'field_image',src:icon,width:28,height:26,alt:'Codey'}],output:'Boolean',outputShape:B.OUTPUT_SHAPE_HEXAGONAL,colour:colours.sensing[0],colourSecondary:colours.sensing[1],colourTertiary:colours.sensing[2]});}};
-  B.Blocks.cr_color={init(){this.jsonInit({message0:'%1 el color detectat és el %2?',args0:[{type:'field_image',src:icon,width:28,height:26,alt:'Codey'},{type:'field_dropdown',name:'COLOUR',options:colourOptions}],output:'Boolean',outputShape:B.OUTPUT_SHAPE_HEXAGONAL,colour:colours.sensing[0],colourSecondary:colours.sensing[1],colourTertiary:colours.sensing[2]});}};
-  B.Blocks.cr_start={init(){this.jsonInit({message0:"quan s'engega Codey",extensions:['colours_event','shape_hat']});}};
-  B.Blocks.cr_button={init(){this.jsonInit({message0:'en prémer el botó %1',args0:[{type:'field_dropdown',name:'BUTTON',options:[['A','A'],['B','B'],['C','C']]}],extensions:['colours_event','shape_hat']});}};
+  B.Blocks.cr_sensor_color={init(){this.jsonInit({message0:t('color detectat · compatibilitat'),output:'String',outputShape:B.OUTPUT_SHAPE_ROUND,colour:colours.sensing[0]});}};
+  B.Blocks.cr_obstacle={init(){this.jsonInit({message0:t('%1 hi ha obstacles al davant?'),args0:[{type:'field_image',src:icon,width:28,height:26,alt:'Codey'}],output:'Boolean',outputShape:B.OUTPUT_SHAPE_HEXAGONAL,colour:colours.sensing[0],colourSecondary:colours.sensing[1],colourTertiary:colours.sensing[2]});}};
+  B.Blocks.cr_color={init(){this.jsonInit({message0:t('%1 el color detectat és el %2?'),args0:[{type:'field_image',src:icon,width:28,height:26,alt:'Codey'},{type:'field_dropdown',name:'COLOUR',options:colourOptions}],output:'Boolean',outputShape:B.OUTPUT_SHAPE_HEXAGONAL,colour:colours.sensing[0],colourSecondary:colours.sensing[1],colourTertiary:colours.sensing[2]});}};
+  B.Blocks.cr_start={init(){this.jsonInit({message0:t("quan s'engega Codey"),extensions:['colours_event','shape_hat']});}};
+  B.Blocks.cr_button={init(){this.jsonInit({message0:t('en prémer el botó %1'),args0:[{type:'field_dropdown',name:'BUTTON',options:[['A','A'],['B','B'],['C','C']]}],extensions:['colours_event','shape_hat']});}};
   const allowed=new Set(['cr_start','cr_button','cr_forward','cr_back','cr_left','cr_right','cr_drive','cr_tracks','cr_stop','cr_face','cr_faceTimed','cr_show','cr_rgb','cr_rgbOff','cr_color','cr_obstacle','cr_sensor_color',...Object.keys(sensorLabels).map(s=>'cr_sensor_'+s),'control_wait','control_repeat','control_forever','control_if','control_if_else','control_repeat_until','control_wait_until','operator_lt','operator_gt','operator_equals','operator_not','operator_and','operator_or','math_number','math_whole_number','math_positive_number','text','colour_picker']);
     function escape(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));}
   const field=(name,value)=>`<field name="${name}">${escape(value)}</field>`;
@@ -86,7 +87,7 @@
   function listXml(list){let xml='';for(let i=list.length-1;i>=0;i--)xml=blockXml(list[i],xml);return xml;}
   function toolbox(){
     const entry=(type,values={})=>`<block type="${type}">${Object.entries(values).map(([name,value])=>input(name,shadow(value,typeof value==='string'?'text':'math_number'))).join('')}</block>`;
-    return `<xml><category name="Esdeveniments" id="Esdeveniments" colour="#e6ac00" secondaryColour="#e6ac00">${entry('cr_start')}${['A','B','C'].map(key=>'<block type="cr_button">'+field('BUTTON',key)+'</block>').join('')}</category><category name="Aspecte" id="Aspecte" colour="#9966ff" secondaryColour="#9966ff">${entry('cr_face')}${entry('cr_faceTimed',{SECONDS:1})}${entry('cr_show',{VALUE:'hello'})}</category><category name="Il·luminació" id="Il·luminació" colour="#b080d5" secondaryColour="#b080d5"><block type="cr_rgb"><value name="COLOUR"><shadow type="colour_picker">${field('COLOUR','#ff0000')}</shadow></value></block>${entry('cr_rgbOff')}</category><category name="Acció" id="Acció" colour="#4c97ff" secondaryColour="#4c97ff">${['forward','back','left','right'].map(t=>entry('cr_'+t,{POWER:50,SECONDS:1})).join('')}${entry('cr_drive',{POWER:50})}${entry('cr_tracks',{LEFT:50,RIGHT:50})}${entry('cr_stop')}</category><category name="Detecció" id="Detecció" colour="#4cbfe6" secondaryColour="#4cbfe6">${Object.keys(sensorLabels).map(s=>entry('cr_sensor_'+s)).join('')}${entry('cr_obstacle')}${entry('cr_color')}</category><category name="Control" id="Control" colour="#ffab19" secondaryColour="#ffab19">${entry('control_wait',{DURATION:1})}${entry('control_repeat',{TIMES:3})}${entry('control_forever')}${entry('control_if')}${entry('control_if_else')}${entry('control_wait_until')}${entry('control_repeat_until')}</category><category name="Operadors" id="Operadors" colour="#59c059" secondaryColour="#59c059">${['lt','gt','equals'].map(s=>'<block type="operator_'+s+'">'+input('OPERAND1',shadow('',s==='equals'?'text':'math_number'))+input('OPERAND2',shadow(50,s==='equals'?'text':'math_number'))+'</block>').join('')}${['and','or','not'].map(s=>entry('operator_'+s)).join('')}</category></xml>`;
+    return `<xml><category name="${t('Esdeveniments')}" id="Esdeveniments" colour="#e6ac00" secondaryColour="#e6ac00">${entry('cr_start')}${['A','B','C'].map(key=>'<block type="cr_button">'+field('BUTTON',key)+'</block>').join('')}</category><category name="${t('Aspecte')}" id="Aspecte" colour="#9966ff" secondaryColour="#9966ff">${entry('cr_face')}${entry('cr_faceTimed',{SECONDS:1})}${entry('cr_show',{VALUE:'hello'})}</category><category name="${t('Il·luminació')}" id="Il·luminació" colour="#b080d5" secondaryColour="#b080d5"><block type="cr_rgb"><value name="COLOUR"><shadow type="colour_picker">${field('COLOUR','#ff0000')}</shadow></value></block>${entry('cr_rgbOff')}</category><category name="${t('Acció')}" id="Acció" colour="#4c97ff" secondaryColour="#4c97ff">${['forward','back','left','right'].map(t=>entry('cr_'+t,{POWER:50,SECONDS:1})).join('')}${entry('cr_drive',{POWER:50})}${entry('cr_tracks',{LEFT:50,RIGHT:50})}${entry('cr_stop')}</category><category name="${t('Detecció')}" id="Detecció" colour="#4cbfe6" secondaryColour="#4cbfe6">${Object.keys(sensorLabels).map(s=>entry('cr_sensor_'+s)).join('')}${entry('cr_obstacle')}${entry('cr_color')}</category><category name="Control" id="Control" colour="#ffab19" secondaryColour="#ffab19">${entry('control_wait',{DURATION:1})}${entry('control_repeat',{TIMES:3})}${entry('control_forever')}${entry('control_if')}${entry('control_if_else')}${entry('control_wait_until')}${entry('control_repeat_until')}</category><category name="${t('Operadors')}" id="Operadors" colour="#59c059" secondaryColour="#59c059">${['lt','gt','equals'].map(s=>'<block type="operator_'+s+'">'+input('OPERAND1',shadow('',s==='equals'?'text':'math_number'))+input('OPERAND2',shadow(50,s==='equals'?'text':'math_number'))+'</block>').join('')}${['and','or','not'].map(s=>entry('operator_'+s)).join('')}</category></xml>`;
   }
   function readExpression(block){
     if(!block)return {kind:'boolean',value:false};
@@ -101,7 +102,7 @@
       const operand=name=>{const target=block.getInputTargetBlock(name);return target?readExpression(target):{kind:'string',value:''};};
       return {kind:'compare',op:{operator_lt:'<',operator_gt:'>',operator_equals:'='}[block.type],left:operand('OPERAND1'),right:operand('OPERAND2')};
     }
-    throw new Error('Aquest bloc no és una lectura ni una condició compatible.');
+    throw new Error(t('Aquest bloc no és una lectura ni una condició compatible.'));
   }
   function flatCondition(expr){
     if(expr.kind==='color')return {sensor:'color',compare:'=',value:expr.value};
@@ -110,7 +111,7 @@
   }
   function readList(first,depth=0,state={count:0}){
     const list=[];for(let current=first;current;current=current.getNextBlock()){
-      if(++state.count>150||depth>8)throw new Error('Màxim 150 ordres i 8 nivells.');
+      if(++state.count>150||depth>8)throw new Error(t('Màxim 150 ordres i 8 nivells.'));
       const base={id:current.id,type:current.type.slice(3),power:30,left:10,right:10,seconds:1,count:3,sensor:'infrared',compare:'>',threshold:50,value:'',pattern:faces.blank.slice(),body:[],then:[],else:[]};
       const param=(name,key)=>{const target=current.getInputTargetBlock(name),expr=target?cleanExpression(readExpression(target)):{kind:'number',value:0};if(expr.kind==='number')base[key]=expr.value;else{base.bindings||={};base.bindings[key]=expr;}};
       let data={};try{data=JSON.parse(current.data||'{}');}catch(_){}
@@ -132,7 +133,7 @@
           if(base.type==='if')base.hasElse=current.type==='control_if_else';
           base.condition=expr;Object.assign(base,flatCondition(expr));break;
         }
-        default:throw new Error('Aquest bloc no està implementat en el simulador.');
+        default:throw new Error(t('Aquest bloc no està implementat en el simulador.'));
       }
       if(base.type==='if'){base.then=readList(current.getInputTargetBlock('SUBSTACK'),depth+1,state);base.else=readList(current.getInputTargetBlock('SUBSTACK2'),depth+1,state);}
       if(['repeat','forever','until','while'].includes(base.type))base.body=readList(current.getInputTargetBlock('SUBSTACK'),depth+1,state);
@@ -141,13 +142,13 @@
   }
   function validPattern(pattern){return Array.isArray(pattern)&&pattern.length===8&&pattern.every(row=>typeof row==='string'&&/^[01]{16}$/.test(row));}
   function validateXml(text){
-    if(typeof text!=='string'||text.length>500000)throw new Error('Editor desat massa gran.');
-    const dom=B.Xml.textToDom(text);const nodes=dom.querySelectorAll('block,shadow');if(nodes.length>900)throw new Error('Massa peces.');
-    for(const node of nodes)if(!allowed.has(node.getAttribute('type')))throw new Error('El projecte conté una peça desconeguda.');
+    if(typeof text!=='string'||text.length>500000)throw new Error(t('Editor desat massa gran.'));
+    const dom=B.Xml.textToDom(text);const nodes=dom.querySelectorAll('block,shadow');if(nodes.length>900)throw new Error(t('Massa peces.'));
+    for(const node of nodes)if(!allowed.has(node.getAttribute('type')))throw new Error(t('El projecte conté una peça desconeguda.'));
     return dom;
   }
   function create({element,onChange,onDraft,onError}){
-    element.replaceChildren();element.classList.add('cr-native-workspace');element.setAttribute('aria-label','Editor de blocs Codey. Arrossega les peces de la paleta i encaixa-les al programa.');
+    element.replaceChildren();element.classList.add('cr-native-workspace');element.setAttribute('aria-label',t('Editor de blocs Codey. Arrossega les peces de la paleta i encaixa-les al programa.'));
     const workspace=B.inject(element,{media,toolbox:toolbox(),scrollbars:true,trashcan:true,sounds:false,zoom:{controls:true,wheel:true,startScale:.8,maxScale:1.5,minScale:.4,scaleSpeed:1.15},grid:{spacing:24,length:1,colour:'#d9d9df',snap:false}});
     const flyout=workspace.getFlyout(),toolboxMenu=workspace.getToolbox();
     const expandedWidth=toolboxMenu.width;
@@ -169,7 +170,7 @@
         for(const hat of workspace.getTopBlocks(true)){
           if(hat.type!=='cr_start'&&hat.type!=='cr_button')continue;
           const key=hat.type==='cr_start'?'start':hat.getFieldValue('BUTTON');
-          if(seen.has(key))throw new Error('Usa un sol bloc d’inici per a cada esdeveniment.');
+          if(seen.has(key))throw new Error(t('Usa un sol bloc d’inici per a cada esdeveniment.'));
           seen.add(key);
           scripts[key]=readList(hat.getNextBlock());
         }
@@ -186,9 +187,9 @@
     function openMatrix(block){
       let data={};try{data=JSON.parse(block.data||'{}');}catch(_){}
       let pattern=storedPattern(block,data).map(row=>[...row]);
-      const dialog=document.createElement('dialog');dialog.className='cr-native-matrix';dialog.innerHTML='<form method="dialog"><h2>Imatge de Codey · 16 × 8</h2><div class="cr-native-presets"></div><div class="cr-native-pixels" role="group" aria-label="Imatge LED"></div><div class="cr-native-dialog-actions"><button value="cancel">Cancel·la</button><button value="save">Aplica</button></div></form>';
-      const grid=dialog.querySelector('.cr-native-pixels');function paint(){grid.replaceChildren();for(let y=0;y<8;y++)for(let x=0;x<16;x++){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',`Punt ${x+1}, ${y+1}`);b.setAttribute('aria-pressed',String(pattern[y][x]==='1'));b.onclick=()=>{pattern[y][x]=pattern[y][x]==='1'?'0':'1';b.setAttribute('aria-pressed',String(pattern[y][x]==='1'));};grid.append(b);}}
-      for(const [key,label] of [['happy','Feliç'],['sad','Trista'],['surprise','Sorpresa'],['blank','Buida']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pattern=faces[key].map(row=>[...row]);paint();};dialog.querySelector('.cr-native-presets').append(b);}
+      const dialog=document.createElement('dialog');dialog.className='cr-native-matrix';dialog.innerHTML=`<form method="dialog"><h2>${t('Imatge de Codey · 16 × 8')}</h2><div class="cr-native-presets"></div><div class="cr-native-pixels" role="group" aria-label="${t('Imatge LED')}"></div><div class="cr-native-dialog-actions"><button value="cancel">${t('Cancel·la')}</button><button value="save">Aplica</button></div></form>`;
+      const grid=dialog.querySelector('.cr-native-pixels');function paint(){grid.replaceChildren();for(let y=0;y<8;y++)for(let x=0;x<16;x++){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',t('Punt {0}, {1}', x+1, y+1));b.setAttribute('aria-pressed',String(pattern[y][x]==='1'));b.onclick=()=>{pattern[y][x]=pattern[y][x]==='1'?'0':'1';b.setAttribute('aria-pressed',String(pattern[y][x]==='1'));};grid.append(b);}}
+      for(const [key,label] of [['happy',t('Feliç')],['sad',t('Trista')],['surprise','Sorpresa'],['blank',t('Buida')]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{pattern=faces[key].map(row=>[...row]);paint();};dialog.querySelector('.cr-native-presets').append(b);}
       dialog.addEventListener('close',()=>{if(dialog.returnValue==='save'){block.setFieldValue(pattern.map(row=>row.join('')).join(''),'PATTERN');installImages();flush();}dialog.remove();});document.body.append(dialog);paint();dialog.showModal();
     }
     workspace.getCanvas().addEventListener('pointerdown',()=>workspace.getFlyout().setVisible(false));

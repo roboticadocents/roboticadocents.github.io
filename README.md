@@ -64,6 +64,8 @@ El contingut editorial és Markdown; el build genera les pàgines HTML i els cat
 
 GitHub Pages publica el valencià de `main` a l’arrel i el castellà de `traduccion-es` a `/es/`. El selector VA | ES enllaça les fitxes equivalents amb el mapa de rutes de la branca castellana. Si falta la traducció, enllaça la portada de l’altre idioma.
 
+El simulador dels dos idiomes es genera des de la plantilla i el codi de `main`. Els textos castellans són a [sim/locales](sim/locales). En afegir un text dinàmic al simulador, usa `t('Text en valencià')` i incorpora la traducció a `sim/locales/es.json`.
+
 Per treballar en local, executa `node _scripts/dev.js`. El servidor compila els dos idiomes a `dist/`, observa les fonts de les dues versions i mostra l’adreça local. Per generar el mateix lloc sense servidor, executa `node _scripts/build.js`. GitHub Pages publica `dist/` amb els PDF dels dos idiomes.
 
 La primera compilació prepara les fonts castellanes a `.es-src/` des de `origin/traduccion-es` si encara no existeixen. Per actualitzar un worktree castellà, executa `git fetch origin` i `git -C .es-src switch --detach origin/traduccion-es`.

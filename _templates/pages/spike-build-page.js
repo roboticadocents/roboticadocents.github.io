@@ -114,9 +114,9 @@ const barrierGuide=` <section id="barrera"><h2>Barrera de taula</h2>
 
  <p id="indicador-vent"><a href="../muntatges-spike/#indicador-vent">Guia oficial de l’indicador de vent</a></p>`;
 
-function SpikeBuildPage({legacy=false}={}){
+function SpikeBuildPage({legacy=false,document=Document}={}){
  const title=legacy?'Barrera de taula · Guia de muntatge':'Guies de muntatge · SPIKE Prime';
- return Document({
+ return document({
   title,root:'../../',description:'Materials, connexions, passos de muntatge i proves per als projectes de SPIKE Prime.',
   extraHead:'<link rel="stylesheet" href="../../_css/spike-build.css">',
   body:`<article class="sp-build"><a href="../?robot=spike">← Torna al simulador de SPIKE Prime</a>

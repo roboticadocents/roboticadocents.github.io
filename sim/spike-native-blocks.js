@@ -1,6 +1,7 @@
 /* Editor Scratch Blocks per a SPIKE Prime. */
 (function(){
   'use strict';
+  const t = globalThis.RoboticsTranslate;
   const B=window.Blockly;
   if(!B)return;
   const {directions,comparisons,legacyComparisons,units,extraCommands,predicates,reporters,motorPort,distancePort}=window.SpikeSimulation;
@@ -10,16 +11,16 @@
   const condition={type:'input_value',name:'CONDITION',check:'Boolean'};
   const stack=name=>({type:'input_statement',name});
   const commands={
-    motor:['%1 · ves %2 a la posició %3 °',[motorPort,menuField('direction',directions),fields('angle',0,0,359)],'motor'],
-    setSpeed:['%1 · fixa la velocitat al %2 %',[motorPort,fields('speed',75,1,100)],'motor'],
-    wait:['espera %1 segons',[fields('seconds',1,.1,30,.1)],'control'],
-    waitUntil:['espera fins que %1',[condition],'control'],
-    ifThen:['si %1 llavors',[condition,stack('then')],'control'],
-    if:['si %1 llavors',[condition,stack('then'),stack('else')],'control'],
-    while:['mentre %1',[condition,stack('body')],'control'],
-    until:['repeteix fins que %1',[condition,stack('body')],'control'],
-    repeat:['repeteix %1 vegades',[fields('count',3,1,100),stack('body')],'control'],
-    forever:['per sempre',[stack('body')],'control'],
+    motor:[t('%1 · ves %2 a la posició %3 °'),[motorPort,menuField('direction',directions),fields('angle',0,0,359)],'motor'],
+    setSpeed:[t('%1 · fixa la velocitat al %2 %'),[motorPort,fields('speed',75,1,100)],'motor'],
+    wait:[t('espera %1 segons'),[fields('seconds',1,.1,30,.1)],'control'],
+    waitUntil:[t('espera fins que %1'),[condition],'control'],
+    ifThen:[t('si %1 llavors'),[condition,stack('then')],'control'],
+    if:[t('si %1 llavors'),[condition,stack('then'),stack('else')],'control'],
+    while:[t('mentre %1'),[condition,stack('body')],'control'],
+    until:[t('repeteix fins que %1'),[condition,stack('body')],'control'],
+    repeat:[t('repeteix %1 vegades'),[fields('count',3,1,100),stack('body')],'control'],
+    forever:[t('per sempre'),[stack('body')],'control'],
     ...extraCommands,
   };
   // Paleta de blocs de paraules de l’app LEGO Education SPIKE.
@@ -40,7 +41,7 @@
     // Scratch Blocks renders the opening of a C-shaped block on its own statement row.
     if(stacks.length){
       Object.assign(layout,{message1:'%1',args1:[stacks[0]]});
-      if(stacks.length===2)Object.assign(layout,{message2:'si no',message3:'%1',args3:[stacks[1]]});
+      if(stacks.length===2)Object.assign(layout,{message2:t('si no'),message3:'%1',args3:[stacks[1]]});
       if(loopTypes.has(type))Object.assign(layout,{message2:'%1',lastDummyAlign2:'RIGHT',args2:[
         {type:'field_image',src:media+'repeat.svg',width:24,height:24,alt:'',flip_rtl:true},
       ]});
@@ -50,11 +51,11 @@
     }};
   }
   B.Blocks.sp_start={init(){
-    this.jsonInit({message0:'quan s’inicia el programa',...colours.event,extensions:['shape_hat']});
+    this.jsonInit({message0:t('quan s’inicia el programa'),...colours.event,extensions:['shape_hat']});
   }};
   for(const [type,options] of [['sp_distance',comparisons],['sp_legacy_distance',legacyComparisons]]){
     B.Blocks[type]={init(){
-      this.jsonInit({message0:'%1 · està %2 %3 %4?',args0:[distancePort,
+      this.jsonInit({message0:t('%1 · està %2 %3 %4?'),args0:[distancePort,
         menuField('compare',options),fields('threshold',15,0,1000000,.0001),menuField('unit',units),
       ],output:'Boolean',outputShape:B.OUTPUT_SHAPE_HEXAGONAL,...colours.sensor});
     }};
@@ -97,8 +98,8 @@
     return `<block type="${Object.hasOwn(predicates,b.type)?'sp_pred_':'sp_report_'}${b.type}">${content}</block>`;
   }
   function decodeExpression(b,depth=0){
-    if(!b)throw new Error('Completa els espais buits de la condició.');
-    if(depth>8)throw new Error('Màxim 8 nivells dins d’una expressió.');
+    if(!b)throw new Error(t('Completa els espais buits de la condició.'));
+    if(depth>8)throw new Error(t('Màxim 8 nivells dins d’una expressió.'));
     if(b.type==='sp_numeric')return Number(b.getFieldValue('NUM'));
     if(['sp_distance','sp_legacy_distance'].includes(b.type))return {
       type:'distance',port:b.getFieldValue('port'),compare:b.getFieldValue('compare'),threshold:Number(b.getFieldValue('threshold')),unit:b.getFieldValue('unit'),
@@ -108,7 +109,7 @@
     return {type,...Object.fromEntries(args.map(a=>[a.name,a.type==='input_value'?
       decodeExpression(b.getInputTargetBlock(a.name),depth+1):readField(a,b)]))};
   }
-  const toolbox=Object.entries({event:'Esdeveniments',motor:'Motors',lights:'Llums',sound:'So',control:'Control',sensor:'Sensors',operators:'Operadors'}).map(([category,label])=>{
+  const toolbox=Object.entries({event:t('Esdeveniments'),motor:t('Motors'),lights:t('Llums'),sound:t('So'),control:'Control',sensor:t('Sensors'),operators:t('Operadors')}).map(([category,label])=>{
     const statements=Object.entries(commands)
       .filter(([type,config])=>config[2]===category&&type!=='while')
       .map(([type,[,args]])=>`<block type="sp_${type}">${args.filter(a=>a.type==='field_matrix').map(a=>writeField(a,{})).join('')}</block>`).join('');
@@ -136,7 +137,7 @@
     const list=[];
     for(let b=first;b;b=b.getNextBlock()){
       const type=b.type.slice(3),spec=commands[type];
-      if(!spec||depth>8||++budget.count>150)throw new Error('Màxim 150 blocs i 8 nivells.');
+      if(!spec||depth>8||++budget.count>150)throw new Error(t('Màxim 150 blocs i 8 nivells.'));
       const result={id:b.id,type,body:[],then:[],else:[],speed:type==='motor'&&b.data?Number(b.data):null};
       const [,args]=spec;
       for(const a of args){
@@ -186,7 +187,7 @@
       if(loading||workspace.isDragging())return false;
       try{
         const starts=workspace.getTopBlocks(false).filter(block=>block.type==='sp_start');
-        if(starts.length>1)throw new Error('Usa un sol bloc d’inici del programa.');
+        if(starts.length>1)throw new Error(t('Usa un sol bloc d’inici del programa.'));
         const list=starts.length?decodeList(starts[0].getNextBlock()):[];
         const key=JSON.stringify(list);
         if(key!==last){last=key;onChange(list);}

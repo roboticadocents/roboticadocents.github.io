@@ -3,7 +3,7 @@ const {ViewControls,Preview3D,sceneButton}=require('./sim-view');
 const {definitions,colors,motorPort}=require('../../sim/spike-engine');
 const projects=require('../../sim/spike-projects');
 const {icon}=require('../../sim/codey-blocks');
-function SpikeWorkspace(){
+function SpikeWorkspace({ guide = 'muntatges-spike/' } = {}){
   const categories={motion:'Motor',lights:'Llums',sound:'So',control:'Control',sensor:'Sensors'};
   const palette=Object.entries(categories).map(([category,label])=>`<details class="cr-palette-family cr-category-${category}" name="sp-block-family"><summary><span class="cr-category-dot" aria-hidden="true"></span>${label}</summary><div class="cr-palette">${Object.entries(definitions).filter(([type,d])=>type!=='while'&&d.category===category).map(([type,d])=>`<button type="button" data-sp-add="${type}" class="cr-category-${category}">${icon(d.icon)}<span>${d.label}</span></button>`).join('')}</div></details>`).join('');
   return `<section class="cr-workspace sp-workspace" id="panel-controls-spike" role="tabpanel" aria-labelledby="tab-spike" data-spike-workspace hidden>
@@ -98,7 +98,7 @@ function SpikeWorkspace(){
         </div>
       </div>
       <div class="sp-utilities"><label title="Silencia el so"><input type="checkbox" data-sp-mute> Silencia</label><output data-sp-sound>Sense so</output>
-      <a href="muntatges-spike/" data-sp-guide hidden>Guia de muntatge</a></div>
+      <a href="${guide}" data-sp-guide hidden>Guia de muntatge</a></div>
     </div>
     <div class="cr-program-panel">
       <div class="cr-section-heading cr-project-bar">

@@ -1,31 +1,32 @@
 // sim/sim.js - Motor interactiu dels simuladors de Tale-Bot Pro i Matatalab Coding Set
 (function () {
   'use strict';
+  const t = globalThis.RoboticsTranslate;
 
   const DEFAULT_GRID_SIZE = 6;
   const MIN_GRID_SIZE = 2;
   const MAX_GRID_SIZE = 10;
   const COLS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'];
   const DIRS = [
-    { dx: 0, dy: -1, angle: 0, label: '↑ Nord' },
-    { dx: 1, dy: 0, angle: 90, label: '→ Est' },
-    { dx: 0, dy: 1, angle: 180, label: '↓ Sud' },
-    { dx: -1, dy: 0, angle: 270, label: '← Oest' }
+    { dx: 0, dy: -1, angle: 0, label: t('↑ Nord') },
+    { dx: 1, dy: 0, angle: 90, label: t('→ Est') },
+    { dx: 0, dy: 1, angle: 180, label: t('↓ Sud') },
+    { dx: -1, dy: 0, angle: 270, label: t('← Oest') }
   ];
 
   const LABELS = {
-    forward: 'Endavant',
-    back: 'Enrere',
-    right: 'Gir a la dreta',
-    left: 'Gir a l’esquerra',
-    record: 'Reprodueix la gravació',
-    dance: 'Dansa predefinida',
-    loop: 'Inici del bucle',
-    end: 'Fi del bucle',
-    define: 'Defineix funció',
-    call: 'Crida funció',
-    random: 'Moviment aleatori',
-    music: 'Música predefinida'
+    forward: t('Endavant'),
+    back: t('Enrere'),
+    right: t('Gir a la dreta'),
+    left: t('Gir a l’esquerra'),
+    record: t('Reprodueix la gravació'),
+    dance: t('Dansa predefinida'),
+    loop: t('Inici del bucle'),
+    end: t('Fi del bucle'),
+    define: t('Defineix funció'),
+    call: t('Crida funció'),
+    random: t('Moviment aleatori'),
+    music: t('Música predefinida')
   };
 
   const TB_COLORS = {
@@ -47,7 +48,7 @@
       ]
     },
     {
-      title: 'Natura i bosc',
+      title: t('Natura i bosc'),
       emojis: [
         '🌲', '🌳', '🌴', '🌵', '🍄', '🌻', '🌷', '🌹', '🌺', '🌸', '🌼', '🍀',
         '🍁', '🍂', '🍃', '🌾', '🪨', '🌈', '☀️', '🌙', '⭐', '🌟', '☁️', '❄️',
@@ -55,7 +56,7 @@
       ]
     },
     {
-      title: 'Menjar i fruites',
+      title: t('Menjar i fruites'),
       emojis: [
         '🍎', '🍐', '🍊', '🍋', '🍌', '🍉', '🍇', '🍓', '🍒', '🍑', '🍍', '🥝',
         '🍅', '🥕', '🌽', '🥦', '🥔', '🍞', '🧀', '🥚', '🍕', '🍔', '🍟', '🍿',
@@ -63,7 +64,7 @@
       ]
     },
     {
-      title: 'Llocs i transports',
+      title: t('Llocs i transports'),
       emojis: [
         '🏡', '🏠', '🏰', '⛺', '🏫', '🏥', '🚒', '🚓', '🚑', '🚜', '🚗', '🚌',
         '🚂', '✈️', '🚀', '🛸', '🚁', '⛵', '🚢', '🚲', '🛴', '🚦', '⛽', '🗺️',
@@ -71,7 +72,7 @@
       ]
     },
     {
-      title: 'Objectes, contes i símbols',
+      title: t('Objectes, contes i símbols'),
       emojis: [
         '👑', '💎', '🔑', '🎁', '🎈', '🎉', '🎨', '🎭', '🎪', '📚', '✏️', '🔍',
         '💡', '🔦', '🧲', '⚙️', '🧰', '🧪', '🔭', '⚽', '🏀', '🏆', '🥇', '🎸',
@@ -383,7 +384,7 @@
           btn.classList.add('is-selected');
         }
         btn.textContent = emoji;
-        btn.setAttribute('aria-label', `Selecciona l'emoji ${emoji}`);
+        btn.setAttribute('aria-label', t("Selecciona l'emoji {0}", emoji));
         btn.addEventListener('click', () => {
           selectEmojiForBoard(emoji);
         });
@@ -500,7 +501,7 @@
       ).join('');
     }
     if (gridCellsEl) {
-      gridCellsEl.setAttribute('aria-label', `Tapís ${state.gridRows} per ${state.gridCols}`);
+      gridCellsEl.setAttribute('aria-label', t("Tapís {0} per {1}", state.gridRows, state.gridCols));
     }
   }
 
@@ -557,11 +558,11 @@
         if (oid) btn.classList.add('is-oid');
         btn.setAttribute('tabindex', idx === state.activeCellIndex ? '0' : '-1');
 
-        const parts = [`Casella ${coord}`];
-        if (isStart) parts.push('Inici del robot');
-        if (isFlag) parts.push('Bandera de destinació');
-        if (isObs) parts.push('Obstacle físic');
-        if (isBox) parts.push('Caixa per transportar');
+        const parts = [t('Casella {0}', coord)];
+        if (isStart) parts.push(t('Inici del robot'));
+        if (isFlag) parts.push(t('Bandera de destinació'));
+        if (isObs) parts.push(t('Obstacle físic'));
+        if (isBox) parts.push(t('Caixa per transportar'));
         if (oid) parts.push(`Emoji: ${oid.icon}`);
         btn.setAttribute('aria-label', parts.join(', '));
 
@@ -576,7 +577,7 @@
           <span class="sim-cell-coord" aria-hidden="true">${coord}</span>
           ${itemEmoji ? `<span class="sim-cell-item" aria-hidden="true">${itemEmoji}</span>` : ''}
           ${oid && oid.label && !isFlag && !isObs ? `<span class="sim-cell-oid-label" aria-hidden="true">${oid.label}</span>` : ''}
-          ${isStart ? '<span class="sim-cell-StartTag" aria-hidden="true">INICI</span>' : ''}
+          ${isStart ? '<span class="sim-cell-StartTag" aria-hidden="true">' + t('INICI') + '</span>' : ''}
         `;
 
         btn.addEventListener('click', () => {
@@ -639,7 +640,7 @@
 
     if (state.matTool === 'robot') {
       if (hasObstacle(col, row) || state.initialBoxes.some(box => box.col === col && box.row === row)) {
-        setStatus(`La casella ${coord} està ocupada. Buida-la abans de situar-hi el robot.`, 'warning');
+        setStatus(t("La casella {0} està ocupada. Buida-la abans de situar-hi el robot.", coord), 'warning');
         return;
       }
       if (state.startPose.col === col && state.startPose.row === row) {
@@ -659,7 +660,7 @@
       }
     } else if (state.matTool === 'obstacle') {
       if (state.startPose.col === col && state.startPose.row === row) {
-        setStatus(`No pots posar un obstacle damunt de la casella d'inici (${coord}).`, 'warning');
+        setStatus(t("No pots posar un obstacle damunt de la casella d'inici ({0}).", coord), 'warning');
         return;
       }
       if (hasObstacle(col, row)) {
@@ -673,7 +674,7 @@
       }
     } else if (state.matTool === 'box') {
       if (col === state.startPose.col && row === state.startPose.row) {
-        setStatus(`La casella d’inici (${coord}) ha de quedar lliure.`, 'warning');
+        setStatus(t("La casella d’inici ({0}) ha de quedar lliure.", coord), 'warning');
         return;
       }
       if (state.boxes.some(b => b.col === col && b.row === row)) {
@@ -861,7 +862,7 @@
     if (state.isRunning) stopExecution();
     if (state.tb.sequence.length >= MAX_TB_COMMANDS) {
       playTone(220, 180, 'sawtooth', 0.08);
-      setStatus(`Memòria completa (${MAX_TB_COMMANDS} ordres). Esborra una ordre o buida-les totes.`, 'warning');
+      setStatus(t("Memòria completa ({0} ordres). Esborra una ordre o buida-les totes.", MAX_TB_COMMANDS), 'warning');
       return;
     }
     state.tb.sequence.push(cmd);
@@ -977,14 +978,14 @@
         topBtn.draggable = true;
         topBtn.setAttribute(
           'aria-label',
-          `Fila ${rowNum} casella ${colNum}: ${LABELS[slotData.type]}${slotData.number ? ` (${slotData.number})` : ''}. Clica per retirar.`
+          t("Fila {0} casella {1}: {2}{3}. Clica per retirar.", rowNum, colNum, LABELS[slotData.type], slotData.number ? ` (${slotData.number})` : '')
         );
         topBtn.innerHTML = renderCSInstructionSVG(slotData.type);
         topBtn.addEventListener('dragstart', (e) => {
           e.dataTransfer.setData('text/plain', JSON.stringify({ kind: 'move-slot', fromIndex: idx }));
         });
       } else {
-        topBtn.setAttribute('aria-label', `Fila ${rowNum} casella ${colNum} buida`);
+        topBtn.setAttribute('aria-label', t('Fila {0} casella {1} buida', rowNum, colNum));
         topBtn.innerHTML = renderTopPegSVG();
       }
 
@@ -1010,14 +1011,14 @@
 
       if (slotData && slotData.number) {
         bottomBtn.classList.add('is-filled');
-        bottomBtn.setAttribute('aria-label', `Bloc numèric ${slotData.number} a fila ${rowNum} casella ${colNum}. Clica per canviar o retirar.`);
+        bottomBtn.setAttribute('aria-label', t("Bloc numèric {0} a fila {1} casella {2}. Clica per canviar o retirar.", slotData.number, rowNum, colNum));
         bottomBtn.innerHTML = renderCSNumberSVG(slotData.number);
       } else {
         bottomBtn.setAttribute(
           'aria-label',
           slotData && acceptsNumberBlock(slotData.type)
-            ? `Afegeix bloc numèric (2 a 5 o dau) sota ${LABELS[slotData.type]}`
-            : `Clavilla inferior fila ${rowNum} casella ${colNum}`
+            ? t("Afegeix bloc numèric (2 a 5 o dau) sota {0}", LABELS[slotData.type])
+            : t('Clavilla inferior fila {0} casella {1}', rowNum, colNum)
         );
         bottomBtn.innerHTML = renderBottomPegSVG();
       }
@@ -1032,7 +1033,7 @@
         if (!acceptsNumberBlock(slotData.type)) {
           playTone(230, 140, 'sawtooth', 0.07);
           setStatus(
-            `Els blocs numèrics només s'utilitzen sota Endavant, Enrere i Inici del bucle.`,
+            t("Els blocs numèrics només s'utilitzen sota Endavant, Enrere i Inici del bucle."),
             'warning'
           );
           renderCodingSetUI();
@@ -1110,7 +1111,7 @@
 
     if (targetIdx === -1) {
       playTone(230, 150, 'sawtooth', 0.08);
-      setStatus('El tauler de 3×6 caselles és ple.', 'warning');
+      setStatus(t('El tauler de 3×6 caselles és ple.'), 'warning');
       return;
     }
 
@@ -1138,13 +1139,13 @@
     }
 
     if (!target) {
-      setStatus('Col·loca primer una fitxa Endavant, Enrere o Inici del bucle al tauler.', 'warning');
+      setStatus(t('Col·loca primer una fitxa Endavant, Enrere o Inici del bucle al tauler.'), 'warning');
       return;
     }
     if (!acceptsNumberBlock(target.type)) {
       playTone(230, 150, 'sawtooth', 0.08);
       setStatus(
-        `Els blocs numèrics només s'utilitzen sota Endavant, Enrere i Inici del bucle.`,
+        t("Els blocs numèrics només s'utilitzen sota Endavant, Enrere i Inici del bucle."),
         'warning'
       );
       return;
@@ -1165,7 +1166,7 @@
   // =========================================================
   function compileTaleBotQueue() {
     if (!state.tb.sequence.length) {
-      return { error: 'Introdueix almenys una ordre als botons de Tale-Bot abans de prémer Play.' };
+      return { error: t('Introdueix almenys una ordre als botons de Tale-Bot abans de prémer Play.') };
     }
     const isInfinite = state.tb.repeat === 5;
     const reps = isInfinite ? 1 : Math.max(1, state.tb.repeat);
@@ -1190,7 +1191,7 @@
       .filter(Boolean);
 
     if (!allFilled.length) {
-      return { error: 'Col·loca almenys una fitxa al tauler 3×6 abans de prémer Play.' };
+      return { error: t('Col·loca almenys una fitxa al tauler 3×6 abans de prémer Play.') };
     }
 
     let mainFilled = [];
@@ -1220,7 +1221,7 @@
     }
 
     if (!mainFilled.length) {
-      return { error: 'Falta el programa principal al tauler (només hi ha la definició de funció).' };
+      return { error: t('Falta el programa principal al tauler (només hi ha la definició de funció).') };
     }
 
     const steps = [];
@@ -1228,16 +1229,16 @@
     while (i < mainFilled.length) {
       const block = mainFilled[i];
       if (block.type === 'end') {
-        return { error: `Error al tauler (casella #${block.slotIndex + 1}): hi ha una fitxa «Fi del bucle» sense «Inici del bucle» abans.` };
+        return { error: t("Error al tauler (casella #{0}): hi ha una fitxa «Fi del bucle» sense «Inici del bucle» abans.", block.slotIndex + 1) };
       }
       if (block.type === 'loop') {
         const endIdx = mainFilled.findIndex((b, j) => j > i && b.type === 'end');
         if (endIdx === -1) {
-          return { error: `Falta la fitxa «Fi del bucle» per tancar el bucle iniciat a la casella #${block.slotIndex + 1}.` };
+          return { error: t("Falta la fitxa «Fi del bucle» per tancar el bucle iniciat a la casella #{0}.", block.slotIndex + 1) };
         }
         const inner = mainFilled.slice(i + 1, endIdx);
         if (inner.some(b => b.type === 'loop')) {
-          return { error: 'El Coding Set no admet bucles niuats dins d’un altre bucle.' };
+          return { error: t('El Coding Set no admet bucles niuats dins d’un altre bucle.') };
         }
         const count = block.number ? resolveNumberValue(block.number) : 2;
         for (let r = 0; r < count; r++) {
@@ -1258,7 +1259,7 @@
     }
 
     if (!steps.length) {
-      return { error: 'El programa principal no conté cap ordre executable.' };
+      return { error: t('El programa principal no conté cap ordre executable.') };
     }
     return { steps };
   }
@@ -1266,7 +1267,7 @@
   function expandSingleCSBlock(block, funcFilled) {
     if (block.type === 'call') {
       if (!funcFilled.length) {
-        return { error: `Has col·locat «Crida funció» a la casella #${block.slotIndex + 1}, però no hi ha cap funció definida amb la fitxa «fn».` };
+        return { error: t("Has col·locat «Crida funció» a la casella #{0}, però no hi ha cap funció definida amb la fitxa «fn».", block.slotIndex + 1) };
       }
       const fnSteps = [];
       for (const fBlock of funcFilled) {
@@ -1310,7 +1311,7 @@
     if (actionType === 'random') {
       const pool = ['forward', 'back', 'left', 'right'];
       actionType = pool[Math.floor(Math.random() * pool.length)];
-      showBubble(`🎲 Moviment aleatori: ${LABELS[actionType]}`, state.stepMs);
+      showBubble(t('🎲 Moviment aleatori: {0}', LABELS[actionType]), state.stepMs);
     }
 
     if (actionType === 'forward' || actionType === 'back') {
@@ -1322,7 +1323,7 @@
       if (nextCol < 0 || nextCol >= state.gridCols || nextRow < 0 || nextRow >= state.gridRows) {
         robotActor.classList.add('is-bumped');
         playTone(170, 260, 'sawtooth', 0.1);
-        setStatus(`Atenció! El robot ha arribat a la vora del tapís a ${cellName(state.pose.col, state.pose.row)} i s'ha aturat.`, 'error');
+        setStatus(t("Atenció! El robot ha arribat a la vora del tapís a {0} i s'ha aturat.", cellName(state.pose.col, state.pose.row)), 'error');
         setTimeout(() => robotActor.classList.remove('is-bumped'), 380);
         return false;
       }
@@ -1333,8 +1334,8 @@
         const obsCoord = cellName(nextCol, nextRow);
         setStatus(
           state.robot === 'coding-set'
-            ? `El MatataBot ha topat amb l'obstacle de ${obsCoord}!`
-            : `Tale-Bot ha topat amb l'obstacle de ${obsCoord}!`,
+            ? t("El MatataBot ha topat amb l'obstacle de {0}!", obsCoord)
+            : t("Tale-Bot ha topat amb l'obstacle de {0}!", obsCoord),
           'error'
         );
         setTimeout(() => robotActor.classList.remove('is-bumped'), 380);
@@ -1355,7 +1356,7 @@
           ) {
             robotActor.classList.add('is-bumped');
             playTone(180, 220, 'sawtooth', 0.09);
-            setStatus('La caixa 📦 no pot avançar més enllà d’aquesta casella.', 'warning');
+            setStatus(t('La caixa 📦 no pot avançar més enllà d’aquesta casella.'), 'warning');
             setTimeout(() => robotActor.classList.remove('is-bumped'), 380);
             return false;
           }
@@ -1363,7 +1364,7 @@
         } else {
           robotActor.classList.add('is-bumped');
           playTone(180, 220, 'sawtooth', 0.09);
-          setStatus('Activa els «Braços» de Tale-Bot i avança de cara per empènyer la caixa 📦!', 'warning');
+          setStatus(t('Activa els «Braços» de Tale-Bot i avança de cara per empènyer la caixa 📦!'), 'warning');
           setTimeout(() => robotActor.classList.remove('is-bumped'), 380);
           return false;
         }
@@ -1392,15 +1393,15 @@
       updateRobotActor();
       playTone(actionType === 'right' ? 659 : 587, 105, 'triangle', 0.08);
     } else if (actionType === 'record') {
-      const msg = (tbVoiceInput && tbVoiceInput.value.trim()) || 'Hola, sóc el conill!';
+      const msg = (tbVoiceInput && tbVoiceInput.value.trim()) || t('Hola, sóc el conill!');
       showBubble(`🎙️ «${msg}»`, Math.max(1800, state.stepMs * 2));
       playMelody([[523, 0, 100], [659, 110, 100], [784, 220, 140]]);
     } else if (actionType === 'music') {
-      showBubble('🎵 ♪ Melodia predefinida de MatataBot ♫', Math.max(1800, state.stepMs * 2));
+      showBubble(t('🎵 ♪ Melodia predefinida de MatataBot ♫'), Math.max(1800, state.stepMs * 2));
       playMelody([[523, 0, 110], [587, 120, 110], [659, 240, 110], [784, 360, 160]]);
     } else if (actionType === 'dance') {
       robotActor.classList.add('is-dancing');
-      showBubble('💃 Dansa predefinida!', Math.max(1600, state.stepMs * 1.8));
+      showBubble(t('💃 Dansa predefinida!'), Math.max(1600, state.stepMs * 1.8));
       playMelody([[523, 0, 90], [659, 100, 90], [587, 200, 90], [784, 300, 140]]);
       setTimeout(() => robotActor.classList.remove('is-dancing'), state.stepMs - 40);
     }
@@ -1415,20 +1416,20 @@
       const allBoxesOnFlags = state.boxes.every(b => hasFlag(b.col, b.row));
       if (allBoxesOnFlags) {
         playMelody([[523, 0, 110], [659, 120, 110], [784, 240, 110], [1046, 360, 220]]);
-        showBubble('🎉 Objectiu assolit! Caixes col·locades a les banderes!', 2800);
+        showBubble(t('🎉 Objectiu assolit! Caixes col·locades a les banderes!'), 2800);
       }
       return;
     }
 
     if (hasFlag(state.pose.col, state.pose.row)) {
       playMelody([[523, 0, 110], [659, 120, 110], [784, 240, 110], [1046, 360, 220]]);
-      showBubble('🎉 Objectiu assolit! Molt bona feina!', 2800);
+      showBubble(t('🎉 Objectiu assolit! Molt bona feina!'), 2800);
     }
   }
 
   function updatePlayButtonsState() {
     tbPlayBtn.classList.toggle('is-running', state.isRunning);
-    if (tbPlayLabel) tbPlayLabel.textContent = state.isRunning ? 'Atura' : 'Play';
+    if (tbPlayLabel) tbPlayLabel.textContent = state.isRunning ? t('Atura') : 'Play';
     csPlayBtn.classList.toggle('is-running', state.isRunning);
   }
 
@@ -1719,7 +1720,7 @@
   tbStepBtn.addEventListener('click', runNextSingleStep);
 
   tbTestVoiceBtn.addEventListener('click', () => {
-    const msg = (tbVoiceInput && tbVoiceInput.value.trim()) || 'Hola, sóc el conill!';
+    const msg = (tbVoiceInput && tbVoiceInput.value.trim()) || t('Hola, sóc el conill!');
     showBubble(`🎙️ «${msg}»`, 2400);
     playMelody([[523, 0, 90], [659, 100, 90], [784, 200, 130]]);
   });

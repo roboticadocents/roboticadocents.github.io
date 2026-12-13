@@ -11,10 +11,12 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
+const { publishSpanishSimulator, movementSlugs } = require('./lib/localize-simulator');
 
 // Les rutes i els slugs traduïts es mantenen a la branca castellana.
 function translatedPath(page, legacy) {
   if (page === '/sim/muntatge-barrera/') return '/sim/montaje-barrera/';
+  if (page === '/sim/muntatges-spike/') return '/sim/montajes-spike/';
   const [section, slug, ...rest] = page.split('/').filter(Boolean);
   if (!section) return '/';
   const category = legacy.routes[section] || legacy.catalogs[section] || section;
@@ -79,11 +81,13 @@ function inject(file, target, { lang, equivalent, legacy }) {
 function compose(dist, spanishRoot) {
   const esDist = path.join(spanishRoot, 'dist');
   const legacy = JSON.parse(fs.readFileSync(path.join(spanishRoot, '_scripts/legacy-content-map.json'), 'utf8'));
+  Object.assign(legacy.slugs.actividad, movementSlugs);
   const ca = sitePages(dist);
-  const es = sitePages(esDist);
-  if (!ca.has('/') || !es.has('/')) throw new Error('Falta la portada d’un dels dos idiomes.');
   const esOut = path.join(dist, 'es');
   fs.cpSync(esDist, esOut, { recursive: true });
+  publishSpanishSimulator(dist, esOut, spanishRoot);
+  const es = sitePages(esOut);
+  if (!ca.has('/') || !es.has('/')) throw new Error('Falta la portada d’un dels dos idiomes.');
   const inverse = new Map();
   for (const [page, source] of ca) {
     const translated = translatedPath(page, legacy);
@@ -98,7 +102,7 @@ function compose(dist, spanishRoot) {
     inject(source, target, { lang: 'ca', equivalent, legacy });
   }
   for (const [page, source] of es) {
-    inject(path.join(esOut, path.relative(esDist, source)), inverse.get(page) || '/', {
+    inject(source, inverse.get(page) || '/', {
       lang: 'es', equivalent: inverse.has(page), legacy
     });
   }

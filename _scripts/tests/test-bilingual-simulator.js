@@ -1,0 +1,38 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const dist = path.resolve(__dirname, '../../dist');
+const read = file => fs.readFileSync(path.join(dist, file), 'utf8');
+const valencian = read('sim/index.html');
+const spanish = read('es/sim/index.html');
+assert.match(valencian, /<html lang="ca">/);
+assert.match(spanish, /<html lang="es">/);
+assert.match(spanish, /Programa nuevo/);
+assert.match(spanish, /Noria de seis cabinas/);
+assert.match(spanish, /messages-es\.js/);
+for (const robot of ['tale-bot', 'coding-set', 'codey-rocky', 'spike']) {
+  assert.ok(spanish.includes(`data-robot-tab="${robot}"`));
+}
+for (const file of ['sim.js', 'codey.js', 'codey-native-blocks.js', 'spike.js',
+  'spike-native-blocks.js', 'scene-view.js', 'models/spike-muntatges.mpd']) {
+  assert.equal(read(`es/sim/${file}`), read(`sim/${file}`), `${file} té una única font`);
+}
+const movement = 'cr-movimiento-discreto-continuo';
+const exercises = JSON.parse(read('es/sim/codey-activities.json')).activities.find(activity => activity.slug === movement).exercises;
+assert.equal(exercises.length, 3);
+const activity = read(`es/actividad/${movement}/index.html`);
+assert.match(activity, /hreflang="ca" href="\/activitat\/cr-moviment-discret-continu\//);
+assert.ok(read('es/robot/codey-rocky/index.html').includes(`/actividad/${movement}/index.html`));
+for (const [index, exercise] of exercises.entries()) {
+  assert.ok(activity.includes(`activity=${movement}&amp;exercise=${index + 1}`));
+  const project = JSON.parse(read(`es/_assets/activitats/codey/projectes/${exercise.id}.json`));
+  assert.deepEqual(project.program, exercise.starter);
+}
+const guides = read('es/sim/montajes-spike/index.html');
+for (const { guide } of Object.values(require('../../sim/spike-projects'))) {
+  assert.ok(guides.includes(`id="${guide}"`), `Guia castellana de ${guide}`);
+}
+console.log('Simulador compartit, traduccions i enllaços d’activitat i muntatge verificats.');

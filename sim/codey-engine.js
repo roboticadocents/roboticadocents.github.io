@@ -5,13 +5,15 @@
   else root.CodeySimulation = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
+  const t = typeof module === 'object' && module.exports
+    ? require('./locale').createTranslator() : globalThis.RoboticsTranslate;
   const clamp = (v, min, max) => Math.max(min, Math.min(max, Number(v) || 0));
   const R = 20, WIDTH = 800, HEIGHT = 500;
   function intersects(x, y, box) {
     const dx = x - clamp(x, box.x, box.x + box.w), dy = y - clamp(y, box.y, box.y + box.h);
     return dx * dx + dy * dy < R * R;
   }
-  const SENSOR_NAMES = { infrared:'IR reflectit', gray:'Grisos', color:'Color', obstacle:'Obstacle', light:'Llum', sound:'So' };
+  const SENSOR_NAMES = { infrared:t('IR reflectit'), gray:t('Grisos'), color:'Color', obstacle:t('Obstacle'), light:t('Llum'), sound:t('So') };
   const COLORS = { black:'#111827', white:'#ffffff', red:'#ef4444', green:'#22c55e', blue:'#3b82f6', yellow:'#facc15',cyan:'#06b6d4',purple:'#a855f7' };
   function segmentDistance(x,y,a,b) {
     const dx=b.x-a.x,dy=b.y-a.y,t=clamp(((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);
@@ -25,7 +27,7 @@
     return { points, width, color:'black' };
   }
   function cleanExpression(expr,depth=0){
-    if(!expr||typeof expr!=='object'||depth>12)throw new Error('Expressió de blocs no vàlida.');
+    if(!expr||typeof expr!=='object'||depth>12)throw new Error(t('Expressió de blocs no vàlida.'));
     if(expr.kind==='number'&&Number.isFinite(Number(expr.value)))return {kind:'number',value:clamp(expr.value,-10000,10000)};
     if(expr.kind==='obstacle')return {kind:'obstacle'};
     if(expr.kind==='boolean')return {kind:'boolean',value:expr.value===true};
@@ -34,10 +36,10 @@
     if(expr.kind==='color'&&COLORS[expr.value])return {kind:'color',value:expr.value};
     if(expr.kind==='not')return {kind:'not',value:cleanExpression(expr.value,depth+1)};
     if(['compare','and','or'].includes(expr.kind)){
-      if(expr.kind==='compare'&&!['<','>','='].includes(expr.op))throw new Error('Operador no vàlid.');
+      if(expr.kind==='compare'&&!['<','>','='].includes(expr.op))throw new Error(t('Operador no vàlid.'));
       return {kind:expr.kind,...(expr.kind==='compare'?{op:expr.op}:{}),left:cleanExpression(expr.left,depth+1),right:cleanExpression(expr.right,depth+1)};
     }
-    throw new Error('Expressió de blocs desconeguda.');
+    throw new Error(t('Expressió de blocs desconeguda.'));
   }
   // Regles de Scratch VM (util/cast.js), diferents de la coerció de JavaScript.
   function scratchBoolean(value){
@@ -70,7 +72,7 @@
   }
   function describe(expr,read){
     if(['number','string','boolean'].includes(expr.kind))return String(expr.value);
-    if(expr.kind==='obstacle')return obstacleAhead(read)?'obstacle al davant':'sense obstacle al davant';
+    if(expr.kind==='obstacle')return obstacleAhead(read)?t('obstacle al davant'):t('sense obstacle al davant');
     if(expr.kind==='sensor'){const value=read(expr.name);return `${SENSOR_NAMES[expr.name]} (${value===null?'no disponible':value})`;}
     if(expr.kind==='color')return `color (${read('color')??'no disponible'}) = ${expr.value}`;
     if(expr.kind==='not')return `no (${describe(expr.value,read)})`;
@@ -87,7 +89,7 @@
       this.output = { face: 'happy', text: '', rgb: '#22c55e' };
       this.tasks = []; this.running = false; this.motor = { speed: 0, turn: 0 };
       this.clock = 0; this.budget = 0; this.accumulator = 0; this.active = null;
-      this.trace = 'Preparat. Executa el programa o prem A, B o C.';
+      this.trace = t('Preparat. Executa el programa o prem A, B o C.');
       this.collision = false; this.nextTask = 0; this.lastCondition='';
     }
     stop() { this.running = false; this.tasks = []; this.motor = { speed: 0, turn: 0 }; }
@@ -151,16 +153,16 @@
       return {value,result};
     }
     conditionTrace(block,value,result) {
-      if(block.condition){this.lastCondition=`${describe(block.condition,name=>this.sensor(name))} → condició ${result?'certa':'falsa'}`;return this.lastCondition;}
-      const text=value===null?'no disponible: canvia l’orientació del sensor':typeof value==='boolean'?(value?'sí':'no'):String(value);
+      if(block.condition){this.lastCondition=t("{0} → condició {1}", describe(block.condition,name=>this.sensor(name)), result?t('certa'):'falsa');return this.lastCondition;}
+      const text=value===null?t('no disponible: canvia l’orientació del sensor'):typeof value==='boolean'?(value?'sí':'no'):String(value);
       const comparison=block.sensor==='color'?` ${block.compare} ${block.value}`:typeof value==='number'?` ${block.compare} ${block.threshold}`:'';
-      this.lastCondition=`${SENSOR_NAMES[block.sensor]||block.sensor}: ${text}${comparison} → condició ${result?'certa':'falsa'}`;
+      this.lastCondition=t("{0}: {1}{2} → condició {3}", SENSOR_NAMES[block.sensor]||block.sensor, text, comparison, result?t('certa'):'falsa');
       return this.lastCondition;
     }
     trigger(event, run = true) {
       if (this.tasks.some(t => t.event === event)) return;
       const blocks = this.program[event] || [];
-      if (!blocks.length) { this.trace = `No hi ha ordres per a ${event === 'start' ? 'l’inici' : 'el botó ' + event}.`; return; }
+      if (!blocks.length) { this.trace = t("No hi ha ordres per a {0}.", event === 'start' ? t('l’inici') : t('el botó ') + event); return; }
       this.tasks.push({ event, frames: [{ blocks, index: 0, remaining: 1 }], wait: 0, timedMotor: false });
       this.running = run; this.budget = 0;
     }
@@ -184,12 +186,12 @@
         const task = this.tasks[this.nextTask++];
         if (task.wait > 0) continue;
         const block = this.next(task);
-        if (!block) { this.tasks.splice(this.tasks.indexOf(task), 1); this.nextTask = 0; if (!this.tasks.length && !this.motor.speed && !this.motor.turn) this.trace = 'Programa acabat. Pots provar els botons A, B i C.'; return false; }
-        if (++this.budget > 10000) { this.stop(); this.trace = 'Pausa després de 10.000 blocs. Revisa el programa i torna a executar.'; return false; }
+        if (!block) { this.tasks.splice(this.tasks.indexOf(task), 1); this.nextTask = 0; if (!this.tasks.length && !this.motor.speed && !this.motor.turn) this.trace = t('Programa acabat. Pots provar els botons A, B i C.'); return false; }
+        if (++this.budget > 10000) { this.stop(); this.trace = t('Pausa després de 10.000 blocs. Revisa el programa i torna a executar.'); return false; }
         this.active = block.id;
         const input=key=>block.bindings?.[key]?evaluate(block.bindings[key],name=>this.sensor(name)):block[key];
         const seconds = clamp(input('seconds'),0,3600), power = clamp(input('power'), 0, 100);
-        this.trace = 'Executant: ' + ({face:'mostra cara',text:'mostra text',rgb:'llum RGB',forward:'avança',back:'enrere',left:'gira esquerra',right:'gira dreta',drive:'avança contínuament',tracks:'potència de les erugues',reading:'mostra lectura del sensor',stop:'atura motors',wait:'espera',repeat:'repeteix',forever:'per sempre'}[block.type] || block.type);
+        this.trace = t('Executant: ') + ({face:t('mostra cara'),text:t('mostra text'),rgb:t('llum RGB'),forward:t('avança'),back:t('enrere'),left:t('gira esquerra'),right:t('gira dreta'),drive:t('avança contínuament'),tracks:t('potència de les erugues'),reading:t('mostra lectura del sensor'),stop:t('atura motors'),wait:t('espera'),repeat:t('repeteix'),forever:t('per sempre')}[block.type] || block.type);
         switch (block.type) {
           case 'faceTimed':
             if(!seconds)break;
@@ -220,18 +222,18 @@
           case 'wait': task.wait = seconds; break;
           case 'if': {
             const { value, result } = this.test(block);
-            this.trace = this.conditionTrace(block,value,result) + ` → ${result?'aleshores':'si no'}`;
+            this.trace = this.conditionTrace(block,value,result) + ` → ${result?t('aleshores'):t('si no')}`;
             task.frames.push({ blocks: result ? block.then : block.else, index: 0, remaining: 1 }); break;
           }
           case 'while': case 'until': {
             const { value, result } = this.test(block);
             const repeat=block.type==='until'?!result:result;
-            this.trace = (block.type==='until'?'Repeteix fins que · ':'Mentre · ')+this.conditionTrace(block,value,result)+(repeat?': repetim':': continuem després del bucle');
+            this.trace = (block.type==='until'?t('Repeteix fins que · '):t('Mentre · '))+this.conditionTrace(block,value,result)+(repeat?t(': repetim'):t(': continuem després del bucle'));
             if (repeat) task.frames.push({ blocks: block.body || [], index: 0, remaining: 1, whileBlock: block });
             break;
           }
           case 'waitUntil': {
-            const {value,result}=this.test(block);this.trace='Espera fins que · '+this.conditionTrace(block,value,result);
+            const {value,result}=this.test(block);this.trace=t('Espera fins que · ')+this.conditionTrace(block,value,result);
             if(!result){task.frames[task.frames.length-1].index--;task.wait=.08;}break;
           }
           case 'repeat': case 'forever': {
@@ -251,7 +253,7 @@
       const blocked = x < R || y < R || x > WIDTH - R || y > HEIGHT - R || this.environment.obstacles.some(b => intersects(x, y, b));
       this.collision = blocked && this.motor.speed !== 0;
       if (!blocked) { this.pose.x = x; this.pose.y = y; }
-      if (this.collision) this.trace = 'Contacte amb un obstacle o la vora. El robot no pot travessar-los.';
+      if (this.collision) this.trace = t('Contacte amb un obstacle o la vora. El robot no pot travessar-los.');
       for (const task of this.tasks) if (task.wait > 0) {
         task.wait = Math.max(0, task.wait - dt);
         if (task.wait < 1e-8) { task.wait = 0; if (task.timedMotor) this.motor = { speed: 0, turn: 0 }; task.timedMotor = false; if(task.timedDisplay){this.output.face='blank';this.output.pattern=undefined;this.output.text='';task.timedDisplay=false;} }

@@ -1,5 +1,6 @@
 (function(){
   'use strict';
+  const t = globalThis.RoboticsTranslate;
 
   function mount(root,key){
     const controls=root.querySelector('[data-sim-view-controls]');
@@ -19,21 +20,21 @@
         viewerRequest=import('./scene-view.js?v=4').then(module=>{
           viewer=module.createSceneView(canvas);
           if(!viewer){
-            viewerError='El navegador no ha pogut iniciar WebGL 2. Pots continuar en 2D.';
+            viewerError=t('El navegador no ha pogut iniciar WebGL 2. Pots continuar en 2D.');
             return;
           }
           viewer.canvas.addEventListener('webglcontextlost',()=>{
-            viewerError='S’ha interromput la vista 3D. Pots continuar en 2D.';
+            viewerError=t('S’ha interromput la vista 3D. Pots continuar en 2D.');
           },{once:true});
         }).catch(error=>{
-          viewerError='No s’ha pogut carregar el visor 3D. Pots continuar en 2D.';
+          viewerError=t('No s’ha pogut carregar el visor 3D. Pots continuar en 2D.');
           console.warn('Visor 3D indisponible',error);
         });
       }
       viewerRequest.then(async()=>{
         if(viewer)projectView.model=await viewer.load(project,options);
       }).catch(error=>{
-        projectView.error='No s’ha pogut carregar el model 3D. Pots continuar en 2D.';
+        projectView.error=t('No s’ha pogut carregar el model 3D. Pots continuar en 2D.');
         console.warn('Model 3D indisponible',error);
       });
       return projectView;
@@ -65,7 +66,7 @@
         const wants3D=root.dataset.simView==='3d';
         if(wants3D&&!projectView)projectView=requestProject(project,options);
         const loading=wants3D&&!projectView?.model;
-        const message=error||(loading?'Carregant la vista 3D…':'');
+        const message=error||(loading?t('Carregant la vista 3D…'):'');
         status.hidden=!message;
         if(status.textContent!==message)status.textContent=message;
         preview.hidden=camera.hidden=!wants3D||loading;

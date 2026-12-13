@@ -4,11 +4,13 @@
   if(typeof module==='object'&&module.exports)module.exports=api;else root.SpikeSimulation=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
+  const t = typeof module === 'object' && module.exports
+    ? require('./locale').createTranslator() : globalThis.RoboticsTranslate;
   const number=(value,min,max,fallback)=>Number.isFinite(Number(value))?Math.max(min,Math.min(max,Number(value))):fallback;
-  const directions=[['pel camí més curt','shortest'],['en sentit horari','clockwise'],['en sentit antihorari','counterclockwise']];
-  const comparisons=[['més prop de','<'],['exactament a','='],['més lluny de','>']];
-  const legacyComparisons=[['menor o igual','<='],['major o igual','>='],['diferent de','!=']];
-  const units=[['cm','cm'],['polzades','inches'],['%','%']];
+  const directions=[[t('pel camí més curt'),'shortest'],[t('en sentit horari'),'clockwise'],[t('en sentit antihorari'),'counterclockwise']];
+  const comparisons=[[t('més prop de'),'<'],[t('exactament a'),'='],[t('més lluny de'),'>']];
+  const legacyComparisons=[[t('menor o igual'),'<='],[t('major o igual'),'>='],[t('diferent de'),'!=']];
+  const units=[['cm','cm'],[t('polzades'),'inches'],['%','%']];
   const normalizeAngle=angle=>((angle%360)+360)%360;
   const distanceScale={cm:1,inches:.3937,'%':.5};
   const choice=(options,value,fallback)=>options.some(([,key])=>key===value)?value:fallback;
@@ -18,39 +20,39 @@
   const motorPort=menuField('port',Array.from('ABCDEF',port=>[port,port]));
   const colorPort=menuField('port',[['C','C'],['B','B'],['D','D']]);
   const distancePort=menuField('port',[['D','D'],['B','B']]);
-  const colors=[['roig','red'],['verd','green'],['blau','blue'],['groc','yellow'],['blanc','white'],
-    ['negre','black'],['blau cel','azure'],['violeta','violet'],['rosa','magenta'],['apagat','none']];
+  const colors=[[t('roig'),'red'],[t('verd'),'green'],[t('blau'),'blue'],[t('groc'),'yellow'],[t('blanc'),'white'],
+    [t('negre'),'black'],[t('blau cel'),'azure'],['violeta','violet'],['rosa','magenta'],[t('apagat'),'none']];
   const heart='0101011111111110111000100';
   const dark='0'.repeat(25);
   const matrix={type:'field_matrix',name:'matrix',value:heart};
   const seconds=numberField('seconds',1,.1,30,.1);
   const note={...numberField('note',60,36,96),type:'field_note',note:60};
   const extraCommands={
-    motorFor:['%1 · gira %2 durant %3 %4',[motorPort,motorDirection,numberField('amount',1,0,3600,.01),menuField('motionUnit',[['voltes','rotations'],['graus','degrees'],['segons','seconds']])],'motor','right'],
-    motorStart:['%1 · engega el motor %2',[motorPort,motorDirection],'motor','right'],
-    motorStop:['%1 · atura el motor',[motorPort],'motor','right'],
-    matrixOn:['encén %1',[matrix],'lights','event'],
-    matrixFor:['encén %1 durant %2 segons',[matrix,seconds],'lights','event'],
-    matrixOff:['apaga els píxels',[],'lights','event'],
-    pixel:['fixa el píxel %1 , %2 al %3 %',[numberField('x',1,1,5),numberField('y',1,1,5),numberField('brightness',100,0,100)],'lights','event'],
-    hubLight:['fixa la llum del botó central a %1',[menuField('color',colors)],'lights','event'],
-    beep:['comença a tocar la nota %1',[note],'sound','event'],
-    beepFor:['toca la nota %1 durant %2 segons',[note,seconds],'sound','event'],
-    soundStop:['atura tots els sons',[],'sound','event'],
-    volume:['fixa el volum al %1 %',[numberField('volume',70,0,100)],'sound','event'],
-    resetTimer:['reinicia el cronòmetre',[],'sensor','wait'],
+    motorFor:[t('%1 · gira %2 durant %3 %4'),[motorPort,motorDirection,numberField('amount',1,0,3600,.01),menuField('motionUnit',[[t('voltes'),'rotations'],[t('graus'),'degrees'],[t('segons'),'seconds']])],'motor','right'],
+    motorStart:[t('%1 · engega el motor %2'),[motorPort,motorDirection],'motor','right'],
+    motorStop:[t('%1 · atura el motor'),[motorPort],'motor','right'],
+    matrixOn:[t('encén %1'),[matrix],'lights','event'],
+    matrixFor:[t('encén %1 durant %2 segons'),[matrix,seconds],'lights','event'],
+    matrixOff:[t('apaga els píxels'),[],'lights','event'],
+    pixel:[t('fixa el píxel %1 , %2 al %3 %'),[numberField('x',1,1,5),numberField('y',1,1,5),numberField('brightness',100,0,100)],'lights','event'],
+    hubLight:[t('fixa la llum del botó central a %1'),[menuField('color',colors)],'lights','event'],
+    beep:[t('comença a tocar la nota %1'),[note],'sound','event'],
+    beepFor:[t('toca la nota %1 durant %2 segons'),[note,seconds],'sound','event'],
+    soundStop:[t('atura tots els sons'),[],'sound','event'],
+    volume:[t('fixa el volum al %1 %'),[numberField('volume',70,0,100)],'sound','event'],
+    resetTimer:[t('reinicia el cronòmetre'),[],'sensor','wait'],
   };
   const booleanInput=name=>({type:'input_value',name,check:'Boolean'});
   const numericInput=name=>({type:'input_value',name,check:'Number'});
   const pair=[numericInput('left'),numericInput('right')];
-  const forceStates=[['premut','pressed'],['premut amb força','hard'],['alliberat','released']];
-  const buttonStates=[['premut','pressed'],['alliberat','released']];
-  const buttons=[['esquerre','left'],['dret','right']];
+  const forceStates=[[t('premut'),'pressed'],[t('premut amb força'),'hard'],[t('alliberat'),'released']];
+  const buttonStates=[[t('premut'),'pressed'],[t('alliberat'),'released']];
+  const buttons=[[t('esquerre'),'left'],[t('dret'),'right']];
   const predicates={
-    color:['%1 · és de color %2?', [colorPort,menuField('color',colors)], 'sensor'],
-    force:['B · està %1?', [menuField('state',forceStates)], 'sensor'],
-    button:['el botó %1 està %2?', [menuField('button',buttons),menuField('state',buttonStates)], 'sensor'],
-    and:['%1 i %2',[booleanInput('left'),booleanInput('right')],'operators'],
+    color:[t('%1 · és de color %2?'), [colorPort,menuField('color',colors)], 'sensor'],
+    force:[t('B · està %1?'), [menuField('state',forceStates)], 'sensor'],
+    button:[t('el botó %1 està %2?'), [menuField('button',buttons),menuField('state',buttonStates)], 'sensor'],
+    and:[t('%1 i %2'),[booleanInput('left'),booleanInput('right')],'operators'],
     or:['%1 o %2',[booleanInput('left'),booleanInput('right')],'operators'],
     not:['no %1',[booleanInput('left')],'operators'],
     less:['%1 < %2',pair,'operators'],
@@ -58,16 +60,16 @@
     equals:['%1 = %2',pair,'operators'],
   };
   const reporters={
-    position:['%1 · posició',[motorPort],'motor'],
-    speed:['%1 · velocitat',[motorPort],'motor'],
-    distanceNumber:['%1 · distància en %2',[distancePort,menuField('unit',units)],'sensor'],
-    pressure:['B · pressió en %1',[menuField('unit',[['newtons','N'],['%','%']])],'sensor'],
-    timer:['cronòmetre',[],'sensor'],
+    position:[t('%1 · posició'),[motorPort],'motor'],
+    speed:[t('%1 · velocitat'),[motorPort],'motor'],
+    distanceNumber:[t('%1 · distància en %2'),[distancePort,menuField('unit',units)],'sensor'],
+    pressure:[t('B · pressió en %1'),[menuField('unit',[['newtons','N'],['%','%']])],'sensor'],
+    timer:[t('cronòmetre'),[],'sensor'],
     add:['%1 + %2',pair,'operators'],
     subtract:['%1 − %2',pair,'operators'],
     multiply:['%1 × %2',pair,'operators'],
     divide:['%1 ÷ %2',pair,'operators'],
-    round:['arredonix %1',[numericInput('left')],'operators'],
+    round:[t('arredonix %1'),[numericInput('left')],'operators'],
   };
   function readField(arg,value){
     if(arg.type==='field_dropdown')return choice(arg.options,value,arg.value);
@@ -75,10 +77,10 @@
     return number(value??arg.value,arg.min,arg.max,arg.value);
   }
   function cleanPredicate(predicate,depth=0){
-    if(depth>8||!predicate)throw new Error('Condició SPIKE no vàlida.');
+    if(depth>8||!predicate)throw new Error(t('Condició SPIKE no vàlida.'));
     if(predicate.type==='distance')return {type:'distance',port:readField(distancePort,predicate.port),compare:choice(comparisons,predicate.compare,'<'),
       threshold:number(predicate.threshold,0,1000000,30),unit:choice(units,predicate.unit,'cm')};
-    if(!Object.hasOwn(predicates,predicate.type))throw new Error('Condició SPIKE no vàlida.');
+    if(!Object.hasOwn(predicates,predicate.type))throw new Error(t('Condició SPIKE no vàlida.'));
     const [,args]=predicates[predicate.type];
     return {type:predicate.type,...Object.fromEntries(args.map(arg=>[arg.name,
       arg.check==='Number'?cleanNumber(predicate[arg.name],depth+1):
@@ -86,12 +88,12 @@
   }
   function cleanNumber(expression,depth){
     if(typeof expression==='number'&&Number.isFinite(expression))return expression;
-    if(depth>8||!expression||!Object.hasOwn(reporters,expression.type))throw new Error('Expressió numèrica SPIKE no vàlida.');
+    if(depth>8||!expression||!Object.hasOwn(reporters,expression.type))throw new Error(t('Expressió numèrica SPIKE no vàlida.'));
     const [,args]=reporters[expression.type];
     return {type:expression.type,...Object.fromEntries(args.map(arg=>[arg.name,
       arg.check==='Number'?cleanNumber(expression[arg.name],depth+1):readField(arg,expression[arg.name])]))};
   }
-  const definitions={motor:{label:'Ves a la posició',category:'motion',icon:'right'},setSpeed:{label:'Fixa la velocitat',category:'motion',icon:'right'},wait:{label:'Espera',category:'control',icon:'wait'},waitUntil:{label:'Espera fins que',category:'control',icon:'reading'},ifThen:{label:'Si',category:'control',icon:'if'},until:{label:'Repeteix fins que',category:'control',icon:'until'},if:{label:'Si / si no',category:'control',icon:'if'},while:{label:'Mentre',category:'control',icon:'while'},repeat:{label:'Repeteix',category:'control',icon:'repeat'},forever:{label:'Per sempre',category:'control',icon:'forever'}};
+  const definitions={motor:{label:t('Ves a la posició'),category:'motion',icon:'right'},setSpeed:{label:t('Fixa la velocitat'),category:'motion',icon:'right'},wait:{label:'Espera',category:'control',icon:'wait'},waitUntil:{label:t('Espera fins que'),category:'control',icon:'reading'},ifThen:{label:'Si',category:'control',icon:'if'},until:{label:t('Repeteix fins que'),category:'control',icon:'until'},if:{label:t('Si / si no'),category:'control',icon:'if'},while:{label:t('Mentre'),category:'control',icon:'while'},repeat:{label:t('Repeteix'),category:'control',icon:'repeat'},forever:{label:t('Per sempre'),category:'control',icon:'forever'}};
   for(const [type,[label,,category,icon]] of Object.entries(extraCommands)){
     definitions[type]={label:label.replace(/%\d/g,'…'),category:category==='motor'?'motion':category,icon};
   }
@@ -103,9 +105,9 @@
   function cleanProgram(program){
     let count=0;
     function clean(list,depth=0){
-      if(!Array.isArray(list)||list.length>150)throw new Error('Llista de blocs no vàlida.');
+      if(!Array.isArray(list)||list.length>150)throw new Error(t('Llista de blocs no vàlida.'));
       return list.map(b=>{
-        if(!b||!Object.hasOwn(definitions,b.type)||++count>150||depth>8)throw new Error('Programa no vàlid: màxim 150 blocs i 8 nivells.');
+        if(!b||!Object.hasOwn(definitions,b.type)||++count>150||depth>8)throw new Error(t('Programa no vàlid: màxim 150 blocs i 8 nivells.'));
         const parameters=Object.fromEntries((extraCommands[b.type]?.[1]??[]).map(arg=>[arg.name,readField(arg,b[arg.name])]));
         return block(b.type,{port:readField(motorPort,b.port),angle:number(b.angle,0,359,90),direction:choice(directions,b.direction,'shortest'),speed:b.type==='motor'&&b.speed==null?null:number(b.speed,1,100,30),seconds:number(b.seconds,.1,30,1),count:Math.round(number(b.count,1,100,3)),compare:choice([...comparisons,...legacyComparisons],b.compare,'<'),threshold:number(b.threshold,0,1000000,30),distancePort:readField(distancePort,b.distancePort),unit:choice(units,b.unit,'cm'),body:clean(b.body||[],depth+1),then:clean(b.then||[],depth+1),else:clean(b.else||[],depth+1),...parameters,...(b.predicate?{predicate:cleanPredicate(b.predicate)}:{})});
       });
@@ -126,7 +128,7 @@
       this.trace='Preparat.';this.budget=0;this.accumulator=0;this.started=false;this.hubColor='none';this.volume=100;this.setMatrix(dark);
     }
     stop(){this.running=false;this.started=false;this.frames=[];this.pending=null;for(const motor of Object.values(this.motors))motor.spin=0;this.note=null;}
-    start(){this.reset();this.started=true;this.frames=[{blocks:this.program,index:0,remaining:1}];this.running=true;this.trace='Programa iniciat.';}
+    start(){this.reset();this.started=true;this.frames=[{blocks:this.program,index:0,remaining:1}];this.running=true;this.trace=t('Programa iniciat.');}
     distance(){
       if(!this.environment.present)return null;
       return Math.max(5,number(this.environment.distance,5,200,80)-(this.project==='cart'?this.travel:0));
@@ -134,7 +136,7 @@
     test(b){
       if(!b.predicate)return this.testDistance({...b,port:b.distancePort??'D'});
       const result=this.evaluate(b.predicate);
-      this.lastCondition=`Condició → ${result?'cert':'fals'}`;
+      this.lastCondition=t("Condició → {0}", result?t('cert'):t('fals'));
       return result;
     }
     evaluate(predicate){
@@ -180,8 +182,8 @@
       const result=legacy&&distance===null?b.compare==='>=':
         ({'<':()=>value<threshold,'>':()=>value>threshold,'<=':()=>value<=threshold,'>=':()=>value>=threshold,
           '=':()=>Math.abs(value-threshold)<1e-8,'!=':()=>value!==threshold}[b.compare]||(()=>false))();
-      const reading=`${value} ${unit==='inches'?'polzades':unit}`;
-      this.lastCondition=`Distància ${b.port??'D'}: ${reading}${distance===null?' (sense objecte)':''} ${b.compare} ${threshold} → ${result?'cert':'fals'}`;
+      const reading=`${value} ${unit==='inches'?t('polzades'):unit}`;
+      this.lastCondition=t("Distància {0}: {1}{2} {3} {4} → {5}", b.port??'D', reading, distance===null?t(' (sense objecte)'):'', b.compare, threshold, result?t('cert'):t('fals'));
       return result;
     }
     setMatrix(pattern){this.pixels=Array.from(pattern,pixel=>Number(pixel)*100);}
@@ -201,14 +203,14 @@
       return null;
     }
     executeOne(){
-      if(this.pending){if(this.pending.type==='condition'){if(this.test(this.pending.block)){this.pending=null;this.trace='Condició complida; continuem.';}}return;}
+      if(this.pending){if(this.pending.type==='condition'){if(this.test(this.pending.block)){this.pending=null;this.trace=t('Condició complida; continuem.');}}return;}
       const b=this.next();
-      if(!b){this.stop();this.trace='Programa acabat.';return;}
-      if(++this.budget>10000){this.stop();this.trace='Pausa després de 10.000 blocs. Torna a executar per continuar.';return;}
+      if(!b){this.stop();this.trace=t('Programa acabat.');return;}
+      if(++this.budget>10000){this.stop();this.trace=t('Pausa després de 10.000 blocs. Torna a executar per continuar.');return;}
       this.active=b.id;this.trace=definitions[b.type].label;
       const port=b.port??'A',motor=this.motorAt(port);
       if(definitions[b.type].category==='motion'&&!motor){
-        this.stop();this.trace='El muntatge no té cap motor al port '+(b.port??'A')+'.';return;
+        this.stop();this.trace=t('El muntatge no té cap motor al port ')+(b.port??'A')+'.';return;
       }
       switch(b.type){
         case 'setSpeed':motor.speed=number(b.speed,1,100,30);break;

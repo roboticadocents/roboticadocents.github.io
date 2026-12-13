@@ -5,7 +5,9 @@
   else root.CodeyBlocks=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
-  const categories={motion:'Acció',display:'Aspecte',lighting:'Il·luminació',sensor:'Detecció',control:'Control'};
+  const t = typeof module === 'object' && module.exports
+    ? require('./locale').createTranslator() : globalThis.RoboticsTranslate;
+  const categories={motion:t('Acció'),display:t('Aspecte'),lighting:t('Il·luminació'),sensor:t('Detecció'),control:'Control'};
   const paths={
     face:'<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M7 14c2 4 8 4 10 0"/><path d="M8 9h.01M16 9h.01" stroke-width="3"/>',
     text:'<path d="M4 5h16M12 5v14M8 19h8"/>',
@@ -26,9 +28,9 @@
     event:'<path d="M6 3v18M6 4h13l-3 4 3 4H6"/>'
   };
   const definitions={
-    face:['mostra la imatge','display'],faceTimed:['mostra la imatge durant…','display'],rgbOff:['apaga el LED RGB','lighting'],text:['mostra el text','display'],rgb:['defineix la llum RGB','lighting'],
-    forward:['mou endavant','motion','mou endavant durant…'],back:['mou enrere','motion','mou enrere durant…'],left:['gira a l’esquerra','motion'],right:['gira a la dreta','motion'],drive:['mou endavant','motion','mou endavant contínuament'],tracks:['defineix la potència dels motors','motion'],reading:['mostra el valor del sensor','display'],stop:['atura el moviment','motion'],
-    wait:['espera','control'],repeat:['repeteix','control'],forever:['per sempre','control'],if:['si','control','si / si no'],until:['repeteix fins que','control'],waitUntil:['espera fins que','control'],while:['mentre · compatibilitat','control']
+    face:[t('mostra la imatge'),'display'],faceTimed:[t('mostra la imatge durant…'),'display'],rgbOff:[t('apaga el LED RGB'),'lighting'],text:[t('mostra el text'),'display'],rgb:[t('defineix la llum RGB'),'lighting'],
+    forward:[t('mou endavant'),'motion',t('mou endavant durant…')],back:[t('mou enrere'),'motion',t('mou enrere durant…')],left:[t('gira a l’esquerra'),'motion'],right:[t('gira a la dreta'),'motion'],drive:[t('mou endavant'),'motion',t('mou endavant contínuament')],tracks:[t('defineix la potència dels motors'),'motion'],reading:[t('mostra el valor del sensor'),'display'],stop:[t('atura el moviment'),'motion'],
+    wait:[t('espera'),'control'],repeat:[t('repeteix'),'control'],forever:[t('per sempre'),'control'],if:['si','control',t('si / si no')],until:[t('repeteix fins que'),'control'],waitUntil:[t('espera fins que'),'control'],while:[t('mentre · compatibilitat'),'control']
   };
   paths.until=paths.while;paths.waitUntil=paths.wait;
   function icon(type){return `<svg class="cr-block-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths[type]||paths.event}</svg>`;}
