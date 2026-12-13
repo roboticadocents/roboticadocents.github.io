@@ -1,10 +1,10 @@
-import {LDrawLoader,LDrawConditionalLineMaterial,Vector3} from './vendor/three/viewer-r177.js?v=3';
+import {LDrawLoader,LDrawConditionalLineMaterial,Vector3,Group,Mesh,BoxGeometry,MeshStandardMaterial,MeshBasicMaterial} from './vendor/three/viewer-r177.js?v=3';
 
 export async function loadWheelModel(){
   const loader=new LDrawLoader();
   loader.setConditionalLineMaterial(LDrawConditionalLineMaterial);
-  await loader.preloadMaterials(new URL('./models/spike-colors.ldr?v=2',import.meta.url).href);
-  const model=await loader.loadAsync(new URL('./models/sinia-spike.mpd?v=6',import.meta.url).href);
+  await loader.preloadMaterials(new URL('./models/spike-colors.ldr?v=3',import.meta.url).href);
+  const model=await loader.loadAsync(new URL('./models/sinia-spike.mpd?v=10',import.meta.url).href);
   const disc=model.getObjectByName('disc.ldr');
   const cabins=Array.from({length:6},(_,i)=>model.getObjectByName('cabina-'+(i+1)+'.ldr'));
   const offsets=cabins.map(cabin=>cabin.position.clone().sub(disc.position));
@@ -26,16 +26,35 @@ export async function loadWheelModel(){
       bounds.push({center,radius:offset?Math.hypot(offset.x,offset.y):0});
     }
   });
+  bounds.push({center:new Vector3(-195,48,-40),radius:16});
+
+  const sceneModel=new Group();
+  const floor=new Mesh(new BoxGeometry(380,2,240),new MeshBasicMaterial({color:'#e0ebf5'}));
+  floor.position.set(-35,-1,-10);
+  const testObject=new Group();
+  const blockBody=new Mesh(new BoxGeometry(22,44,22),new MeshStandardMaterial({color:'#2563eb'}));
+  blockBody.position.y=22;
+  const blockCap=new Mesh(new BoxGeometry(22,5,22),new MeshStandardMaterial({color:'#facc15'}));
+  blockCap.position.y=46.5;
+  testObject.add(blockBody,blockCap);
+  testObject.position.set(-140,0,-40);
+  testObject.visible=false;
+  sceneModel.add(floor,model,testObject);
+
   const axis=new Vector3(0,0,1);
-  let lastAngle;
+  let lastFrame;
   return {
-    model,bounds,target:new Vector3(0,162,-14),
+    model:sceneModel,bounds,target:new Vector3(-12,148,-8),
     update(engine){
       const angle=engine.wheelAngle;
-      if(angle===lastAngle)return false;
+      const {present,distance}=engine.environment;
+      const frame=`${angle}/${present}/${distance}`;
+      if(frame===lastFrame)return false;
       disc.rotation.z=angle*Math.PI/180;
       cabins.forEach((cabin,i)=>cabin.position.copy(offsets[i]).applyAxisAngle(axis,disc.rotation.z).add(disc.position));
-      lastAngle=angle;
+      testObject.visible=present;
+      testObject.position.x=-(85+Math.min(130,distance)*.85);
+      lastFrame=frame;
       return true;
     },
   };

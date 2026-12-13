@@ -38,6 +38,8 @@ function main() {
   runStep('Motor del simulador Codey Rocky', process.execPath, [path.join(TESTS_DIR, 'test-codey-simulation.js')]);
   runStep('Activitats de Codey en tres entorns', process.execPath, [path.join(TESTS_DIR, 'test-codey-activities.js')]);
   runStep('Motor de mecanismes SPIKE Prime', process.execPath, [path.join(TESTS_DIR, 'test-spike-simulation.js')]);
+  runStep('Geometria dels models 3D SPIKE Prime', process.execPath, [path.join(TESTS_DIR, 'test-spike-models.js')]);
+  runStep('Activitats de SPIKE Prime en tres entorns', process.execPath, [path.join(TESTS_DIR, 'test-spike-activities.js')]);
   runStep('Proves del bloqueig del build', process.execPath, [path.join(TESTS_DIR, 'test-build-lock.js')]);
   runStep('Validació de pàgines HTML i enllaços', 'python3', [path.join(TESTS_DIR, 'check-static-site.py')]);
   runStep('Paritat dels simuladors en valencià i castellà', process.execPath, [path.join(TESTS_DIR, 'test-bilingual-simulator.js')]);

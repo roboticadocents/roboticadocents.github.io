@@ -4,6 +4,7 @@
 0 !COLOUR Red                                                   CODE     4   VALUE #B40000   EDGE #333333
 0 !COLOUR Yellow                                                CODE    14   VALUE #FAC80A   EDGE #333333
 0 !COLOUR White                                                 CODE    15   VALUE #F4F4F4   EDGE #333333
+0 !COLOUR Tan                                                   CODE    19   VALUE #E4CD9E   EDGE #333333
 0 !COLOUR Purple                                                CODE    22   VALUE #671F81   EDGE #333333
 0 !COLOUR Orange                                                CODE    25   VALUE #D67923   EDGE #333333
 0 !COLOUR Light_Bluish_Grey                                     CODE    71   VALUE #969696   EDGE #333333

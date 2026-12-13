@@ -22,13 +22,13 @@
   <script defer src="../sim/vendor/scratch-blocks/messages.js"></script>
   <script defer src="../sim/vendor/scratch-blocks/messages-ca.js"></script>
   <script defer src="../sim/codey-native-blocks.js?v=6"></script>
-  <script defer src="../sim/scene-3d.js?v=26"></script>
+  <script defer src="../sim/scene-3d.js?v=29"></script>
   <script defer src="../sim/codey.js?v=25"></script>
-  <link rel="stylesheet" href="../sim/spike.css?v=16">
-  <script defer src="../sim/spike-engine.js?v=14"></script>
-  <script defer src="../sim/spike-projects.js?v=7"></script>
+  <link rel="stylesheet" href="../sim/spike.css?v=17">
+  <script defer src="../sim/spike-engine.js?v=15"></script>
+  <script defer src="../sim/spike-projects.js?v=8"></script>
   <script defer src="../sim/spike-native-blocks.js?v=9"></script>
-  <script defer src="../sim/spike.js?v=26"></script>
+  <script defer src="../sim/spike.js?v=27"></script>
 </head>
 <body class="sim-app-body">
   <header class="sim-topbar" data-sim-hero data-active-robot="tale-bot">
@@ -624,15 +624,22 @@
           <div class="sp-led-matrix" role="img" aria-label="Matriu apagada" data-sp-matrix><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <span class="sp-hub-light" data-sp-hub-light role="img" aria-label="Llum del botó central apagada"></span>
         </div>
-        <div class="sp-hub-buttons" role="group" aria-label="Botons del hub">
+        <div class="sp-hub-buttons" role="group" aria-label="Botons del hub" data-sp-buttons-group>
           <label title="Botó esquerre"><input type="checkbox" data-sp-button="left" aria-label="Botó esquerre"><span aria-hidden="true">◀</span></label>
           <label title="Botó dret"><input type="checkbox" data-sp-button="right" aria-label="Botó dret"><span aria-hidden="true">▶</span></label>
         </div>
         <div class="sp-instruments">
-      <div class="sp-readings"><div class="sp-port-reading">Motor <select aria-label="Port del motor" data-sp-motor-port><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option></select> <strong data-sp-angle>0°</strong></div><div data-sp-wheel-reading hidden>Embarcament <strong data-sp-boarding>Cabina 1</strong></div><div><span data-sp-distance-title>Distància D</span> <strong data-sp-distance-value>Sense objecte</strong></div></div>
-          <div class="sp-sensor-inputs">
-            <label>Força B <input type="range" min="0" max="10" step="1" value="0" data-sp-force><output data-sp-force-label>0 N</output></label>
-            <div class="sp-port-reading">Color <select aria-label="Port del sensor de color" data-sp-color-port><option value="C">C</option><option value="B">B</option><option value="D">D</option></select><i class="sp-color-sample" aria-hidden="true"></i><select aria-label="Color de la peça" data-sp-color><option value="red">roig</option><option value="green">verd</option><option value="blue">blau</option><option value="yellow">groc</option><option value="white">blanc</option><option value="black">negre</option><option value="azure">blau cel</option><option value="violet">violeta</option><option value="magenta">rosa</option><option value="none">Sense peça</option></select></div>
+      <div class="sp-readings">
+        <div class="sp-port-reading">Motor <select aria-label="Port del motor" data-sp-motor-port><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option></select> <strong data-sp-angle>0°</strong></div>
+        <div data-sp-wheel-reading hidden>Embarcament <strong data-sp-boarding>Cabina 1</strong></div>
+        <div data-sp-dial-reading hidden>Torn <strong data-sp-dial-state>Lliure</strong></div>
+        <div data-sp-claw-reading hidden>Pinça <strong data-sp-claw-state>Oberta</strong></div>
+        <div data-sp-cart-reading hidden>Recorregut <strong data-sp-cart-travel>0 cm</strong></div>
+        <div data-sp-distance-reading><span data-sp-distance-title>Distància D</span> <strong data-sp-distance-value>Sense objecte</strong></div>
+      </div>
+          <div class="sp-sensor-inputs" data-sp-sensor-inputs>
+            <label data-sp-force-control>Força B <input type="range" min="0" max="10" step="1" value="0" data-sp-force><output data-sp-force-label>0 N</output></label>
+            <div class="sp-port-reading" data-sp-color-control>Color <select aria-label="Port del sensor de color" data-sp-color-port><option value="C">C</option><option value="B">B</option><option value="D">D</option></select><i class="sp-color-sample" aria-hidden="true"></i><select aria-label="Color de la peça" data-sp-color><option value="red">roig</option><option value="green">verd</option><option value="blue">blau</option><option value="yellow">groc</option><option value="white">blanc</option><option value="black">negre</option><option value="azure">blau cel</option><option value="violet">violeta</option><option value="magenta">rosa</option><option value="none">Sense peça</option></select></div>
           </div>
         </div>
       </div>
@@ -669,28 +676,38 @@
       </svg></div>
       <div class="sp-project-scene" data-sp-panel="dial" data-view-planar hidden><svg viewBox="0 0 520 300" role="img" aria-label="Indicador de torns">
         <circle cx="255" cy="180" r="106" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
-        <text x="255" y="55" text-anchor="middle" class="sp-svg-label">Lliure</text>
-        <text x="317" y="80" class="sp-svg-label">En ús</text>
-        <text x="373" y="141" class="sp-svg-label">Canvi de torn</text>
+        <path d="M255 180 L228 84 A100 100 0 0 1 281 84 Z" fill="#dcfce7" opacity=".85"/>
+        <path d="M255 180 L281 84 A100 100 0 0 1 326 109 Z" fill="#dbeafe" opacity=".85"/>
+        <path d="M255 180 L326 109 A100 100 0 0 1 352 154 Z" fill="#fef3c7" opacity=".85"/>
+        <path d="M255 82v-8M281 85l2-8M305 95l4-7M326 111l6-5M341 132l7-4M351 156l8-2" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+        <text x="255" y="47" text-anchor="middle" class="sp-svg-label">0° · Lliure</text>
+        <text x="319" y="72" class="sp-svg-label">30° · En ús</text>
+        <text x="369" y="138" class="sp-svg-label">60° · Canvi de torn</text>
         <circle cx="255" cy="91" r="6" fill="#16a34a"/><circle cx="300" cy="102" r="6" fill="#2563eb"/><circle cx="332" cy="135" r="6" fill="#d97706"/>
         <g data-sp-dial-needle><path d="M255 180v-73" stroke="#155e75" stroke-width="11" stroke-linecap="round"/><circle cx="255" cy="180" r="13" fill="#155e75"/></g>
+        <rect x="16" y="16" width="128" height="32" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="80" y="37" text-anchor="middle" class="sp-svg-label" data-sp-dial-badge>Estat: Lliure</text>
       </svg></div>
       <div class="sp-project-scene" data-sp-panel="claw" data-view-planar hidden><svg viewBox="0 0 520 300" role="img" aria-label="Pinça robòtica">
         <rect x="177" y="34" width="166" height="72" rx="12" fill="#0891b2"/><text x="260" y="77" text-anchor="middle" fill="#fff">Motor F</text>
+        <line x1="260" y1="106" x2="260" y2="255" stroke="#cbd5e1" stroke-dasharray="4 4" stroke-width="2"/>
         <path data-sp-jaw-left d="M207 98l-35 73v47h35" fill="none" stroke="#2563eb" stroke-width="18" stroke-linejoin="round"/>
         <path data-sp-jaw-right d="M313 98l35 73v47h-35" fill="none" stroke="#2563eb" stroke-width="18" stroke-linejoin="round"/>
-        <rect data-sp-claw-piece x="233" y="185" width="54" height="43" rx="6" fill="#facc15"/>
+        <circle cx="207" cy="98" r="6" fill="#1e293b"/><circle cx="313" cy="98" r="6" fill="#1e293b"/>
+        <rect data-sp-claw-piece x="233" y="185" width="54" height="43" rx="6" fill="#facc15" stroke="#a16207" stroke-width="2"/>
+        <rect x="16" y="16" width="138" height="32" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="85" y="37" text-anchor="middle" class="sp-svg-label" data-sp-claw-badge>Pinça oberta</text>
       </svg></div>
-      <div class="sp-project-scene" data-sp-panel="wheel" data-view-planar hidden><svg viewBox="0 0 520 310" role="img" aria-label="Sínia Technic amb sis cabines penjants">
-        <path d="M260 265V120" fill="none" stroke="#2478c7" stroke-width="11" stroke-linejoin="round"/>
-        <rect x="166" y="263" width="192" height="12" rx="3" fill="#94a3b8"/>
-        <rect x="227" y="250" width="66" height="12" rx="3" fill="#155e75"/>
-        <text x="260" y="297" text-anchor="middle" class="sp-svg-label">Zona d’embarcament</text>
+      <div class="sp-project-scene" data-sp-panel="wheel" data-view-planar hidden><svg viewBox="0 0 560 310" role="img" aria-label="Sínia Technic amb sis cabines penjants i sensor de distància">
+        <path d="M200 265V120" fill="none" stroke="#2478c7" stroke-width="11" stroke-linejoin="round"/>
+        <rect x="106" y="263" width="192" height="12" rx="3" fill="#94a3b8"/>
+        <rect x="167" y="250" width="66" height="12" rx="3" fill="#155e75"/>
+        <text x="200" y="297" text-anchor="middle" class="sp-svg-label">Zona d’embarcament</text>
         <g data-sp-wheel-rim>
-          <polygon points="260,28 281,84 340,74 302,120 340,166 281,156 260,212 239,156 180,166 218,120 180,74 239,84" fill="none" stroke="#eab308" stroke-width="6"/>
-          <path d="M260 28v184M180 74l160 92M180 166l160-92" stroke="#0891b2" stroke-width="8"/>
+          <polygon points="200,28 221,84 280,74 242,120 280,166 221,156 200,212 179,156 120,166 158,120 120,74 179,84" fill="none" stroke="#eab308" stroke-width="6"/>
+          <path d="M200 28v184M120 74l160 92M120 166l160-92" stroke="#0891b2" stroke-width="8"/>
         </g>
-        <circle cx="260" cy="120" r="13" fill="#155e75"/>
+        <circle cx="200" cy="120" r="13" fill="#155e75"/>
         <g data-sp-wheel-cabin="0">
           <path d="M0 0v10" stroke="#334155" stroke-width="3"/><circle r="4" fill="#334155"/>
           <rect x="-18" y="10" width="36" height="24" rx="5" fill="#bde8f1" stroke="#475569" stroke-width="1.5"/>
@@ -716,22 +733,41 @@
           <rect x="-18" y="10" width="36" height="24" rx="5" fill="#fecaca" stroke="#475569" stroke-width="1.5"/>
           <text x="0" y="27" text-anchor="middle" class="sp-svg-label">6</text>
         </g>
+        <rect x="330" y="150" width="38" height="38" rx="8" fill="#ffffff" stroke="#0891b2" stroke-width="2"/>
+        <circle cx="356" cy="161" r="4.5" fill="#0891b2"/><circle cx="356" cy="177" r="4.5" fill="#0891b2"/>
+        <text x="349" y="206" text-anchor="middle" class="sp-svg-label">Sensor D</text>
+        <line x1="385" y1="148" x2="385" y2="192" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3 3"/>
+        <text x="385" y="142" text-anchor="middle" class="sp-svg-label">15 cm</text>
+        <line x1="368" y1="169" x2="465" y2="169" stroke="#0891b2" stroke-width="2" stroke-dasharray="5 5" data-sp-wheel-beam/>
+        <g data-sp-wheel-object><rect x="0" y="149" width="44" height="40" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="22" y="174" text-anchor="middle" class="sp-svg-label">Obj.</text></g>
+        <rect x="380" y="16" width="164" height="32" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="462" y="37" text-anchor="middle" class="sp-svg-label" data-sp-wheel-speed>Velocitat: 100%</text>
       </svg></div>
       <div class="sp-project-scene" data-sp-panel="cart" data-view-planar hidden><svg viewBox="0 0 650 280" role="img" aria-label="Carretó en el corredor de repartiment">
         <rect x="24" y="55" width="597" height="160" rx="11" fill="#ebf5fd"/>
         <path d="M30 135h586" stroke="#94a3b8" stroke-width="2" stroke-dasharray="12 8"/>
+        <line x1="141" y1="230" x2="600" y2="230" stroke="#94a3b8" stroke-width="1.5"/>
+        <g transform="translate(141 230)"><line y1="-4" y2="4" stroke="#64748b" stroke-width="1.5"/><text y="18" text-anchor="middle" class="sp-svg-label">0</text></g><g transform="translate(194.75 230)"><line y1="-4" y2="4" stroke="#64748b" stroke-width="1.5"/><text y="18" text-anchor="middle" class="sp-svg-label">25</text></g><g transform="translate(248.5 230)"><line y1="-4" y2="4" stroke="#64748b" stroke-width="1.5"/><text y="18" text-anchor="middle" class="sp-svg-label">50</text></g><g transform="translate(302.25 230)"><line y1="-4" y2="4" stroke="#64748b" stroke-width="1.5"/><text y="18" text-anchor="middle" class="sp-svg-label">75</text></g><g transform="translate(356 230)"><line y1="-4" y2="4" stroke="#64748b" stroke-width="1.5"/><text y="18" text-anchor="middle" class="sp-svg-label">100</text></g><g transform="translate(409.75 230)"><line y1="-4" y2="4" stroke="#64748b" stroke-width="1.5"/><text y="18" text-anchor="middle" class="sp-svg-label">125</text></g><g transform="translate(463.5 230)"><line y1="-4" y2="4" stroke="#64748b" stroke-width="1.5"/><text y="18" text-anchor="middle" class="sp-svg-label">150</text></g>
+        <text x="530" y="248" class="sp-svg-label">cm</text>
+        <rect x="109" y="55" width="32" height="160" fill="#fef3c7" opacity=".7" data-sp-cart-zone/>
+        <line x1="141" y1="135" x2="240" y2="135" stroke="#0891b2" stroke-width="2" stroke-dasharray="5 5" data-sp-cart-beam/>
         <g data-sp-cart-target><rect x="0" y="70" width="21" height="130" rx="4" fill="#64748b"/></g>
         <g data-sp-cart-body><rect x="0" y="92" width="101" height="86" rx="12" fill="#0891b2"/>
           <rect x="13" y="84" width="26" height="12" rx="4" fill="#334155"/><rect x="13" y="175" width="26" height="12" rx="4" fill="#334155"/>
           <rect x="60" y="114" width="31" height="42" rx="5" fill="#facc15"/><circle cx="101" cy="135" r="7" fill="#155e75"/>
         </g>
+        <rect x="24" y="14" width="190" height="30" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="119" y="34" text-anchor="middle" class="sp-svg-label" data-sp-cart-gap>Separació: 95 cm</text>
       </svg></div>
       <div class="sp-project-scene" data-sp-panel="sorter" data-view-planar hidden><svg viewBox="0 0 520 300" role="img" aria-label="Classificador amb dues eixides">
-        <rect x="64" y="118" width="96" height="78" rx="8" fill="#fef3c7" stroke="#ca8a04" stroke-width="2"/><text x="112" y="222" text-anchor="middle" class="sp-svg-label">Groc</text>
-        <rect x="362" y="118" width="96" height="78" rx="8" fill="#fce7f3" stroke="#be185d" stroke-width="2"/><text x="410" y="222" text-anchor="middle" class="sp-svg-label">Rosa</text>
-        <rect x="229" y="30" width="62" height="42" rx="7" fill="#0891b2"/><text x="260" y="56" fill="#fff" text-anchor="middle">Sensor D</text>
+        <rect x="64" y="118" width="96" height="78" rx="8" fill="#fef3c7" stroke="#ca8a04" stroke-width="2"/><text x="112" y="222" text-anchor="middle" class="sp-svg-label">90° · Esquerra</text>
+        <rect x="362" y="118" width="96" height="78" rx="8" fill="#fce7f3" stroke="#be185d" stroke-width="2"/><text x="410" y="222" text-anchor="middle" class="sp-svg-label">270° · Dreta</text>
+        <rect x="229" y="28" width="62" height="42" rx="7" fill="#0891b2"/><text x="260" y="54" fill="#fff" text-anchor="middle">Sensor D</text>
+        <text x="260" y="216" text-anchor="middle" class="sp-svg-label">0° · Motor A</text>
         <g data-sp-sort-arm><path data-sp-arm-line d="M260 160v-79" stroke="#2563eb" stroke-width="17" stroke-linecap="round"/><circle cx="260" cy="160" r="16" fill="#155e75"/></g>
-        <rect data-sp-sort-piece x="-17" y="-14" width="34" height="28" rx="5"/>
+        <rect data-sp-sort-piece x="-17" y="-14" width="34" height="28" rx="5" stroke="#334155" stroke-width="1.5"/>
+        <rect x="16" y="246" width="210" height="32" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="121" y="267" text-anchor="middle" class="sp-svg-label" data-sp-sorter-badge>Esperant peça</text>
       </svg></div>
         <div class="sp-world-bar">
           <div class="sp-environment">
@@ -755,10 +791,21 @@
           <button type="button" class="sim-btn sim-btn-outline" data-sp-export title="Descarrega el projecte" aria-label="Descarrega el projecte"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12 M7 10l5 5 5-5 M4 16v5h16v-5"/></svg></button>
           <input hidden type="file" accept=".json,application/json" data-sp-import>
           <select aria-label="Muntatge SPIKE" data-sp-project><option value="">Banc de proves</option><option value="dial">Indicador de torns</option><option value="claw">Pinça per recollir peces</option><option value="wheel">Sínia de sis cabines</option><option value="cart">Carretó de repartiment</option><option value="sorter">Classificador de peces per color</option></select>
+          <select aria-label="Activitat SPIKE" data-sp-activity><option value="">Tria una activitat</option></select>
+          <select aria-label="Exercici" data-sp-exercise hidden disabled><option value="0">Tria primer l’activitat</option></select>
+          <button type="button" class="sim-btn sim-btn-primary" data-sp-load-activity hidden>Carrega</button>
           <button type="button" class="sim-btn sim-btn-outline" data-sp-load-example hidden title="Carrega el programa d’exemple">Carrega l’exemple</button>
           <button type="button" class="sim-btn sim-btn-outline" data-sp-backup hidden title="Descarrega el programa anterior" aria-label="Descarrega el programa anterior"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v6h6 M4 11a8 8 0 1 1 1 7 M12 8v5l3 2"/></svg></button>
         </div>
         <button type="button" class="sim-btn sim-btn-outline" data-sp-fullscreen hidden title="Pantalla completa" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6"/></svg></button>
+      </div>
+      <div class="cr-exercise-info sp-brief" data-sp-brief hidden>
+        <div class="sp-brief-text">
+          <strong data-sp-brief-title></strong>
+          <span data-sp-brief-prompt></span>
+          <small data-sp-brief-note hidden></small>
+        </div>
+        <a data-sp-brief-link hidden>Guia i fitxa</a>
       </div>
       <div data-sp-native hidden aria-label="Editor de blocs de SPIKE Prime"></div><p data-sp-native-status role="status"></p>
       <div data-sp-fallback>

@@ -1,8 +1,8 @@
 import {Scene,Color,AmbientLight,DirectionalLight,OrthographicCamera,OrbitControls,
   WebGLRenderer,Spherical,Vector3} from './vendor/three/viewer-r177.js?v=3';
-import {loadMechanism} from './spike-models.js?v=5';
+import {loadMechanism} from './spike-models.js?v=11';
 import {createCodeyModel} from './codey-model.js';
-import {loadWheelModel} from './wheel-view.js?v=11';
+import {loadWheelModel} from './wheel-view.js?v=17';
 
 export function createSceneView(original){
   const canvas=original.cloneNode(false);
@@ -11,9 +11,11 @@ export function createSceneView(original){
   if(!context)return null;
   const scene=new Scene();
   scene.background=new Color(0xebf5fd);
-  const light=new DirectionalLight(0xffffff,2);
-  light.position.set(-150,320,240);
-  scene.add(light,new AmbientLight(0xffffff,1.8));
+  const light=new DirectionalLight(0xffffff,1.9);
+  light.position.set(-160,320,240);
+  const fill=new DirectionalLight(0xeef6ff,.75);
+  fill.position.set(220,160,-200);
+  scene.add(light,fill,new AmbientLight(0xffffff,1.15));
   const renderer=new WebGLRenderer({canvas,context});
   renderer.localClippingEnabled=true;
   renderer.setSize(original.width,original.height,false);

@@ -249,7 +249,7 @@ console.log('SPIKE Prime: cicle de barrera, dos llindars, motor gradual, aturada
  }
 }
 
-// La sínia gira amb la reducció del vis sense fi i respon al llindar del sensor D.
+// La sínia gira amb la reducció composta 1:9 (dues etapes 12T -> 36T) i respon al llindar del sensor D.
 {
  const wheel=require('../../sim/spike-projects').wheel;
  const engine=new Engine(cleanProgram(wheel.program()));
@@ -259,7 +259,7 @@ console.log('SPIKE Prime: cicle de barrera, dos llindars, motor gradual, aturada
  run(engine,2);
  assert.equal(engine.motorSpeed,100);
  assert.ok(engine.wheelAngle>0);
- assert.ok(engine.angle>engine.wheelAngle*23);
+ assert.ok(engine.angle>engine.wheelAngle*8.5);
  engine.environment.present=true;
  engine.environment.distance=15;
  run(engine,1);
@@ -269,8 +269,43 @@ console.log('SPIKE Prime: cicle de barrera, dos llindars, motor gradual, aturada
  assert.equal(engine.motorSpeed,20);
  const previous=engine.wheelAngle;
  run(engine,1);
- assert.ok(Math.abs(engine.wheelAngle-previous-1.5)<1e-6);
+ assert.ok(Math.abs(engine.wheelAngle-previous-4)<1e-6);
  engine.environment.present=false;
  run(engine,1);
  assert.equal(engine.motorSpeed,100);
+}
+
+// Nous estats físics de pinça (clawState), indicador (dialState) i classificador multicolor (deliveryColor).
+{
+ const projects=require('../../sim/spike-projects');
+ const claw=new Engine(cleanProgram(projects.claw.program()));
+ Object.assign(claw,{project:'claw',motorPort:'F'});
+ claw.environment={present:true,left:false};
+ claw.start();run(claw,.5);
+ assert.equal(claw.clawState,'open');
+ claw.environment.left=true;run(claw,2);
+ assert.equal(claw.clawState,'gripped');
+ assert.equal(claw.hubColor,'green');
+ claw.environment.left=false;run(claw,2);
+ assert.equal(claw.clawState,'open');
+ claw.environment.present=false;claw.environment.left=true;run(claw,2);
+ assert.equal(claw.clawState,'closed-empty');
+
+ const dial=new Engine(cleanProgram(projects.dial.program()));
+ Object.assign(dial,{project:'dial',motorPort:'A'});
+ dial.start();run(dial,.5);assert.equal(dial.dialState,'Lliure');assert.equal(dial.hubColor,'green');
+ run(dial,2.5);assert.equal(dial.dialState,'En ús');assert.equal(dial.hubColor,'blue');
+ run(dial,4);assert.equal(dial.dialState,'Canvi de torn');assert.equal(dial.hubColor,'yellow');
+
+ const customSorter=new Engine(cleanProgram([
+  b('setSpeed',{port:'A',speed:55}),b('setSpeed',{port:'F',speed:55}),
+  b('motor',{port:'F',angle:235,direction:'clockwise'}),
+  b('motor',{port:'A',angle:95,direction:'shortest'}),
+  b('motor',{port:'F',angle:25,direction:'counterclockwise'}),
+ ]));
+ Object.assign(customSorter,{project:'sorter',extraMotors:['F'],colorPort:'D'});
+ customSorter.environment.color='blue';
+ customSorter.start();run(customSorter,8);
+ assert.equal(customSorter.delivery,'yellow');
+ assert.equal(customSorter.deliveryColor,'blue');
 }

@@ -35,13 +35,13 @@ ${messages ? `  <script id="sim-locale" type="application/json">${JSON.stringify
   <script defer src="${r}sim/vendor/scratch-blocks/messages.js"></script>
   <script defer src="${r}sim/vendor/scratch-blocks/messages-${language}.js"></script>
   <script defer src="${r}sim/codey-native-blocks.js?v=6"></script>
-  <script defer src="${r}sim/scene-3d.js?v=26"></script>
+  <script defer src="${r}sim/scene-3d.js?v=29"></script>
   <script defer src="${r}sim/codey.js?v=25"></script>
-  <link rel="stylesheet" href="${r}sim/spike.css?v=16">
-  <script defer src="${r}sim/spike-engine.js?v=14"></script>
-  <script defer src="${r}sim/spike-projects.js?v=7"></script>
+  <link rel="stylesheet" href="${r}sim/spike.css?v=17">
+  <script defer src="${r}sim/spike-engine.js?v=15"></script>
+  <script defer src="${r}sim/spike-projects.js?v=8"></script>
   <script defer src="${r}sim/spike-native-blocks.js?v=9"></script>
-  <script defer src="${r}sim/spike.js?v=26"></script>
+  <script defer src="${r}sim/spike.js?v=27"></script>
 </head>
 <body class="sim-app-body">
   <header class="sim-topbar" data-sim-hero data-active-robot="tale-bot">

@@ -2,7 +2,9 @@
   'use strict';
   const t = globalThis.RoboticsTranslate;
   const root=document.querySelector('[data-spike-workspace]');if(!root||!window.SpikeSimulation)return;
-  const {Engine,definitions,block,cleanProgram,directions,comparisons,legacyComparisons,units,extraCommands,predicates,reporters,colors,motorPort}=window.SpikeSimulation;
+  const scriptSrc=document.currentScript?.src||location.href;
+  const activitiesURL=new URL('spike-activities.json',scriptSrc);
+  const {Engine,definitions,block,cleanProgram,directions,comparisons,legacyComparisons,units,extraCommands,predicates,reporters,colors,motorPort,distancePort}=window.SpikeSimulation;
   const {icon}=window.CodeyBlocks;
   const projects=window.SpikeProjects;
   const projectKey=value=>Object.hasOwn(projects,value)?value:'';
@@ -18,33 +20,42 @@
   const previous=readSaved('robotica-spike-prime-v1');
   $('[data-sp-backup]').hidden=!(previous?.type==='robotica-spike-prime'&&previous.program?.length);
   let program=[];
+  let activities=[];
+  let activeActivity=null;
   const engine=new Engine();
+  const colorNames=Object.fromEntries(colors.map(([label,key])=>[key,label]));
+  function validDistancePort(value){return distancePort.options.some(([,key])=>key===value)?value:'D';}
   function readProject(data){
     if(data?.type!=='robotica-spike-prime'||![1,2].includes(data.version))throw new Error(t('No és un projecte del simulador de SPIKE Prime.'));
     const motor=data.version===1?(data.model==='thing'?'F':'A'):data.ports?.motor;
     const color=data.version===1?(data.model==='kiki'?'B':'C'):data.ports?.color;
+    const distance=data.ports?.distance;
     return {program:cleanProgram(data.program),environment:data.environment,scenario:projectKey(data.scenario),
-      motor:motorPort.options.some(([,key])=>key===motor)?motor:'A',color:['B','C','D'].includes(color)?color:'C'};
+      motor:motorPort.options.some(([,key])=>key===motor)?motor:'A',
+      color:['B','C','D'].includes(color)?color:'C',
+      distance:validDistancePort(distance),
+      activity:data.activity||null};
   }
   function loadProject(data){
     program=engine.program=data.program;
     engine.project=data.scenario??'';
     const setup=projects[engine.project];
-    engine.motorPort=engine.project==='wheel'&&data.motor==='A'?'A':setup?.motor??data.motor;
-    engine.colorPort=setup?.color??data.color;
+    engine.motorPort=engine.project==='wheel'&&data.motor==='A'?'A':setup?.motor??data.motor??'A';
+    engine.colorPort=setup?.color??data.color??'C';
     engine.extraMotors=setup?.extraMotors??[];
-    engine.distancePort=setup?.distance??'D';
+    engine.distancePort=setup?.distance??data.distance??'D';
+    activeActivity=data.activity||null;
     restoreEnvironment(data.environment);
     engine.reset();
   }
   function restoreDraft(saved){
     const setup=projects[projectKey(saved.scenario)];
     const data=readProject(setup&&saved.program==null?{...saved,program:[]}:saved);
-    if(setup&&!data.program.length&&saved.emptyProgram!==true){
+    if(setup&&!data.program.length&&saved.emptyProgram!==true&&!data.activity){
       data.program=setup.program();
       data.motor=setup.motor;
     }
-    if(data.scenario==='wheel'){
+    if(data.scenario==='wheel'&&!data.activity){
       // Update only the previous starter, preserving edited and imported programs.
       const turn=block('motorFor',{port:'A',direction:'clockwise',amount:90,motionUnit:'degrees'});
       const buttonWait=state=>block('waitUntil',{predicate:{type:'button',button:'left',state}});
@@ -66,10 +77,10 @@
     const draft=readSaved(storageKey+'-project-'+key);
     if(draft){try{restoreDraft(draft);return;}catch(_){}}
     const setup=projects[key];
-    loadProject({scenario:key,program:setup?.program()??[],environment:setup?.environment,motor:setup?.motor??'A',color:'C'});
+    loadProject({scenario:key,program:setup?.program()??[],environment:setup?.environment,motor:setup?.motor??'A',color:'C',distance:setup?.distance??'D',activity:null});
   }
   const url=new URL(location.href),requested=url.searchParams.get('project');
-  if(requested&&projectKey(requested)&&engine.project!==requested){
+  if(requested&&projectKey(requested)&&engine.project!==requested&&!url.searchParams.get('activity')){
     chooseProject(requested);
     save();
     url.searchParams.delete('project');
@@ -87,33 +98,122 @@
   const cssColors={red:'#ef4444',green:'#22c55e',blue:'#2563eb',yellow:'#facc15',white:'#fff',
     black:'#111827',azure:'#38bdf8',violet:'#8b5cf6',magenta:'#ec4899',none:'#e2e8f0'};
   let target=program,targetIndex=null,movingId=null,lists=new Map();
-  function project(){return {type:'robotica-spike-prime',version:2,scenario:engine.project,ports:{motor:engine.motorPort,color:engine.colorPort},program,emptyProgram:program.length===0,environment:{...engine.environment}};}
+  function project(){return {type:'robotica-spike-prime',version:2,scenario:engine.project,ports:{motor:engine.motorPort,color:engine.colorPort,distance:engine.distancePort},activity:activeActivity,program,emptyProgram:program.length===0,environment:{...engine.environment}};}
   function save(){
     try{
       const content=JSON.stringify(project());
       localStorage.setItem(storageKey,content);
-      localStorage.setItem(storageKey+'-project-'+engine.project,content);
+      if(!activeActivity)localStorage.setItem(storageKey+'-project-'+engine.project,content);
     }catch(_){}
   }
   function halt(){engine.stop();engine.started=false;engine.active=null;if(gain)gain.gain.value=0;}
+  function selectedActivity(){return activities.find(a=>a.slug===$('[data-sp-activity]').value);}
+  function activityLink(slug){
+    const isEs=document.documentElement.lang==='es';
+    return new URL((isEs?'../../activitat/':'../activitat/')+slug+'/',activitiesURL).href;
+  }
+  function syncBrief(){
+    const selected=selectedActivity();
+    const selIndex=Number($('[data-sp-exercise]').value);
+    const activeObj=activeActivity?activities.find(a=>a.slug===activeActivity.slug):null;
+    const activeEx=activeObj?.exercises[activeActivity.exercise-1];
+    const previewEx=selected?.exercises[selIndex];
+    const setup=projects[engine.project];
+    const brief=$('[data-sp-brief]'),briefTitle=$('[data-sp-brief-title]'),briefPrompt=$('[data-sp-brief-prompt]'),briefNote=$('[data-sp-brief-note]'),briefLink=$('[data-sp-brief-link]');
+    if(selected&&previewEx){
+      const proj=projects[previewEx.project];
+      brief.hidden=false;
+      briefTitle.textContent=`${selected.title} · ${selIndex+1}. ${previewEx.title}`;
+      briefPrompt.textContent=previewEx.prompt;
+      briefNote.hidden=!proj?.note;
+      briefNote.textContent=proj?.note||'';
+      briefLink.hidden=false;
+      briefLink.textContent=t('Guia i fitxa');
+      briefLink.href=activityLink(selected.slug);
+    }else if(activeObj&&activeEx){
+      brief.hidden=false;
+      briefTitle.textContent=`${activeObj.title} · ${activeActivity.exercise}. ${activeEx.title}`;
+      briefPrompt.textContent=activeEx.prompt;
+      briefNote.hidden=!setup?.note;
+      briefNote.textContent=setup?.note||'';
+      briefLink.hidden=false;
+      briefLink.textContent=t('Guia i fitxa');
+      briefLink.href=activityLink(activeObj.slug);
+    }else if(setup){
+      brief.hidden=false;
+      briefTitle.textContent=setup.title;
+      briefPrompt.textContent=setup.task;
+      briefNote.hidden=!setup.note;
+      briefNote.textContent=setup.note||'';
+      briefLink.hidden=false;
+      briefLink.textContent=t('Guia de muntatge');
+      briefLink.href=guidePath+'#'+setup.guide;
+    }else{
+      brief.hidden=true;
+    }
+  }
+  function updateActivitySelect(){
+    const activity=selectedActivity(),exercise=$('[data-sp-exercise]');
+    exercise.hidden=!activity;
+    exercise.replaceChildren();
+    exercise.disabled=!activity;
+    for(const [i,item] of (activity?.exercises||[]).entries()){
+      const option=document.createElement('option');
+      option.value=String(i);
+      option.textContent=`${i+1}. ${item.title}`;
+      exercise.append(option);
+    }
+    updateExerciseSelect();
+  }
+  function updateExerciseSelect(){
+    const activity=selectedActivity(),exercise=activity?.exercises[Number($('[data-sp-exercise]').value)];
+    $('[data-sp-load-activity]').hidden=!exercise;
+    syncBrief();
+  }
+  function loadActivity(){
+    const activity=selectedActivity(),index=Number($('[data-sp-exercise]').value),exercise=activity?.exercises[index];
+    if(!exercise)return;
+    halt();
+    const scenario=projectKey(exercise.project||'');
+    const setup=projects[scenario];
+    loadProject({
+      scenario,
+      program:cleanProgram(exercise.starter),
+      environment:exercise.environment||setup?.environment,
+      motor:exercise.ports?.motor??setup?.motor??'A',
+      color:exercise.ports?.color??setup?.color??'C',
+      distance:exercise.ports?.distance??setup?.distance??'D',
+      activity:{slug:activity.slug,exercise:index+1},
+    });
+    target=program;targetIndex=null;movingId=null;
+    syncProject();syncEnvironment();save();render();
+    engine.trace=t('Exercici carregat. Prediu el resultat abans d’executar.');
+  }
   function syncProject(){
     const key=engine.project,setup=projects[key];
+    const sensors=setup?.sensors??{distance:true,force:true,color:true,buttons:true};
     root.dataset.spScenario=key;
     $('[data-sp-project]').value=key;
     $('[data-sp-load-example]').hidden=!setup;
     guide.hidden=!setup;
-    if(setup){
-      guide.href=guidePath+'#'+setup.guide;
-      engine.trace=setup.task;
-    }
+    if(setup)guide.href=guidePath+'#'+setup.guide;
     for(const panel of root.querySelectorAll('[data-sp-panel]'))panel.hidden=panel.dataset.spPanel!==key;
-    $('[data-sp-distance-controls]').hidden=Boolean(key&&!['cart','wheel'].includes(key));
+    $('[data-sp-distance-reading]').hidden=!sensors.distance;
+    $('[data-sp-distance-controls]').hidden=!sensors.distance;
+    $('[data-sp-force-control]').hidden=!sensors.force;
+    $('[data-sp-color-control]').hidden=!sensors.color;
+    $('[data-sp-sensor-inputs]').hidden=!sensors.force&&!sensors.color;
+    $('[data-sp-buttons-group]').hidden=!sensors.buttons;
     $('[data-sp-claw-control]').hidden=key!=='claw';
+    $('[data-sp-claw-reading]').hidden=key!=='claw';
     $('[data-sp-wheel-reading]').hidden=key!=='wheel';
+    $('[data-sp-dial-reading]').hidden=key!=='dial';
+    $('[data-sp-cart-reading]').hidden=key!=='cart';
     $('[data-sp-distance-title]').textContent=t('Distància ')+engine.distancePort;
     $('[data-sp-range-label]').textContent=key==='cart'?t('Distància inicial de la zona'):t('Distància de l’objecte');
     $('[data-sp-motor-port]').disabled=Boolean(setup);
     $('[data-sp-color-port]').disabled=Boolean(setup?.color);
+    syncBrief();
   }
   function syncEnvironment(){
     $('[data-sp-motor-port]').value=engine.motorPort;
@@ -227,20 +327,22 @@
       engine.trace=t('Escenari buit. Es conserva el programa.');
       syncEnvironment();save();
     }
+    if(button.hasAttribute('data-sp-load-activity')){loadActivity();return;}
     if(button.hasAttribute('data-sp-load-example')){
       const setup=projects[engine.project];
       if(!setup)return;
       const valid=nativeEditor?.flush()!==false;
       if((program.length||!valid)&&!window.confirm(t('Vols substituir el programa actual pel programa d’exemple?')))return;
       halt();
+      activeActivity=null;$('[data-sp-activity]').value='';updateActivitySelect();
       engine.motorPort=setup.motor;
       program=engine.program=setup.program();
       engine.reset();
       target=program;targetIndex=null;movingId=null;
-      syncEnvironment();save();render();
+      syncProject();syncEnvironment();save();render();
       engine.trace=t('Programa d’exemple carregat.');
     }
-    if(button.hasAttribute('data-sp-clear')){halt();program=engine.program=[];target=program;targetIndex=null;movingId=null;save();render();}
+    if(button.hasAttribute('data-sp-clear')){halt();activeActivity=null;$('[data-sp-activity]').value='';updateActivitySelect();program=engine.program=[];target=program;targetIndex=null;movingId=null;syncBrief();save();render();}
     if(button.hasAttribute('data-sp-export'))downloadProject(project(),'projecte-spike.json');
     if(button.hasAttribute('data-sp-backup'))downloadProject(previous,'programa-spike-anterior.json');
   });
@@ -251,8 +353,10 @@
   });
   root.addEventListener('change',async event=>{
     const input=event.target;
+    if(input.hasAttribute('data-sp-activity')){updateActivitySelect();return;}
+    if(input.hasAttribute('data-sp-exercise')){updateExerciseSelect();return;}
     if(input.hasAttribute('data-sp-present')||input.hasAttribute('data-sp-claw-present')){engine.environment.present=input.checked;save();}
-    if(input.hasAttribute('data-sp-color')){engine.environment.color=input.value;$('.sp-color-sample').style.background=cssColors[input.value];if(input.value!=='none')engine.delivery='';save();}
+    if(input.hasAttribute('data-sp-color')){engine.environment.color=input.value;$('.sp-color-sample').style.background=cssColors[input.value];if(input.value!=='none'){engine.delivery='';engine.deliveryColor='';}save();}
     if(input.hasAttribute('data-sp-button')){engine.environment[input.dataset.spButton]=input.checked;save();}
     if(input.hasAttribute('data-sp-field')){
       const b=find(input.closest('[data-sp-block]').dataset.spBlock).block,key=input.dataset.spField;
@@ -264,6 +368,7 @@
     }
     if(input.hasAttribute('data-sp-project')){
       nativeEditor?.flush();save();halt();
+      $('[data-sp-activity]').value='';updateActivitySelect();
       chooseProject(projectKey(input.value));
       target=program;targetIndex=null;movingId=null;
       syncProject();syncEnvironment();save();render();
@@ -361,30 +466,59 @@
     }
   }
   function drawProject(){
-    const {project,angle,environment,travel,delivery}=engine;
-    if(project==='dial')$('[data-sp-dial-needle]').setAttribute('transform',`rotate(${angle} 255 180)`);
+    const {project,angle,environment,travel,delivery,deliveryColor,clawState}=engine;
+    if(project==='dial'){
+      $('[data-sp-dial-needle]').setAttribute('transform',`rotate(${angle} 255 180)`);
+      const state=engine.dialState;
+      $('[data-sp-dial-state]').textContent=state;
+      $('[data-sp-dial-badge]').textContent=t('Estat: {0}',state);
+    }
     if(project==='claw'){
       const close=Math.min(65,angle)*.42;
       $('[data-sp-jaw-left]').setAttribute('transform',`rotate(${-close} 207 98)`);
       $('[data-sp-jaw-right]').setAttribute('transform',`rotate(${close} 313 98)`);
-      $('[data-sp-claw-piece]').style.display=environment.present?'':'none';
+      const piece=$('[data-sp-claw-piece]');
+      piece.style.display=environment.present?'':'none';
+      piece.setAttribute('transform',clawState==='gripped'?'translate(0 -10)':'');
+      const labels={open:t('Oberta'),gripped:t('Subjectada'),'closed-empty':t('Tancada en buit')};
+      const label=labels[clawState]||t('Oberta');
+      $('[data-sp-claw-state]').textContent=label;
+      $('[data-sp-claw-badge]').textContent=t('Pinça: {0}',label);
     }
     if(project==='wheel'){
       const wheelAngle=engine.wheelAngle;
-      $('[data-sp-wheel-rim]').setAttribute('transform',`rotate(${wheelAngle} 260 120)`);
+      $('[data-sp-wheel-rim]').setAttribute('transform',`rotate(${wheelAngle} 200 120)`);
       projects.wheel.phases(wheelAngle).forEach((phase,index)=>{
-        const x=260-92*Math.sin(phase),y=120+92*Math.cos(phase);
+        const x=200-92*Math.sin(phase),y=120+92*Math.cos(phase);
         $(`[data-sp-wheel-cabin="${index}"]`).setAttribute('transform',`translate(${x} ${y})`);
       });
       const cabin=Math.round(wheelAngle/60)%6+1;
       const output=$('[data-sp-boarding]');
       if(output.textContent!==`Cabina ${cabin}`)output.textContent=`Cabina ${cabin}`;
+      $('[data-sp-wheel-speed]').textContent=t('Velocitat: {0}%',Math.round(engine.motorSpeed));
+      const wheelObj=$('[data-sp-wheel-object]'),wheelBeam=$('[data-sp-wheel-beam]');
+      const wx=368+Math.min(125,environment.distance)*1.15;
+      wheelObj.style.display=environment.present?'':'none';
+      wheelBeam.style.display=environment.present?'':'none';
+      if(environment.present){
+        wheelObj.setAttribute('transform',`translate(${wx} 0)`);
+        wheelBeam.setAttribute('x2',wx);
+      }
     }
     if(project==='cart'){
       $('[data-sp-cart-body]').setAttribute('transform',`translate(${40+travel*2.15} 0)`);
       const destination=$('[data-sp-cart-target]');
       destination.setAttribute('transform',`translate(${141+environment.distance*2.15} 0)`);
       destination.style.display=environment.present?'':'none';
+      $('[data-sp-cart-travel]').textContent=Math.round(travel)+' cm';
+      const noseX=141+travel*2.15,targetX=141+environment.distance*2.15;
+      const cartBeam=$('[data-sp-cart-beam]');
+      cartBeam.style.display=environment.present?'':'none';
+      if(environment.present){
+        cartBeam.setAttribute('x1',noseX);
+        cartBeam.setAttribute('x2',Math.max(noseX,targetX));
+      }
+      $('[data-sp-cart-gap]').textContent=environment.present?t('Separació: {0} cm',Math.round(engine.distance())):t('Sense zona al davant');
     }
     if(project==='sorter'){
       const arm=engine.motorAt('F')?.angle??0;
@@ -396,7 +530,12 @@
         environment.color!=='none'?[260+Math.sin(rotation)*length,160-Math.cos(rotation)*length]:null;
       piece.style.display=located?'':'none';
       if(located)piece.setAttribute('transform',`translate(${located.join(' ')})`);
-      piece.setAttribute('fill',cssColors[delivery||environment.color]);
+      const colorKey=deliveryColor||delivery||environment.color;
+      piece.setAttribute('fill',cssColors[colorKey]||cssColors.none);
+      const badge=$('[data-sp-sorter-badge]');
+      if(delivery)badge.textContent=t('Safata {0}: {1}',delivery==='yellow'?t('esquerra'):t('dreta'),colorNames[colorKey]||colorKey);
+      else if(environment.color!=='none')badge.textContent=t('Peça detectada: {0}',colorNames[environment.color]||environment.color);
+      else badge.textContent=t('Esperant peça');
     }
   }
   function draw(){
@@ -439,6 +578,32 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden)halt();});
   $('[data-sp-fullscreen]').hidden=!document.fullscreenEnabled;
   document.addEventListener('fullscreenchange',()=>requestAnimationFrame(()=>nativeEditor?.resize()));
+  fetch(activitiesURL).then(response=>{if(!response.ok)throw new Error(t('Activitats no disponibles'));return response.json();}).then(data=>{
+    activities=data.activities||[];
+    const select=$('[data-sp-activity]');
+    for(const activity of activities){
+      const option=document.createElement('option');
+      option.value=activity.slug;
+      option.textContent=activity.title;
+      select.append(option);
+    }
+    const params=new URLSearchParams(location.search),slug=params.get('activity');
+    if(slug&&activities.some(activity=>activity.slug===slug)){
+      select.value=slug;
+      updateActivitySelect();
+      const index=Math.max(0,Math.min(selectedActivity().exercises.length-1,Number(params.get('exercise')||1)-1));
+      if(Number.isInteger(index))$('[data-sp-exercise]').value=String(index);
+      updateExerciseSelect();
+      if(activeActivity?.slug!==slug||activeActivity?.exercise!==index+1)loadActivity();
+    }else if(activeActivity&&activities.some(a=>a.slug===activeActivity.slug)){
+      select.value=activeActivity.slug;
+      updateActivitySelect();
+      $('[data-sp-exercise]').value=String(Math.max(0,(activeActivity.exercise||1)-1));
+      updateExerciseSelect();
+    }else{
+      syncBrief();
+    }
+  }).catch(()=>{syncBrief();});
   syncProject();syncEnvironment();render();initNativeEditor();let last=performance.now();
   function frame(now){if(!root.hidden){const speed=Number(document.querySelector('[data-speed-select]').value)||520;engine.tick(Math.min((now-last)/1000,.1)*(520/speed));draw();}last=now;requestAnimationFrame(frame);}requestAnimationFrame(frame);
 })();

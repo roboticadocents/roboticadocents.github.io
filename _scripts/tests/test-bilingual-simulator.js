@@ -17,7 +17,7 @@ for (const robot of ['tale-bot', 'coding-set', 'codey-rocky', 'spike']) {
   assert.ok(spanish.includes(`data-robot-tab="${robot}"`));
 }
 for (const file of ['sim.js', 'codey.js', 'codey-native-blocks.js', 'spike.js',
-  'spike-native-blocks.js', 'scene-view.js', 'models/spike-muntatges.mpd']) {
+  'spike-native-blocks.js', 'scene-view.js', 'spike-guide.js', 'models/spike-muntatges.mpd']) {
   assert.equal(read(`es/sim/${file}`), read(`sim/${file}`), `${file} té una única font`);
 }
 const movement = 'cr-movimiento-discreto-continuo';
@@ -32,7 +32,20 @@ for (const [index, exercise] of exercises.entries()) {
   assert.deepEqual(project.program, exercise.starter);
 }
 const guides = read('es/sim/montajes-spike/index.html');
+const guidesVa = read('sim/muntatges-spike/index.html');
+const expectedGuideSteps = { 'indicador-torns': 8, pinca: 9, sinia: 10, carreto: 9, classificador: 10, banc: 6 };
 for (const { guide } of Object.values(require('../../sim/spike-projects'))) {
   assert.ok(guides.includes(`id="${guide}"`), `Guia castellana de ${guide}`);
+}
+for (const [id, expected] of Object.entries(expectedGuideSteps)) {
+  for (const [label, html] of [['VA', guidesVa], ['ES', guides]]) {
+    const secMatch = html.match(new RegExp(`<section id="${id}">[\\s\\S]*?<\\/section>`));
+    assert.ok(secMatch, `${label}: falta secció #${id}`);
+    const count = (secMatch[0].match(/<li data-step="/g) || []).length;
+    assert.equal(count, expected, `${label} #${id}: ${count} passos != ${expected}`);
+  }
+}
+for (const leaked of ['Comprova:', 'Submuntatge', 'Ressalta peces noves', '>Vista del pas<', '"Vista del pas"', 'Guies de muntatge 3D']) {
+  assert.equal(guides.includes(leaked), false, `Cadena catalana sense traduir a ES: ${leaked}`);
 }
 console.log('Simulador compartit, traduccions i enllaços d’activitat i muntatge verificats.');

@@ -38,7 +38,8 @@ let includePDFs = false;
 const activityRobots = {
   tb: ['tale-bot', 'Tale-Bot'],
   cs: ['coding-set', 'Coding Set'],
-  cr: ['codey-rocky', 'Codey Rocky']
+  cr: ['codey-rocky', 'Codey Rocky'],
+  sp: ['spike', 'Spike']
 };
 
 function buildContentRedirects(route) {
@@ -120,7 +121,7 @@ function buildActivities() {
   cleanSubdirectories('activitat');
   const dir = path.join(ROOT_DIR, '_content/activitats');
   const files = fs.readdirSync(dir)
-    .filter(f => /^(pc|tb|cs|cr)-.+\.md$/.test(f))
+    .filter(f => /^(pc|tb|cs|cr|sp)-.+\.md$/.test(f))
     .sort();
   const items = [];
 

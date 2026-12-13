@@ -122,9 +122,16 @@
     motorAt(port){return this.motors[port];}
     get angle(){return this.motorAt(this.motorPort)?.angle??0;}
     get motorSpeed(){return this.motorAt(this.motorPort)?.speed??30;}
+    get dialState(){
+      const angle=this.angle;
+      if(angle<15||angle>=345)return t('Lliure');
+      if(angle<45)return t('En ús');
+      if(angle<=75)return t('Canvi de torn');
+      return t('Posició {0}°',Math.round(angle));
+    }
     reset(){
       this.motors=Object.fromEntries([this.motorPort,...this.extraMotors].map(port=>[port,{angle:0,speed:30,spin:0}]));
-      this.travel=0;this.wheelAngle=0;this.delivery='';this.stop();this.clock=0;this.timerStart=0;this.active=null;this.lastCondition='';
+      this.travel=0;this.wheelAngle=0;this.delivery='';this.deliveryColor='';this.clawState='open';this.stop();this.clock=0;this.timerStart=0;this.active=null;this.lastCondition='';
       this.trace='Preparat.';this.budget=0;this.accumulator=0;this.started=false;this.hubColor='none';this.volume=100;this.setMatrix(dark);
     }
     stop(){this.running=false;this.started=false;this.frames=[];this.pending=null;for(const motor of Object.values(this.motors))motor.spin=0;this.note=null;}
@@ -277,14 +284,18 @@
           this.pending=null;
         }
       }
+      if(this.project==='claw'){
+        const jawAngle=this.motorAt('F')?.angle??0;
+        this.clawState=jawAngle>=45?(this.environment.present?'gripped':'closed-empty'):'open';
+      }
       if(this.project==='sorter'&&!this.delivery&&this.environment.color!=='none'&&previousArm>45&&this.motorAt('F').angle<=45){
         const base=this.motorAt('A').angle;
-        if(Math.abs(base-90)<12)this.delivery='yellow';
-        if(Math.abs(base-270)<12)this.delivery='magenta';
+        if(Math.abs(base-90)<=20){this.delivery='yellow';this.deliveryColor=this.environment.color;}
+        if(Math.abs(base-270)<=20){this.delivery='magenta';this.deliveryColor=this.environment.color;}
       }
       if(this.project==='wheel'){
-        // El vis sense fi d’una entrada fa avançar una dent de la corona de 24.
-        this.wheelAngle=normalizeAngle(this.wheelAngle+(wheelDelta[this.motorPort]??0)/24);
+        // Transmissió composta 1:9 en dues etapes (12T -> 36T ×2).
+        this.wheelAngle=normalizeAngle(this.wheelAngle+(wheelDelta[this.motorPort]??0)/9);
       }
       if(this.project==='cart'){
         // Els motors miren en sentits oposats. El corredor restringeix el moviment a un eix.

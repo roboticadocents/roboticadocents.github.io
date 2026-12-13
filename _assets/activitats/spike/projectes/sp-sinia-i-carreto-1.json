@@ -1,0 +1,137 @@
+{
+  "type": "robotica-spike-prime",
+  "version": 2,
+  "scenario": "wheel",
+  "ports": {
+    "motor": "F",
+    "color": "C",
+    "distance": "D"
+  },
+  "activity": {
+    "slug": "sp-sinia-i-carreto",
+    "exercise": 1
+  },
+  "program": [
+    {
+      "type": "motorStart",
+      "angle": 90,
+      "direction": "clockwise",
+      "speed": 30,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "port": "F",
+      "distancePort": "D",
+      "id": "sp-66"
+    },
+    {
+      "type": "forever",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 30,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [
+        {
+          "type": "if",
+          "angle": 90,
+          "direction": "shortest",
+          "speed": 30,
+          "seconds": 1,
+          "count": 3,
+          "compare": "<",
+          "threshold": 30,
+          "unit": "cm",
+          "body": [],
+          "then": [
+            {
+              "type": "setSpeed",
+              "angle": 90,
+              "direction": "shortest",
+              "speed": 20,
+              "seconds": 1,
+              "count": 3,
+              "compare": "<",
+              "threshold": 30,
+              "unit": "cm",
+              "body": [],
+              "then": [],
+              "else": [],
+              "port": "F",
+              "distancePort": "D",
+              "id": "sp-67"
+            }
+          ],
+          "else": [
+            {
+              "type": "setSpeed",
+              "angle": 90,
+              "direction": "shortest",
+              "speed": 100,
+              "seconds": 1,
+              "count": 3,
+              "compare": "<",
+              "threshold": 30,
+              "unit": "cm",
+              "body": [],
+              "then": [],
+              "else": [],
+              "port": "F",
+              "distancePort": "D",
+              "id": "sp-68"
+            }
+          ],
+          "port": "A",
+          "distancePort": "D",
+          "predicate": {
+            "type": "distance",
+            "port": "D",
+            "compare": "<",
+            "threshold": 15,
+            "unit": "cm"
+          },
+          "id": "sp-69"
+        },
+        {
+          "type": "wait",
+          "angle": 90,
+          "direction": "shortest",
+          "speed": 30,
+          "seconds": 0.1,
+          "count": 3,
+          "compare": "<",
+          "threshold": 30,
+          "unit": "cm",
+          "body": [],
+          "then": [],
+          "else": [],
+          "port": "A",
+          "distancePort": "D",
+          "id": "sp-70"
+        }
+      ],
+      "then": [],
+      "else": [],
+      "port": "A",
+      "distancePort": "D",
+      "id": "sp-71"
+    }
+  ],
+  "emptyProgram": false,
+  "environment": {
+    "present": true,
+    "distance": 20,
+    "force": 0,
+    "color": "none",
+    "left": false,
+    "right": false
+  }
+}

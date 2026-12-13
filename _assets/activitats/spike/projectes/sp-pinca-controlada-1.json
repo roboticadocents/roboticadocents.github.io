@@ -1,0 +1,59 @@
+{
+  "type": "robotica-spike-prime",
+  "version": 2,
+  "scenario": "claw",
+  "ports": {
+    "motor": "F",
+    "color": "C",
+    "distance": "D"
+  },
+  "activity": {
+    "slug": "sp-pinca-controlada",
+    "exercise": 1
+  },
+  "program": [
+    {
+      "type": "setSpeed",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 45,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "port": "F",
+      "distancePort": "D",
+      "id": "sp-58"
+    },
+    {
+      "type": "motor",
+      "angle": 30,
+      "direction": "shortest",
+      "speed": null,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "port": "F",
+      "distancePort": "D",
+      "id": "sp-59"
+    }
+  ],
+  "emptyProgram": false,
+  "environment": {
+    "present": true,
+    "distance": 80,
+    "force": 0,
+    "color": "none",
+    "left": false,
+    "right": false
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "type": "robotica-spike-prime",
+  "version": 2,
+  "scenario": "claw",
+  "ports": {
+    "motor": "F",
+    "color": "C",
+    "distance": "D"
+  },
+  "activity": {
+    "slug": "sp-pinca-controlada",
+    "exercise": 3
+  },
+  "program": [
+    {
+      "type": "setSpeed",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 45,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "port": "F",
+      "distancePort": "D",
+      "id": "sp-62"
+    },
+    {
+      "type": "waitUntil",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 30,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "port": "A",
+      "distancePort": "D",
+      "predicate": {
+        "type": "button",
+        "button": "left",
+        "state": "pressed"
+      },
+      "id": "sp-63"
+    },
+    {
+      "type": "motor",
+      "angle": 65,
+      "direction": "shortest",
+      "speed": null,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "port": "F",
+      "distancePort": "D",
+      "id": "sp-64"
+    },
+    {
+      "type": "hubLight",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 30,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "color": "green",
+      "port": "A",
+      "distancePort": "D",
+      "id": "sp-65"
+    }
+  ],
+  "emptyProgram": false,
+  "environment": {
+    "present": true,
+    "distance": 80,
+    "force": 0,
+    "color": "none",
+    "left": false,
+    "right": false
+  }
+}

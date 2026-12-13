@@ -1,0 +1,77 @@
+{
+  "type": "robotica-spike-prime",
+  "version": 2,
+  "scenario": "dial",
+  "ports": {
+    "motor": "A",
+    "color": "C",
+    "distance": "D"
+  },
+  "activity": {
+    "slug": "sp-indicador-de-torns",
+    "exercise": 3
+  },
+  "program": [
+    {
+      "type": "setSpeed",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 45,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "port": "A",
+      "distancePort": "D",
+      "id": "sp-55"
+    },
+    {
+      "type": "motor",
+      "angle": 0,
+      "direction": "shortest",
+      "speed": null,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "port": "A",
+      "distancePort": "D",
+      "id": "sp-56"
+    },
+    {
+      "type": "hubLight",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 30,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "color": "green",
+      "port": "A",
+      "distancePort": "D",
+      "id": "sp-57"
+    }
+  ],
+  "emptyProgram": false,
+  "environment": {
+    "present": false,
+    "distance": 80,
+    "force": 0,
+    "color": "none",
+    "left": false,
+    "right": false
+  }
+}
