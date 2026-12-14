@@ -27,7 +27,7 @@
       "else": [],
       "port": "E",
       "distancePort": "D",
-      "id": "sp-79"
+      "id": "sp-62"
     },
     {
       "type": "setSpeed",
@@ -44,7 +44,7 @@
       "else": [],
       "port": "A",
       "distancePort": "D",
-      "id": "sp-80"
+      "id": "sp-63"
     },
     {
       "type": "motorStart",
@@ -61,7 +61,7 @@
       "else": [],
       "port": "E",
       "distancePort": "D",
-      "id": "sp-81"
+      "id": "sp-64"
     },
     {
       "type": "motorStart",
@@ -78,7 +78,7 @@
       "else": [],
       "port": "A",
       "distancePort": "D",
-      "id": "sp-82"
+      "id": "sp-65"
     },
     {
       "type": "waitUntil",
@@ -102,7 +102,7 @@
         "threshold": 15,
         "unit": "cm"
       },
-      "id": "sp-83"
+      "id": "sp-66"
     },
     {
       "type": "motorStop",
@@ -119,7 +119,7 @@
       "else": [],
       "port": "E",
       "distancePort": "D",
-      "id": "sp-84"
+      "id": "sp-67"
     },
     {
       "type": "motorStop",
@@ -136,7 +136,7 @@
       "else": [],
       "port": "A",
       "distancePort": "D",
-      "id": "sp-85"
+      "id": "sp-68"
     }
   ],
   "emptyProgram": false,

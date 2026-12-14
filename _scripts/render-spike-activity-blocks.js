@@ -19,6 +19,7 @@ const C = {
   motor: '#0090F5',
   lights: '#9B6AF6',
   sound: '#C061F1',
+  graph: '#0FBD8C',
   control: '#FFB515',
   sensor: '#34CCF1',
   operators: '#00B94D',
@@ -76,6 +77,9 @@ const MATRIX_NAMES = {
   '0100001100011100110001000': 'fletxa',
   '0010000100001000000000100': 'exclamació',
   '1000101010001000101010001': 'creu',
+  '0010001000111110100000100': 'fletxa esquerra',
+  '0010000010111110001000100': 'fletxa dreta',
+  '1111111111111111111111111': 'tot encès',
 };
 
 const dd = v => `[${v} v]`;
@@ -116,6 +120,8 @@ function renderExpr(p) {
       return `(${dd(p.port || 'A')} · velocitat :: ${C.motor})`;
     case 'pressure':
       return `(B · pressió en ${dd(UNIT_LABELS[p.unit] || p.unit)} :: ${C.sensor})`;
+    case 'barValue':
+      return `(valor de la barra ${dd(COLOR_LABELS[p.color] || p.color)} :: ${C.graph})`;
     case 'timer':
       return `(cronòmetre :: ${C.sensor})`;
     default:
@@ -176,6 +182,15 @@ function renderList(list, indent = '') {
         break;
       case 'volume':
         lines.push(`${indent}fixa el volum al ${num(b.volume)} % :: ${C.sound}`);
+        break;
+      case 'barChange':
+        lines.push(`${indent}canvia la barra ${dd(COLOR_LABELS[b.color] || b.color)} en ${num(b.delta)} :: ${C.graph}`);
+        break;
+      case 'barSet':
+        lines.push(`${indent}fixa la barra ${dd(COLOR_LABELS[b.color] || b.color)} a ${num(b.value)} :: ${C.graph}`);
+        break;
+      case 'barClear':
+        lines.push(`${indent}esborra el gràfic de barres :: ${C.graph}`);
         break;
       case 'resetTimer':
         lines.push(`${indent}reinicia el cronòmetre :: ${C.sensor}`);

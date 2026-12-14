@@ -18,10 +18,11 @@
   const menuField=(name,options)=>({name,options,value:options[0][1],type:'field_dropdown'});
   const motorDirection=menuField('direction',directions.slice(1));
   const motorPort=menuField('port',Array.from('ABCDEF',port=>[port,port]));
-  const colorPort=menuField('port',[['C','C'],['B','B'],['D','D']]);
+  const colorPort=menuField('port',[['C','C'],['A','A'],['B','B'],['D','D']]);
   const distancePort=menuField('port',[['D','D'],['B','B']]);
   const colors=[[t('roig'),'red'],[t('verd'),'green'],[t('blau'),'blue'],[t('groc'),'yellow'],[t('blanc'),'white'],
     [t('negre'),'black'],[t('blau cel'),'azure'],['violeta','violet'],['rosa','magenta'],[t('apagat'),'none']];
+  const barColors=[[t('verd'),'green'],[t('roig'),'red'],[t('blau'),'blue'],[t('groc'),'yellow'],['violeta','violet'],[t('blau cel'),'azure']];
   const heart='0101011111111110111000100';
   const dark='0'.repeat(25);
   const matrix={type:'field_matrix',name:'matrix',value:heart};
@@ -40,6 +41,9 @@
     beepFor:[t('toca la nota %1 durant %2 segons'),[note,seconds],'sound','event'],
     soundStop:[t('atura tots els sons'),[],'sound','event'],
     volume:[t('fixa el volum al %1 %'),[numberField('volume',70,0,100)],'sound','event'],
+    barChange:[t('canvia la barra %1 en %2'),[menuField('color',barColors),numberField('delta',1,-99,99,1)],'graph','event'],
+    barSet:[t('fixa la barra %1 a %2'),[menuField('color',barColors),numberField('value',0,0,99,1)],'graph','event'],
+    barClear:[t('esborra el gràfic de barres'),[],'graph','event'],
     resetTimer:[t('reinicia el cronòmetre'),[],'sensor','wait'],
   };
   const booleanInput=name=>({type:'input_value',name,check:'Boolean'});
@@ -64,6 +68,7 @@
     speed:[t('%1 · velocitat'),[motorPort],'motor'],
     distanceNumber:[t('%1 · distància en %2'),[distancePort,menuField('unit',units)],'sensor'],
     pressure:[t('B · pressió en %1'),[menuField('unit',[['newtons','N'],['%','%']])],'sensor'],
+    barValue:[t('valor de la barra %1'),[menuField('color',barColors)],'graph'],
     timer:[t('cronòmetre'),[],'sensor'],
     add:['%1 + %2',pair,'operators'],
     subtract:['%1 − %2',pair,'operators'],
@@ -117,21 +122,34 @@
   class Engine{
     constructor(program=[]){
       this.program=program;this.motorPort='A';this.colorPort='C';this.distancePort='D';
-      this.extraMotors=[];this.project='';this.environment={present:false,distance:80,force:0,color:'none',left:false,right:false};this.reset();
+      this.extraMotors=[];this.project='';this.environment={present:false,distance:80,force:0,color:'none',left:false,right:false,capsulePos:'far'};this.reset();
     }
     motorAt(port){return this.motors[port];}
     get angle(){return this.motorAt(this.motorPort)?.angle??0;}
     get motorSpeed(){return this.motorAt(this.motorPort)?.speed??30;}
-    get dialState(){
-      const angle=this.angle;
-      if(angle<15||angle>=345)return t('Lliure');
-      if(angle<45)return t('En ús');
-      if(angle<=75)return t('Canvi de torn');
-      return t('Posició {0}°',Math.round(angle));
+    get centrifugeMoving(){
+      const m=this.motorAt(this.motorPort);
+      return Boolean((m&&m.spin!==0)||(this.pending?.type==='motor'&&this.pending.port===this.motorPort));
+    }
+    get centrifugeG(){
+      if(!this.centrifugeMoving)return 0;
+      const radius=this.environment.capsulePos==='near'?0.5:1;
+      return Number((0.4+radius*(this.motorSpeed/25)**1.3).toFixed(1));
+    }
+    get centrifugeState(){
+      if(!this.centrifugeMoving)return t('Aturada');
+      if(this.motorSpeed<=30)return t('Baixa');
+      if(this.motorSpeed<=60)return t('Mitjana');
+      return t('Alta');
+    }
+    get airlockState(){
+      return this.angle>=45?t('Oberta'):t('Tancada');
     }
     reset(){
       this.motors=Object.fromEntries([this.motorPort,...this.extraMotors].map(port=>[port,{angle:0,speed:30,spin:0}]));
-      this.travel=0;this.wheelAngle=0;this.delivery='';this.deliveryColor='';this.clawState='open';this.stop();this.clock=0;this.timerStart=0;this.active=null;this.lastCondition='';
+      this.travel=0;this.wheelAngle=0;this.delivery='';this.deliveryColor='';
+      this.bars={green:0,red:0,blue:0,yellow:0,violet:0,azure:0};this.showGraph=false;this.guardianTarget='';
+      this.stop();this.clock=0;this.timerStart=0;this.active=null;this.lastCondition='';
       this.trace='Preparat.';this.budget=0;this.accumulator=0;this.started=false;this.hubColor='none';this.volume=100;this.setMatrix(dark);
     }
     stop(){this.running=false;this.started=false;this.frames=[];this.pending=null;for(const motor of Object.values(this.motors))motor.spin=0;this.note=null;}
@@ -173,6 +191,7 @@
         }
         case 'distanceNumber':return this.distanceIn(unit,expression.port??'D');
         case 'pressure':return (this.environment.force||0)*(unit==='%'?10:1);
+        case 'barValue':return this.bars[expression.color]??0;
         case 'timer':return this.clock-this.timerStart;
         case 'add':return this.numeric(left)+this.numeric(right);
         case 'subtract':return this.numeric(left)-this.numeric(right);
@@ -247,6 +266,9 @@
         case 'beepFor':this.note=b.note;this.pending={type:'wait',remaining:b.seconds,after:'sound'};break;
         case 'soundStop':this.note=null;break;
         case 'volume':this.volume=b.volume;break;
+        case 'barChange':this.bars[b.color]=Math.max(0,(this.bars[b.color]||0)+b.delta);this.showGraph=true;break;
+        case 'barSet':this.bars[b.color]=Math.max(0,b.value);this.showGraph=true;break;
+        case 'barClear':for(const key of Object.keys(this.bars))this.bars[key]=0;this.showGraph=true;this.delivery='';this.deliveryColor='';break;
         case 'resetTimer':this.timerStart=this.clock;break;
         case 'wait':this.pending={type:'wait',remaining:number(b.seconds,.1,30,1)};break;
         case 'waitUntil':if(!this.test(b))this.pending={type:'condition',block:b};break;
@@ -259,7 +281,6 @@
     }
     elapse(dt){
       this.clock+=dt;
-      const previousArm=this.motorAt('F')?.angle;
       const wheelDelta={};
       for(const [port,motor] of Object.entries(this.motors)){
         const delta=motor.spin*motor.speed*1.8*dt;
@@ -284,14 +305,11 @@
           this.pending=null;
         }
       }
-      if(this.project==='claw'){
-        const jawAngle=this.motorAt('F')?.angle??0;
-        this.clawState=jawAngle>=45?(this.environment.present?'gripped':'closed-empty'):'open';
-      }
-      if(this.project==='sorter'&&!this.delivery&&this.environment.color!=='none'&&previousArm>45&&this.motorAt('F').angle<=45){
-        const base=this.motorAt('A').angle;
-        if(Math.abs(base-90)<=20){this.delivery='yellow';this.deliveryColor=this.environment.color;}
-        if(Math.abs(base-270)<=20){this.delivery='magenta';this.deliveryColor=this.environment.color;}
+      if(this.project==='sorter'){
+        const base=this.motorAt(this.motorPort)?.angle??0;
+        if(Math.abs(base-90)<=20)this.guardianTarget='green';
+        else if(Math.abs(base-270)<=20)this.guardianTarget='red';
+        else if(base<20||base>340)this.guardianTarget='';
       }
       if(this.project==='wheel'){
         // Transmissió composta 1:9 en dues etapes (12T -> 36T ×2).
@@ -315,5 +333,5 @@
     }
     finishPending(){const p=this.pending;if(p?.type==='motor')this.elapse(Math.abs(p.remaining)/p.speed);else if(p?.type==='wait')this.elapse(p.remaining);}
   }
-  return {Engine,definitions,block,cleanProgram,directions,comparisons,legacyComparisons,units,extraCommands,predicates,reporters,colors,motorPort,distancePort};
+  return {Engine,definitions,block,cleanProgram,directions,comparisons,legacyComparisons,units,extraCommands,predicates,reporters,colors,barColors,motorPort,distancePort};
 });

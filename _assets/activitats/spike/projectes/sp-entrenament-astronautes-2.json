@@ -1,22 +1,22 @@
 {
   "type": "robotica-spike-prime",
   "version": 2,
-  "scenario": "claw",
+  "scenario": "centrifuge",
   "ports": {
-    "motor": "F",
+    "motor": "D",
     "color": "C",
     "distance": "D"
   },
   "activity": {
-    "slug": "sp-pinca-controlada",
-    "exercise": 3
+    "slug": "sp-entrenament-astronautes",
+    "exercise": 2
   },
   "program": [
     {
       "type": "setSpeed",
       "angle": 90,
       "direction": "shortest",
-      "speed": 45,
+      "speed": 20,
       "seconds": 1,
       "count": 3,
       "compare": "<",
@@ -25,14 +25,14 @@
       "body": [],
       "then": [],
       "else": [],
-      "port": "F",
+      "port": "D",
       "distancePort": "D",
-      "id": "sp-62"
+      "id": "sp-39"
     },
     {
-      "type": "waitUntil",
+      "type": "motorFor",
       "angle": 90,
-      "direction": "shortest",
+      "direction": "clockwise",
       "speed": 30,
       "seconds": 1,
       "count": 3,
@@ -42,20 +42,17 @@
       "body": [],
       "then": [],
       "else": [],
-      "port": "A",
+      "port": "D",
+      "amount": 2,
+      "motionUnit": "rotations",
       "distancePort": "D",
-      "predicate": {
-        "type": "button",
-        "button": "left",
-        "state": "pressed"
-      },
-      "id": "sp-63"
+      "id": "sp-40"
     },
     {
-      "type": "motor",
-      "angle": 65,
+      "type": "setSpeed",
+      "angle": 90,
       "direction": "shortest",
-      "speed": null,
+      "speed": 50,
       "seconds": 1,
       "count": 3,
       "compare": "<",
@@ -64,14 +61,14 @@
       "body": [],
       "then": [],
       "else": [],
-      "port": "F",
+      "port": "D",
       "distancePort": "D",
-      "id": "sp-64"
+      "id": "sp-41"
     },
     {
-      "type": "hubLight",
+      "type": "motorFor",
       "angle": 90,
-      "direction": "shortest",
+      "direction": "clockwise",
       "speed": 30,
       "seconds": 1,
       "count": 3,
@@ -81,19 +78,21 @@
       "body": [],
       "then": [],
       "else": [],
-      "color": "green",
-      "port": "A",
+      "port": "D",
+      "amount": 2,
+      "motionUnit": "rotations",
       "distancePort": "D",
-      "id": "sp-65"
+      "id": "sp-42"
     }
   ],
   "emptyProgram": false,
   "environment": {
-    "present": true,
+    "present": false,
     "distance": 80,
     "force": 0,
     "color": "none",
     "left": false,
-    "right": false
+    "right": false,
+    "capsulePos": "far"
   }
 }

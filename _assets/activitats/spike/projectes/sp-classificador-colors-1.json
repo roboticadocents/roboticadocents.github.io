@@ -3,8 +3,8 @@
   "version": 2,
   "scenario": "sorter",
   "ports": {
-    "motor": "A",
-    "color": "D",
+    "motor": "E",
+    "color": "A",
     "distance": "D"
   },
   "activity": {
@@ -25,43 +25,9 @@
       "body": [],
       "then": [],
       "else": [],
-      "port": "A",
+      "port": "E",
       "distancePort": "D",
-      "id": "sp-86"
-    },
-    {
-      "type": "setSpeed",
-      "angle": 90,
-      "direction": "shortest",
-      "speed": 55,
-      "seconds": 1,
-      "count": 3,
-      "compare": "<",
-      "threshold": 30,
-      "unit": "cm",
-      "body": [],
-      "then": [],
-      "else": [],
-      "port": "F",
-      "distancePort": "D",
-      "id": "sp-87"
-    },
-    {
-      "type": "motor",
-      "angle": 235,
-      "direction": "clockwise",
-      "speed": null,
-      "seconds": 1,
-      "count": 3,
-      "compare": "<",
-      "threshold": 30,
-      "unit": "cm",
-      "body": [],
-      "then": [],
-      "else": [],
-      "port": "F",
-      "distancePort": "D",
-      "id": "sp-88"
+      "id": "sp-69"
     },
     {
       "type": "if",
@@ -76,10 +42,10 @@
       "body": [],
       "then": [
         {
-          "type": "motor",
+          "type": "barChange",
           "angle": 90,
           "direction": "shortest",
-          "speed": null,
+          "speed": 30,
           "seconds": 1,
           "count": 3,
           "compare": "<",
@@ -88,26 +54,11 @@
           "body": [],
           "then": [],
           "else": [],
+          "color": "green",
+          "delta": 1,
           "port": "A",
           "distancePort": "D",
-          "id": "sp-89"
-        },
-        {
-          "type": "motor",
-          "angle": 25,
-          "direction": "counterclockwise",
-          "speed": null,
-          "seconds": 1,
-          "count": 3,
-          "compare": "<",
-          "threshold": 30,
-          "unit": "cm",
-          "body": [],
-          "then": [],
-          "else": [],
-          "port": "F",
-          "distancePort": "D",
-          "id": "sp-90"
+          "id": "sp-70"
         },
         {
           "type": "hubLight",
@@ -122,32 +73,15 @@
           "body": [],
           "then": [],
           "else": [],
-          "color": "yellow",
+          "color": "green",
           "port": "A",
           "distancePort": "D",
-          "id": "sp-91"
-        },
-        {
-          "type": "wait",
-          "angle": 90,
-          "direction": "shortest",
-          "speed": 30,
-          "seconds": 0.5,
-          "count": 3,
-          "compare": "<",
-          "threshold": 30,
-          "unit": "cm",
-          "body": [],
-          "then": [],
-          "else": [],
-          "port": "A",
-          "distancePort": "D",
-          "id": "sp-92"
+          "id": "sp-71"
         },
         {
           "type": "motor",
-          "angle": 235,
-          "direction": "clockwise",
+          "angle": 90,
+          "direction": "shortest",
           "speed": null,
           "seconds": 1,
           "count": 3,
@@ -157,9 +91,27 @@
           "body": [],
           "then": [],
           "else": [],
-          "port": "F",
+          "port": "E",
           "distancePort": "D",
-          "id": "sp-93"
+          "id": "sp-72"
+        },
+        {
+          "type": "matrixFor",
+          "angle": 90,
+          "direction": "shortest",
+          "speed": 30,
+          "seconds": 1,
+          "count": 3,
+          "compare": "<",
+          "threshold": 30,
+          "unit": "cm",
+          "body": [],
+          "then": [],
+          "else": [],
+          "matrix": "0010001000111110100000100",
+          "port": "A",
+          "distancePort": "D",
+          "id": "sp-73"
         },
         {
           "type": "motor",
@@ -174,9 +126,9 @@
           "body": [],
           "then": [],
           "else": [],
-          "port": "A",
+          "port": "E",
           "distancePort": "D",
-          "id": "sp-94"
+          "id": "sp-74"
         }
       ],
       "else": [
@@ -193,41 +145,7 @@
           "body": [],
           "then": [
             {
-              "type": "motor",
-              "angle": 270,
-              "direction": "shortest",
-              "speed": null,
-              "seconds": 1,
-              "count": 3,
-              "compare": "<",
-              "threshold": 30,
-              "unit": "cm",
-              "body": [],
-              "then": [],
-              "else": [],
-              "port": "A",
-              "distancePort": "D",
-              "id": "sp-95"
-            },
-            {
-              "type": "motor",
-              "angle": 25,
-              "direction": "counterclockwise",
-              "speed": null,
-              "seconds": 1,
-              "count": 3,
-              "compare": "<",
-              "threshold": 30,
-              "unit": "cm",
-              "body": [],
-              "then": [],
-              "else": [],
-              "port": "F",
-              "distancePort": "D",
-              "id": "sp-96"
-            },
-            {
-              "type": "hubLight",
+              "type": "barChange",
               "angle": 90,
               "direction": "shortest",
               "speed": 30,
@@ -239,64 +157,12 @@
               "body": [],
               "then": [],
               "else": [],
-              "color": "magenta",
+              "color": "red",
+              "delta": 1,
               "port": "A",
               "distancePort": "D",
-              "id": "sp-97"
+              "id": "sp-75"
             },
-            {
-              "type": "wait",
-              "angle": 90,
-              "direction": "shortest",
-              "speed": 30,
-              "seconds": 0.5,
-              "count": 3,
-              "compare": "<",
-              "threshold": 30,
-              "unit": "cm",
-              "body": [],
-              "then": [],
-              "else": [],
-              "port": "A",
-              "distancePort": "D",
-              "id": "sp-98"
-            },
-            {
-              "type": "motor",
-              "angle": 235,
-              "direction": "clockwise",
-              "speed": null,
-              "seconds": 1,
-              "count": 3,
-              "compare": "<",
-              "threshold": 30,
-              "unit": "cm",
-              "body": [],
-              "then": [],
-              "else": [],
-              "port": "F",
-              "distancePort": "D",
-              "id": "sp-99"
-            },
-            {
-              "type": "motor",
-              "angle": 0,
-              "direction": "shortest",
-              "speed": null,
-              "seconds": 1,
-              "count": 3,
-              "compare": "<",
-              "threshold": 30,
-              "unit": "cm",
-              "body": [],
-              "then": [],
-              "else": [],
-              "port": "A",
-              "distancePort": "D",
-              "id": "sp-100"
-            }
-          ],
-          "else": [
             {
               "type": "hubLight",
               "angle": 90,
@@ -313,27 +179,99 @@
               "color": "red",
               "port": "A",
               "distancePort": "D",
-              "id": "sp-101"
+              "id": "sp-76"
+            },
+            {
+              "type": "motor",
+              "angle": 270,
+              "direction": "shortest",
+              "speed": null,
+              "seconds": 1,
+              "count": 3,
+              "compare": "<",
+              "threshold": 30,
+              "unit": "cm",
+              "body": [],
+              "then": [],
+              "else": [],
+              "port": "E",
+              "distancePort": "D",
+              "id": "sp-77"
+            },
+            {
+              "type": "matrixFor",
+              "angle": 90,
+              "direction": "shortest",
+              "speed": 30,
+              "seconds": 1,
+              "count": 3,
+              "compare": "<",
+              "threshold": 30,
+              "unit": "cm",
+              "body": [],
+              "then": [],
+              "else": [],
+              "matrix": "0010000010111110001000100",
+              "port": "A",
+              "distancePort": "D",
+              "id": "sp-78"
+            },
+            {
+              "type": "motor",
+              "angle": 0,
+              "direction": "shortest",
+              "speed": null,
+              "seconds": 1,
+              "count": 3,
+              "compare": "<",
+              "threshold": 30,
+              "unit": "cm",
+              "body": [],
+              "then": [],
+              "else": [],
+              "port": "E",
+              "distancePort": "D",
+              "id": "sp-79"
+            }
+          ],
+          "else": [
+            {
+              "type": "hubLight",
+              "angle": 90,
+              "direction": "shortest",
+              "speed": 30,
+              "seconds": 1,
+              "count": 3,
+              "compare": "<",
+              "threshold": 30,
+              "unit": "cm",
+              "body": [],
+              "then": [],
+              "else": [],
+              "color": "yellow",
+              "port": "A",
+              "distancePort": "D",
+              "id": "sp-80"
             }
           ],
           "port": "A",
           "distancePort": "D",
           "predicate": {
             "type": "color",
-            "port": "D",
-            "color": "magenta"
+            "port": "A",
+            "color": "red"
           },
-          "id": "sp-102"
+          "id": "sp-81"
         }
       ],
       "port": "A",
       "distancePort": "D",
       "predicate": {
         "type": "color",
-        "port": "D",
-        "color": "yellow"
+        "port": "A",
+        "color": "green"
       },
-      "id": "sp-103"
+      "id": "sp-82"
     }
   ],
   "emptyProgram": false,
@@ -341,7 +279,7 @@
     "present": false,
     "distance": 80,
     "force": 0,
-    "color": "blue",
+    "color": "red",
     "left": false,
     "right": false
   }

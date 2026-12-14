@@ -32,10 +32,10 @@ const resolve = name => {
 const requiredGroups = [
   'hub.ldr', 'palet.ldr',
   'bench.ldr', 'bench-rotor.ldr', 'bench-object.ldr',
-  'dial.ldr', 'dial-needle.ldr',
-  'claw.ldr', 'jaw-left.ldr', 'jaw-right.ldr', 'claw-object.ldr',
+  'centrifuge.ldr', 'centrifuge-arm.ldr', 'centrifuge-beam.ldr', 'centrifuge-capsule.ldr',
   'cart.ldr', 'cart-caster.ldr', 'cart-wheel-e.ldr', 'cart-wheel-a.ldr', 'cart-destination.ldr',
-  'sorter.ldr', 'sorter-tower.ldr', 'sorter-turntable.ldr', 'sorter-arm.ldr', 'tray-yellow.ldr', 'tray-pink.ldr',
+  'sorter.ldr', 'sorter-guardian.ldr',
+  'airlock.ldr', 'airlock-door.ldr',
 ];
 for (const name of requiredGroups) {
   assert.ok(files.has(name), `Falta el submodel ${name} a spike-muntatges.mpd`);
@@ -106,7 +106,7 @@ for (const name of requiredGroups) {
 }
 
 // 2. Tots els muntatges han de tocar exactament el terra (y = 0) i no tindre col·lisions amb el Hub.
-for (const model of ['bench.ldr', 'dial.ldr', 'claw.ldr', 'cart.ldr', 'sorter.ldr', 'cart-destination.ldr', 'palet.ldr']) {
+for (const model of ['bench.ldr', 'centrifuge.ldr', 'cart.ldr', 'sorter.ldr', 'cart-destination.ldr', 'palet.ldr']) {
   const boxes = [];
   for (const line of files.get(model)) {
     const s = line.trim().split(/\s+/);
@@ -122,29 +122,23 @@ for (const model of ['bench.ldr', 'dial.ldr', 'claw.ldr', 'cart.ldr', 'sorter.ld
   const hub = boxes.find(x => x.ref === 'hub.ldr');
   if (hub) {
     for (const item of boxes) {
-      if (['54696p01.dat', '37316.dat', '37308.dat', 'sorter-tower.ldr', 'tray-yellow.ldr', 'tray-pink.ldr'].includes(item.ref)) {
+      if (['54696p01.dat', '54675.dat', '37316.dat', '37308.dat'].includes(item.ref)) {
         assert.equal(overlaps(hub.b, item.b), false, `${model}: hub.ldr solapa amb ${item.ref}`);
       }
     }
   }
-  if (model === 'dial.ldr') {
-    const markers = boxes.filter(x => x.ref === '39789.dat');
-    const motor = boxes.find(x => x.ref === '54696p01.dat');
-    assert.equal(markers.length, 3, 'dial: 3 blocs marcadors de color (39789)');
-    for (let i = 0; i < markers.length; i++) {
-      assert.equal(overlaps(markers[i].b, motor.b), false, `dial: marcador ${i} solapa amb motor`);
-      for (let j = i + 1; j < markers.length; j++) {
-        assert.equal(overlaps(markers[i].b, markers[j].b), false, `dial: marcadors ${i} i ${j} solapen`);
-      }
-    }
-    for (const line of files.get('dial.ldr')) {
-      const s = line.trim().split(/\s+/);
-      if (s[0] !== '1' || s.length < 15) continue;
-      const ref = s.slice(14).join(' ');
-      if (['39789.dat', '39793.dat', '54696p01.dat', 'hub.ldr', '2780.dat'].includes(ref)) {
-        for (const v of [Number(s[2]), Number(s[4])]) {
-          assert.equal(Math.abs(v % 8), 0, `dial: coordenada fora de quadrícula (${ref}: ${s[2]}, ${s[4]})`);
-        }
+  if (model === 'centrifuge.ldr') {
+    const arm = boxes.find(x => x.ref === 'centrifuge-arm.ldr');
+    const motor = boxes.find(x => x.ref === '54675.dat');
+    const frame = boxes.find(x => x.ref === '39790.dat');
+    const wheels = boxes.filter(x => x.ref === '39367p01.dat');
+    assert.ok(arm && motor && frame, 'centrifuge: falten braç, motor 54675 o marc 39790');
+    assert.equal(wheels.length, 4, 'centrifuge: 4 rodes horitzontals 39367p01');
+    assert.equal(overlaps(frame.b, hub.b), false, 'centrifuge: marc 39790 solapa amb hub.ldr');
+    for (let i = 0; i < wheels.length; i++) {
+      assert.equal(overlaps(wheels[i].b, frame.b), false, `centrifuge: roda ${i} solapa amb marc 39790`);
+      for (let j = i + 1; j < wheels.length; j++) {
+        assert.equal(overlaps(wheels[i].b, wheels[j].b), false, `centrifuge: rodes ${i} i ${j} solapen`);
       }
     }
   }
@@ -158,13 +152,14 @@ for (const model of ['bench.ldr', 'dial.ldr', 'claw.ldr', 'cart.ldr', 'sorter.ld
     assert.equal(overlaps(motors[0].b, motors[1].b), false, 'cart: motors E i A solapen');
   }
   if (model === 'sorter.ldr') {
-    const frames = boxes.filter(x => x.ref === '39794.dat');
-    const trays = boxes.filter(x => x.ref.startsWith('tray-'));
-    for (const tray of trays) {
-      for (const frame of frames) {
-        assert.equal(overlaps(tray.b, frame.b), false, `sorter: ${tray.ref} solapa amb marc base`);
-      }
+    const basePlate = boxes.find(x => x.ref === '39369.dat');
+    const sideFrames = boxes.filter(x => x.ref === '39790.dat');
+    const guardian = boxes.find(x => x.ref === 'sorter-guardian.ldr');
+    assert.equal(sideFrames.length, 2, 'sorter: 2 marcs laterals blau cel (39790)');
+    for (const frame of sideFrames) {
+      assert.equal(overlaps(basePlate.b, frame.b), false, 'sorter: marc lateral 39790 solapa amb placa base 39369');
     }
+    assert.ok(guardian, 'sorter: falta sorter-guardian.ldr');
   }
 }
 
@@ -216,7 +211,7 @@ function findHoles(name, mat, out = [], depth = 0) {
   }
   return out;
 }
-const minPins = { 'bench.ldr': 15, 'dial.ldr': 15, 'claw.ldr': 20, 'cart.ldr': 20, 'sorter.ldr': 20 };
+const minPins = { 'bench.ldr': 15, 'centrifuge.ldr': 16, 'cart.ldr': 20, 'sorter.ldr': 20, 'airlock.ldr': 20 };
 for (const [model, expectedMin] of Object.entries(minPins)) {
   const { parts, pins } = collectPartsAndPins(model);
   assert.ok(pins.length >= expectedMin, `${model}: mínim ${expectedMin} passadors reals (${pins.length})`);
@@ -244,7 +239,7 @@ for (const [model, expectedMin] of Object.entries(minPins)) {
 }
 
 // 2b. Passos 0 STEP en tots els muntatges i a la sínia.
-const stepCounts = { 'bench.ldr': 5, 'dial.ldr': 7, 'claw.ldr': 8, 'cart.ldr': 7, 'sorter.ldr': 8 };
+const stepCounts = { 'bench.ldr': 5, 'centrifuge.ldr': 5, 'cart.ldr': 7, 'sorter.ldr': 5, 'airlock.ldr': 7 };
 const countSteps = lines => {
   let n = 0, cur = 0;
   for (const l of lines) {
@@ -340,9 +335,160 @@ for (const line of wheelFiles.get('base.ldr')) {
 }
 const [wHub, wMotor, wSensor] = ['45601c01.dat', '54696p01.dat', '37316.dat'].map(r => wheelKeyBoxes.get(r));
 assert.ok(wHub && wMotor && wSensor, 'sinia base.ldr: falten Hub, Motor mitjà o Sensor de distància');
-assert.equal(overlaps(wHub, wMotor), false, 'sinia base.ldr: Hub solapa amb Motor');
+    assert.equal(overlaps(wHub, wMotor), false, 'sinia base.ldr: Hub solapa amb Motor');
 assert.equal(overlaps(wHub, wSensor), false, 'sinia base.ldr: Hub solapa amb Sensor');
 assert.equal(overlaps(wMotor, wSensor), false, 'sinia base.ldr: Motor solapa amb Sensor');
+
+// 2d. Regression checks against real 3D part-to-part clipping across all 6 models.
+function flattenBoxes(subMap, ptFn, name, mat = [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1], owner = name, out = []) {
+  for (const line of subMap.get(name)) {
+    const s = line.trim().split(/\s+/);
+    if (s[0] !== '1' || s.length < 15) continue;
+    const ref = s.slice(14).join(' ');
+    const m = mulM(mat, s.slice(2, 14).map(Number));
+    if (ref.endsWith('.ldr') && subMap.has(ref)) {
+      flattenBoxes(subMap, ptFn, ref, m, ref, out);
+    } else {
+      const pts = ptFn(ref).map(p => transform(p, m));
+      if (pts.length) out.push({ owner, ref, m, b: bbox(pts) });
+    }
+  }
+  return out;
+}
+
+const siniaFlat = flattenBoxes(wheelFiles, getWheelPts, 'sinia.ldr');
+const siniaSpokes = siniaFlat.filter(x => x.owner === 'disc.ldr' && x.ref === '32524.dat');
+const siniaCabBricks = siniaFlat.filter(x => x.owner.startsWith('cabina-') && x.ref === '39789.dat');
+const siniaDish = siniaFlat.find(x => x.owner === 'disc.ldr' && x.ref === '44375b.dat');
+const siniaStars = siniaFlat.filter(x => x.owner === 'disc.ldr' && x.ref === '32523.dat');
+const siniaTile = siniaFlat.find(x => x.owner === 'disc.ldr' && x.ref === '14769p0e.dat');
+for (const br of siniaCabBricks) {
+  for (const sp of siniaSpokes) assert.equal(overlaps(br.b, sp.b), false, `sinia: ${br.owner} 39789 solapa amb radi 32524`);
+  const cabPivot = siniaFlat.find(x => x.owner === br.owner && x.ref === '48989.dat');
+  assert.equal(overlaps(br.b, cabPivot.b), false, `sinia: ${br.owner} 39789 solapa amb 48989`);
+}
+for (const st of siniaStars) assert.equal(overlaps(siniaDish.b, st.b), false, 'sinia: disc 44375b solapa amb anell groc 32523');
+assert.ok(siniaTile.b.minZ >= siniaDish.m[2] - 0.1, 'sinia: rajola 14769p0e ha de seure damunt 44375b');
+function getExactVerts(subMap, resolveFn, name, m, depth = 0, out = []) {
+  const rk = resolveFn(name);
+  if (depth > 14 || !rk) return out;
+  for (const line of subMap.get(rk)) {
+    const s = line.trim().split(/\s+/);
+    if (s[0] === '1' && s.length >= 15) {
+      getExactVerts(subMap, resolveFn, s.slice(14).join(' '), mulM(m, s.slice(2, 14).map(Number)), depth + 1, out);
+    } else if ((s[0] === '3' || s[0] === '4') && s.length >= 11) {
+      const n = s[0] === '3' ? 3 : 4;
+      for (let k = 0; k < n; k++) out.push(transform([Number(s[2 + 3 * k]), Number(s[3 + 3 * k]), Number(s[4 + 3 * k])], m));
+    }
+  }
+  return out;
+}
+
+const siniaTower = siniaFlat.find(x => x.owner === 'base.ldr' && x.ref === '32278.dat');
+const siniaHubTopL = siniaFlat.find(x => x.owner === 'base.ldr' && x.ref === '32526.dat' && x.m[1] < -70);
+assert.equal(overlaps(siniaHubTopL.b, wMotor), false, 'sinia: 32526 superior solapa amb motor');
+const hubTopVertsInTower = getExactVerts(wheelFiles, resolveWheel, '32526.dat', siniaHubTopL.m).filter(p =>
+  p[0] > siniaTower.b.minX + 0.2 && p[0] < siniaTower.b.maxX - 0.2 &&
+  p[1] > siniaTower.b.minY + 0.2 && p[1] < siniaTower.b.maxY - 0.2 &&
+  p[2] > siniaTower.b.minZ + 0.2 && p[2] < siniaTower.b.maxZ - 0.2
+);
+assert.equal(hubTopVertsInTower.length, 0, 'sinia: 32526 superior solapa amb torre 32278');
+
+const benchFlat = flattenBoxes(files, getPts, 'bench.ldr');
+const benchMotor = benchFlat.find(x => x.owner === 'bench.ldr' && x.ref === '54696p01.dat');
+const benchBush = benchFlat.find(x => x.owner === 'bench-rotor.ldr' && x.ref === '3713.dat');
+const benchArm = benchFlat.find(x => x.owner === 'bench-rotor.ldr' && x.ref === '40490.dat');
+assert.equal(overlaps(benchMotor.b, benchArm.b), false, 'bench: 40490 solapa amb motor A');
+assert.equal(overlaps(benchBush.b, benchArm.b), false, 'bench: casquet 3713 solapa amb 40490');
+
+const centFlat = flattenBoxes(files, getPts, 'centrifuge.ldr');
+const centMotor = centFlat.find(x => x.owner === 'centrifuge.ldr' && x.ref === '54675.dat');
+const centAstro = centFlat.find(x => x.owner === 'centrifuge-capsule.ldr' && x.ref === 'astronaut.dat');
+assert.ok(centMotor && centAstro, 'centrifuge: falten motor 54675 o minifigura astronaut.dat a la càpsula');
+for (const part of centFlat.filter(x => (x.owner === 'centrifuge-beam.ldr' || x.owner === 'centrifuge-capsule.ldr') && !['2780.dat', '6558.dat', '3705.dat', '3749.dat'].includes(x.ref))) {
+  assert.equal(overlaps(centMotor.b, part.b), false, `centrifuge: ${part.owner}:${part.ref} solapa amb motor 54675`);
+}
+for (const part of centFlat.filter(x => x.owner === 'centrifuge-capsule.ldr' && x.ref !== 'astronaut.dat')) {
+  assert.equal(overlaps(centAstro.b, part.b), false, `centrifuge-capsule: astronaut.dat solapa amb ${part.ref}`);
+}
+
+const cartFlat = flattenBoxes(files, getPts, 'cart.ldr');
+const cartPlate = cartFlat.find(x => x.owner === 'cart.ldr' && x.ref === '39369.dat');
+const cartRails = cartFlat.filter(x => x.owner === 'cart.ldr' && x.ref === '32278.dat');
+for (const wh of cartFlat.filter(x => x.ref === '39367p01.dat')) {
+  assert.equal(overlaps(wh.b, cartPlate.b), false, `cart: roda ${wh.owner} solapa amb placa 39369`);
+  for (const r of cartRails) assert.equal(overlaps(wh.b, r.b), false, `cart: roda ${wh.owner} solapa amb barana 32278`);
+}
+const casterFork = cartFlat.find(x => x.owner === 'cart-caster.ldr' && x.ref === '48989.dat');
+for (const cw of cartFlat.filter(x => x.owner === 'cart-caster.ldr' && (x.ref === '4185a.dat' || x.ref === '2815.dat'))) {
+  assert.equal(overlaps(casterFork.b, cw.b), false, `cart-caster: 48989 solapa amb ${cw.ref}`);
+}
+
+const sorterFlat = flattenBoxes(files, getPts, 'sorter.ldr');
+const sorterMotorE = sorterFlat.find(x => x.owner === 'sorter.ldr' && x.ref === '54696p01.dat');
+const sorterGear36 = sorterFlat.find(x => x.owner === 'sorter.ldr' && x.ref === '32498.dat');
+const sorterForce = sorterFlat.find(x => x.owner === 'sorter.ldr' && x.ref === '37312.dat');
+assert.equal(overlaps(sorterMotorE.b, sorterGear36.b), false, 'sorter: corona 32498 solapa amb motor E');
+assert.equal(overlaps(sorterMotorE.b, sorterForce.b), false, 'sorter: sensor força B solapa amb motor E');
+const sorterHub = sorterFlat.find(x => x.owner === 'hub.ldr' && x.ref === '45601c01.dat');
+const sorterColor = sorterFlat.find(x => x.owner === 'sorter-guardian.ldr' && x.ref === '37308.dat');
+assert.ok(sorterHub && sorterColor, 'sorter: falten Hub o Sensor de color A al guardià');
+assert.equal(overlaps(sorterHub.b, sorterColor.b), false, 'sorter: sensor 37308 solapa amb Hub vertical');
+assert.ok(sorterColor.b.minY < sorterHub.b.minY, 'sorter: sensor de color 37308 ha de coronar el guardià');
+
+// 2e. Auditories globals estrictes de col·lisions (sòlid-sòlid i passador/eix-passador/eix) en tots els 8 models.
+const CONN_PARTS = new Set(['2780.dat', '6558.dat', '3705.dat', '3707.dat', '32062.dat', '18651.dat', '3749.dat', '4519.dat']);
+function assertNoGlobalCollisions(subMap, ptFn, resolveFn, rootName) {
+  const flat = flattenBoxes(subMap, ptFn, rootName);
+  const vsCache = new Map();
+  const vertsOf = item => {
+    if (!vsCache.has(item)) vsCache.set(item, getExactVerts(subMap, resolveFn, item.ref, item.m));
+    return vsCache.get(item);
+  };
+  for (let i = 0; i < flat.length; i++) {
+    for (let j = i + 1; j < flat.length; j++) {
+      const a = flat[i], b = flat[j];
+      const ca = CONN_PARTS.has(a.ref), cb = CONN_PARTS.has(b.ref);
+      if (ca !== cb) continue;
+      if (!overlaps(a.b, b.b, -0.4)) continue;
+      if (!ca && !cb) {
+        const dy = Math.min(a.b.maxY, b.b.maxY) - Math.max(a.b.minY, b.b.minY);
+        const studCompatible = new Set(['39789.dat', '3941.dat', '4282.dat']);
+        if (studCompatible.has(a.ref) && studCompatible.has(b.ref) && dy <= 1.7) continue;
+        if ((a.ref === '44375b.dat' && b.ref === '14769p0e.dat') || (b.ref === '44375b.dat' && a.ref === '14769p0e.dat')) continue;
+        if ((a.ref === '4032.dat' && b.ref === '14769p0e.dat') || (b.ref === '4032.dat' && a.ref === '14769p0e.dat')) continue;
+        if (((a.ref === '37312.dat' && b.ref === '4032.dat') || (b.ref === '37312.dat' && a.ref === '4032.dat'))
+          && (Math.min(a.b.maxZ, b.b.maxZ) - Math.max(a.b.minZ, b.b.minZ)) <= 4.2) continue;
+        if ((a.ref === '32270.dat' || a.ref === '32498.dat') && (b.ref === '32270.dat' || b.ref === '32498.dat')) continue;
+        if ((a.ref === '4185a.dat' && b.ref === '2815.dat') || (b.ref === '4185a.dat' && a.ref === '2815.dat')) continue;
+        const isAngledOrConcave = r => r === '32271.dat' || r === '32526.dat' || r === '32524.dat' || r === '39790.dat';
+        const aExact = isAngledOrConcave(a.ref) ? bbox(vertsOf(a)) : a.b;
+        const bExact = isAngledOrConcave(b.ref) ? bbox(vertsOf(b)) : b.b;
+        if (!overlaps(aExact, bExact, -0.4)) continue;
+        const inBox = (vs, box) => vs.filter(p => p[0] > box.minX + 0.2 && p[0] < box.maxX - 0.2 && p[1] > box.minY + 0.2 && p[1] < box.maxY - 0.2 && p[2] > box.minZ + 0.2 && p[2] < box.maxZ - 0.2).length;
+        if (isAngledOrConcave(a.ref) && inBox(vertsOf(a), bExact) === 0) continue;
+        if (isAngledOrConcave(b.ref) && inBox(vertsOf(b), aExact) === 0) continue;
+        assert.fail(`${rootName}: col·lisió sòlida entre ${a.owner}:${a.ref} i ${b.owner}:${b.ref}`);
+      } else {
+        const axA = [a.m[3], a.m[6], a.m[9]], axB = [b.m[3], b.m[6], b.m[9]];
+        const lenA = Math.hypot(...axA) || 1, lenB = Math.hypot(...axB) || 1;
+        const uA = axA.map(v => v / lenA), uB = axB.map(v => v / lenB);
+        const parallel = Math.abs(uA[0] * uB[0] + uA[1] * uB[1] + uA[2] * uB[2]) > 0.99;
+        if (parallel) {
+          const d = [b.m[0] - a.m[0], b.m[1] - a.m[1], b.m[2] - a.m[2]];
+          const proj = d[0] * uA[0] + d[1] * uA[1] + d[2] * uA[2];
+          const perpDist = Math.hypot(d[0] - proj * uA[0], d[1] - proj * uA[1], d[2] - proj * uA[2]);
+          if (perpDist >= 6.4) continue; // adjacent parallel pins/axles on 1M grid don't touch diagonally
+        }
+        assert.fail(`${rootName}: col·lisió de connectors/eixos entre ${a.owner}:${a.ref} i ${b.owner}:${b.ref}`);
+      }
+    }
+  }
+}
+assertNoGlobalCollisions(wheelFiles, getWheelPts, resolveWheel, 'sinia.ldr');
+for (const m of ['bench.ldr', 'centrifuge.ldr', 'cart.ldr', 'cart-destination.ldr', 'sorter.ldr', 'palet.ldr', 'airlock.ldr']) {
+  assertNoGlobalCollisions(files, getPts, resolve, m);
+}
 
 const synthBounds = {
   '32526.dat':  { src: 'wheel', minX: -9.1, maxX: 49.1, minY: -10.1, maxY: 10.1, minZ: -9.1, maxZ: 89.1 },
@@ -351,8 +497,12 @@ const synthBounds = {
   '48989.dat':  { src: 'wheel', minX: -29.1, maxX: 29.1, minY: -10.1, maxY: 10.1, minZ: -10.1, maxZ: 10.1 },
   '18651.dat':  { src: 'wheel', minX: -20.1, maxX: 40.1, minY: -11.0, maxY: 11.0, minZ: -11.0, maxZ: 11.0 },
   '3749.dat':   { src: 'wheel', minX: -20.1, maxX: 20.1, minY: -8.1, maxY: 8.1, minZ: -8.1, maxZ: 8.1 },
-  '4032.dat':   { src: 'wheel', minX: -20.1, maxX: 20.1, minY: -4.1, maxY: 8.1, minZ: -20.1, maxZ: 20.1 },
   '3941.dat':   { src: 'main',  minX: -20.1, maxX: 20.1, minY: -4.1, maxY: 24.1, minZ: -20.1, maxZ: 20.1 },
+  '37312.dat':  { src: 'main',  minX: -30.1, maxX: 30.1, minY: -29.1, maxY: 29.1, minZ: -56.1, maxZ: 10.1 },
+  '4032.dat':   { src: 'main',  minX: -20.1, maxX: 20.1, minY: -4.1, maxY: 8.1, minZ: -20.1, maxZ: 20.1 },
+  '39790.dat':  { src: 'main',  minX: -110.1, maxX: 110.1, minY: -10.1, maxY: 10.1, minZ: -150.1, maxZ: 150.1 },
+  '64179.dat':  { src: 'main',  minX: -50.1, maxX: 50.1, minY: -10.1, maxY: 10.1, minZ: -70.1, maxZ: 70.1 },
+  '15458.dat':  { src: 'main',  minX: -110.1, maxX: 110.1, minY: -10.1, maxY: 10.1, minZ: -30.1, maxZ: 30.1 },
 };
 for (const [partName, lim] of Object.entries(synthBounds)) {
   const b = bbox(lim.src === 'wheel' ? getWheelPts(partName) : getPts(partName));
@@ -380,7 +530,7 @@ const SPIKE_45678_INVENTORY = {
   '37308': { total: 1 }, '37316': { total: 1 }, '37312': { total: 1 },
   '45601c01': { total: 1 }, '54675': { total: 1 }, '54696p01': { total: 2 },
   '39367p01': { total: 4 },
-  '39369': { 14: 2 }, '39794': { 22: 2 }, '39793': { 0: 6, 22: 8 },
+  '39369': { 14: 2 }, '39790': { 322: 2 }, '39794': { 22: 2 }, '64179': { 0: 2 }, '15458': { 0: 2 }, '39793': { 0: 6, 22: 8 },
   '32278': { 0: 6 }, '41239': { 322: 4 }, '32525': { 22: 5 }, '40490': { 0: 5 },
   '32524': { 322: 7 }, '32316': { 22: 5 }, '32523': { 14: 8 }, '32271': { 14: 4 }, '32526': { 322: 5 },
   '32270': { 0: 3 }, '32498': { 0: 3 }, '32269': { 19: 3 }, '46372': { 71: 3 },
@@ -389,6 +539,7 @@ const SPIKE_45678_INVENTORY = {
   '2780': { 0: 92 }, '6558': { 1: 14 }, '18651': { 0: 15 }, '3749': { 19: 30 },
   '48989': { 71: 12 }, '32184': { 15: 4 }, '32013': { 71: 5 },
   '39789': { 1: 3, 2: 3, 4: 3, 14: 3, 22: 3 }, '4032': { 322: 6 }, '3941': { 15: 6 }, '4282': { 22: 2 },
+  'astronaut': { total: 2 },
 };
 
 function auditModel45678(subMap, rootNames, label) {
@@ -430,9 +581,9 @@ function auditModel45678(subMap, rootNames, label) {
 
 auditModel45678(wheelFiles, ['sinia.ldr'], 'sinia');
 auditModel45678(files, ['bench.ldr'], 'bench');
-auditModel45678(files, ['dial.ldr'], 'dial');
-auditModel45678(files, ['claw.ldr'], 'claw');
+auditModel45678(files, ['centrifuge.ldr'], 'centrifuge');
 auditModel45678(files, ['cart.ldr', 'cart-destination.ldr'], 'cart');
 auditModel45678(files, ['sorter.ldr', 'palet.ldr'], 'sorter');
+auditModel45678(files, ['airlock.ldr'], 'airlock');
 
 console.log('Models 3D SPIKE Prime: submodels, determinants, contacte a terra, absència de col·lisions, inventari 45678-1 i imports 3D verificats.');

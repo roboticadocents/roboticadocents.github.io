@@ -1,18 +1,18 @@
 ---
-title: "Classifica peces per color"
-description: "Construir arbres de decisió amb el sensor de color per dirigir peces a diferents safates i tractar colors no previstos. Una activitat en paper, al simulador i amb SPIKE Prime."
+title: "El guardià del magatzem de peces"
+description: "Combinar el sensor de color, el sensor de força, el gir d’un motor i un gràfic de barres per portar l’inventari automatitzat d’un magatzem. Adaptació del recurs «El guardián del almacén de piezas» d’Escola 4.0 (Generalitat Valenciana, CC BY-SA 4.0). Una activitat en paper, al simulador i amb SPIKE Prime."
 robot: spike
 topic: "Descomposició"
 cycle_label: "Tercer cicle"
 duration: "45 min"
-order: 8
+order: 7
 ---
 
 <!-- Generat per _scripts/generate-spike-activities.js des de sim/spike-activities.json. -->
 
 ## 🎯 Què aprendrem?
 
-Construir arbres de decisió amb el sensor de color per dirigir peces a diferents safates i tractar colors no previstos.
+Combinar el sensor de color, el sensor de força, el gir d’un motor i un gràfic de barres per portar l’inventari automatitzat d’un magatzem. Adaptació del recurs «El guardián del almacén de piezas» d’Escola 4.0 (Generalitat Valenciana, CC BY-SA 4.0).
 
 És **una mateixa activitat amb tres entorns**, amb tres exercicis compartits. Es pot començar en qualsevol entorn; no és obligatori repetir-los tots. La resposta s’ha de justificar amb una predicció, una traça o una observació.
 
@@ -23,21 +23,21 @@ Construir arbres de decisió amb el sensor de color per dirigir peces a diferent
 - [Solucionari separat del professorat (PDF, 8 pàgines A4)](_assets/activitats/kits/sp-solucions-tres-entorns.pdf).
 - **Paper:** llapis, goma i fitxa. No cal robot ni dispositiu; les lectures donades són dades de la prova.
 - **Simulador:** navegador amb el [simulador de SPIKE Prime](/sim/index.html?robot=spike&activity=sp-classificador-colors&exercise=1). Cada enllaç carrega les peces inicials i l’escenari de l’exercici.
-- **Robot:** kit LEGO Education SPIKE Prime 45678, hub carregat, app SPIKE i connexió USB o Bluetooth. Muntatges associats: [Classificador de peces per color](../../sim/muntatges-spike/index.html#classificador).
+- **Robot:** kit LEGO Education SPIKE Prime 45678, hub carregat, app SPIKE i connexió USB o Bluetooth. Muntatges associats: [El guardià del magatzem de peces](../../sim/muntatges-spike/index.html#classificador).
 
 ### Preparació amb el robot
 
 Si cal, segueix [Primeres passes amb SPIKE Prime](../../tutorial/sp-primeres-passes/index.html). Connecta el hub, comprova els ports abans d’executar i mantén accessible el botó central del hub per aturar el programa.
 
-Munteu el classificador amb el motor A a la base, el motor F al braç d’entrega i el sensor de color al port D. Proveu sempre una peça groga, una rosa i una blava abans i després de cada modificació.
+Munteu el guardià del magatzem amb el motor a la base (port E), el sensor de color al cap (port A) i el sensor de força davant (port B) (recurs adaptat d’Escola 4.0, Generalitat Valenciana, CC BY-SA 4.0).
 
 Els valors del paper i del simulador són casos controlats. Al robot físic, mesureu els angles i distàncies reals (superfície, bateria i fricció influeixen en el moviment) i justifiqueu cada ajust.
 
 ## 👣 Desenvolupament pas a pas
 
-### 1. Què fa amb una peça blava?
+### 1. Reconeix i compta peces (verd i roig)
 
-Observa les condicions del programa. Si presentem una peça blava al sensor D, a quina safata va o què fa el hub?
+Presenta una peça roja al sensor A: observa com augmenta la barra roja del gràfic, mostra la fletxa dreta i gira el motor E cap al contenidor dret (270°) abans de tornar a 0°.
 
 ![Programa inicial de l’exercici 1; les peces corresponen als blocs de SPIKE Prime.](_assets/activitats/spike/sp-classificador-colors-1-inici.svg)
 
@@ -45,13 +45,13 @@ Observa les condicions del programa. Si presentem una peça blava al sensor D, a
 
 **En paper:** escriu la predicció o dibuixa les peces que falten abans de comprovar.
 
-**Al simulador:** tria muntatge **Classificador de peces per color**, comprova els ports i prem Executa; compara amb la consigna i canvia una sola dada.
+**Al simulador:** tria muntatge **El guardià del magatzem de peces**, comprova els ports i prem Executa; compara amb la consigna i canvia una sola dada.
 
 **Amb el robot:** reconstrueix aquests blocs a l’app SPIKE i fes la mateixa prova; anota les lectures reals abans d’ajustar el programa.
 
-### 2. Intercanvia les safates
+### 2. Buida l’inventari amb el botó B
 
-Canvia només les posicions del motor A perquè les peces grogues vagen a la safata dreta (270°) i les roses a l’esquerra (90°).
+El programa compta primer dues peces verdes i una roja. Canvia la condició perquè, si es prem el sensor de força B, s’esborre el gràfic de barres i s’encenga la llum blava.
 
 ![Programa inicial de l’exercici 2; les peces corresponen als blocs de SPIKE Prime.](_assets/activitats/spike/sp-classificador-colors-2-inici.svg)
 
@@ -59,13 +59,13 @@ Canvia només les posicions del motor A perquè les peces grogues vagen a la saf
 
 **En paper:** escriu la predicció o dibuixa les peces que falten abans de comprovar.
 
-**Al simulador:** tria muntatge **Classificador de peces per color**, comprova els ports i prem Executa; compara amb la consigna i canvia una sola dada.
+**Al simulador:** tria muntatge **El guardià del magatzem de peces**, comprova els ports i prem Executa; compara amb la consigna i canvia una sola dada.
 
 **Amb el robot:** reconstrueix aquests blocs a l’app SPIKE i fes la mateixa prova; anota les lectures reals abans d’ajustar el programa.
 
-### 3. Accepta també el color blau
+### 3. Amplia el magatzem amb peces blaves
 
-Amplia el «si no» perquè les peces blaves també vagen a la safata esquerra (90°) encenent la llum blava del hub.
+Amplia el «si no» perquè una peça blava al sensor A sume 1 a la barra blava, encenga el hub en blau i gire el motor E fins a 180° abans de tornar a 0°.
 
 ![Programa inicial de l’exercici 3; les peces corresponen als blocs de SPIKE Prime.](_assets/activitats/spike/sp-classificador-colors-3-inici.svg)
 
@@ -73,7 +73,7 @@ Amplia el «si no» perquè les peces blaves també vagen a la safata esquerra (
 
 **En paper:** escriu la predicció o dibuixa les peces que falten abans de comprovar.
 
-**Al simulador:** tria muntatge **Classificador de peces per color**, comprova els ports i prem Executa; compara amb la consigna i canvia una sola dada.
+**Al simulador:** tria muntatge **El guardià del magatzem de peces**, comprova els ports i prem Executa; compara amb la consigna i canvia una sola dada.
 
 **Amb el robot:** reconstrueix aquests blocs a l’app SPIKE i fes la mateixa prova; anota les lectures reals abans d’ajustar el programa.
 

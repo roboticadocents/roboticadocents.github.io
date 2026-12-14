@@ -240,13 +240,43 @@ console.log('SPIKE Prime: cicle de barrera, dos llindars, motor gradual, aturada
  assert.equal(cart.motorAt('E').spin,0);
  assert.equal(cart.motorAt('A').spin,0);
  const sorter=new Engine(cleanProgram(projects.sorter.program()));
- Object.assign(sorter,{project:'sorter',extraMotors:['F'],colorPort:'D'});
- for(const [color,expected] of [['yellow','yellow'],['magenta','magenta'],['blue','']]){
-   sorter.environment.color=color;sorter.start();run(sorter,12);
-   assert.equal(sorter.delivery,expected);
-   if(!expected)assert.equal(sorter.hubColor,'red');
-   assert.equal(sorter.motorAt('A').angle,0);
- }
+ Object.assign(sorter,{project:'sorter',motorPort:'E',colorPort:'A'});
+ sorter.environment={present:false,distance:80,force:0,color:'none'};
+ sorter.start();
+ sorter.environment.color='green';run(sorter,2.5);
+ assert.equal(sorter.bars.green,1);
+ assert.equal(sorter.guardianTarget,'green');
+ assert.equal(sorter.motorAt('E').angle,90);
+ sorter.environment.color='none';run(sorter,2);
+ assert.equal(sorter.motorAt('E').angle,0);
+ assert.equal(sorter.guardianTarget,'');
+ sorter.environment.color='red';run(sorter,2.5);
+ assert.equal(sorter.bars.red,1);
+ assert.equal(sorter.guardianTarget,'red');
+ assert.equal(sorter.motorAt('E').angle,270);
+ sorter.environment.color='none';run(sorter,2);
+ assert.equal(sorter.motorAt('E').angle,0);
+ sorter.environment.force=5;run(sorter,1);sorter.environment.force=0;run(sorter,.5);
+ assert.equal(sorter.bars.green,0);
+ assert.equal(sorter.bars.red,0);
+
+ // Prem B desbloqueja fins i tot sense passar per "Sense peça", i blau -> roig directe també compta.
+ sorter.environment.color='green';run(sorter,3.2);
+ assert.equal(sorter.bars.green,1);
+ sorter.environment.force=5;run(sorter,.8);sorter.environment.force=0;run(sorter,.4);
+ assert.equal(sorter.bars.green,0);
+ sorter.environment.color='blue';run(sorter,.4);
+ sorter.environment.color='red';run(sorter,2.5);
+ assert.equal(sorter.bars.red,1);
+ assert.equal(sorter.guardianTarget,'red');
+ assert.equal(sorter.motorAt('E').angle,270);
+
+ // Verifica que tots els blocs de motor del guardià usen el port E i que un programa antic amb port A/F es detecta.
+ const {definitions}=require('../../sim/spike-engine');
+ const hasUnsupportedMotor=list=>list.some(item=>(definitions[item.type]?.category==='motion'&&(item.port??'A')!=='E')
+  ||hasUnsupportedMotor(item.body||[])||hasUnsupportedMotor(item.then||[])||hasUnsupportedMotor(item.else||[]));
+ assert.equal(hasUnsupportedMotor(cleanProgram(projects.sorter.program())),false);
+ assert.equal(hasUnsupportedMotor(cleanProgram([b('setSpeed',{port:'A',speed:55}),b('motor',{port:'F',angle:235})])),true);
 }
 
 // La sínia gira amb la reducció composta 1:9 (dues etapes 12T -> 36T) i respon al llindar del sensor D.
@@ -275,37 +305,63 @@ console.log('SPIKE Prime: cicle de barrera, dos llindars, motor gradual, aturada
  assert.equal(engine.motorSpeed,100);
 }
 
-// Nous estats físics de pinça (clawState), indicador (dialState) i classificador multicolor (deliveryColor).
+ // Nous estats físics de centrifugadora (centrifugeState/G), gràfic de barres (bars) i comporta espacial.
 {
  const projects=require('../../sim/spike-projects');
- const claw=new Engine(cleanProgram(projects.claw.program()));
- Object.assign(claw,{project:'claw',motorPort:'F'});
- claw.environment={present:true,left:false};
- claw.start();run(claw,.5);
- assert.equal(claw.clawState,'open');
- claw.environment.left=true;run(claw,2);
- assert.equal(claw.clawState,'gripped');
- assert.equal(claw.hubColor,'green');
- claw.environment.left=false;run(claw,2);
- assert.equal(claw.clawState,'open');
- claw.environment.present=false;claw.environment.left=true;run(claw,2);
- assert.equal(claw.clawState,'closed-empty');
 
- const dial=new Engine(cleanProgram(projects.dial.program()));
- Object.assign(dial,{project:'dial',motorPort:'A'});
- dial.start();run(dial,.5);assert.equal(dial.dialState,'Lliure');assert.equal(dial.hubColor,'green');
- run(dial,2.5);assert.equal(dial.dialState,'En ús');assert.equal(dial.hubColor,'blue');
- run(dial,4);assert.equal(dial.dialState,'Canvi de torn');assert.equal(dial.hubColor,'yellow');
+ const centrifuge=new Engine(cleanProgram(projects.centrifuge.program()));
+ Object.assign(centrifuge,{project:'centrifuge',motorPort:'D'});
+ centrifuge.environment.capsulePos='far';
+ centrifuge.start();
+ run(centrifuge,.12);assert.equal(centrifuge.note,60);
+ run(centrifuge,.4);assert.equal(centrifuge.motorSpeed,20);assert.equal(centrifuge.centrifugeState,'Baixa');
+ const gFarLow=centrifuge.centrifugeG;
+ centrifuge.environment.capsulePos='near';
+ assert.ok(centrifuge.centrifugeG<gFarLow,'La força G prop del centre ha de ser menor que a l’extrem');
+ centrifuge.environment.capsulePos='far';
+ run(centrifuge,20.0);assert.equal(centrifuge.note,67);
+ run(centrifuge,.4);assert.equal(centrifuge.motorSpeed,50);assert.equal(centrifuge.centrifugeState,'Mitjana');
+ const gFarMid=centrifuge.centrifugeG;
+ assert.ok(gFarMid>gFarLow,'La força G a 50% supera la de 20%');
+ run(centrifuge,7.85);assert.equal(centrifuge.note,72);
+ run(centrifuge,.4);assert.equal(centrifuge.motorSpeed,75);assert.equal(centrifuge.centrifugeState,'Alta');
+ run(centrifuge,6);assert.equal(centrifuge.centrifugeState,'Aturada');assert.equal(centrifuge.centrifugeG,0);
 
- const customSorter=new Engine(cleanProgram([
-  b('setSpeed',{port:'A',speed:55}),b('setSpeed',{port:'F',speed:55}),
-  b('motor',{port:'F',angle:235,direction:'clockwise'}),
-  b('motor',{port:'A',angle:95,direction:'shortest'}),
-  b('motor',{port:'F',angle:25,direction:'counterclockwise'}),
+ const customGraph=new Engine(cleanProgram([
+  b('barSet',{color:'blue',value:3}),
+  b('barChange',{color:'blue',delta:2}),
+  b('ifThen',{predicate:{type:'equals',left:{type:'barValue',color:'blue'},right:5},then:[b('hubLight',{color:'blue'})]}),
  ]));
- Object.assign(customSorter,{project:'sorter',extraMotors:['F'],colorPort:'D'});
- customSorter.environment.color='blue';
- customSorter.start();run(customSorter,8);
- assert.equal(customSorter.delivery,'yellow');
- assert.equal(customSorter.deliveryColor,'blue');
+ Object.assign(customGraph,{project:'sorter',motorPort:'E',colorPort:'A'});
+ customGraph.start();run(customGraph,1);
+ assert.equal(customGraph.bars.blue,5);
+ assert.equal(customGraph.showGraph,true);
+ assert.equal(customGraph.hubColor,'blue');
+
+ // Comporta espacial: obertura per força B, distància D < 10 cm o color C verd, i alerta roja.
+ const airlock=new Engine(cleanProgram(projects.airlock.program()));
+ Object.assign(airlock,{project:'airlock',motorPort:'A',extraMotors:['F'],colorPort:'C',distancePort:'D'});
+ airlock.environment={present:true,distance:35,force:0,color:'none'};
+ assert.equal(airlock.airlockState,'Tancada');
+ assert.equal(airlock.angle,0);
+ airlock.start();run(airlock,.3);
+ assert.equal(airlock.angle,0);assert.equal(airlock.airlockState,'Tancada');
+
+ // Polsador de força B obri a 90° amb llum verda i torna a tancar després de la pausa.
+ airlock.environment.force=5;run(airlock,2);airlock.environment.force=0;
+ assert.equal(airlock.angle,90);assert.equal(airlock.airlockState,'Oberta');assert.equal(airlock.hubColor,'green');
+ run(airlock,4);
+ assert.equal(airlock.angle,0);assert.equal(airlock.airlockState,'Tancada');
+
+ // Distància D < 10 cm obri la comporta.
+ airlock.environment.distance=8;run(airlock,2);airlock.environment.distance=35;
+ assert.equal(airlock.angle,90);assert.equal(airlock.airlockState,'Oberta');
+ run(airlock,4);assert.equal(airlock.angle,0);
+
+ // Color C verd obri la comporta i color C roig manté 0° amb alerta roja.
+ airlock.environment.color='green';run(airlock,2);airlock.environment.color='none';
+ assert.equal(airlock.angle,90);assert.equal(airlock.airlockState,'Oberta');
+ run(airlock,4);assert.equal(airlock.angle,0);
+ airlock.environment.color='red';run(airlock,.16);
+ assert.equal(airlock.angle,0);assert.equal(airlock.airlockState,'Tancada');assert.equal(airlock.hubColor,'red');
 }

@@ -5,7 +5,7 @@ robot: spike
 topic: "Algorismes"
 cycle_label: "Tercer cicle"
 duration: "45 min"
-order: 7
+order: 6
 ---
 
 <!-- Generat per _scripts/generate-spike-activities.js des de sim/spike-activities.json. -->

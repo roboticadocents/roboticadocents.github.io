@@ -47,7 +47,7 @@ function hubDisplay(hub){
 
 export async function loadMechanism(project){
   const name=project||'bench';
-  packedModels??=fetch(asset('spike-muntatges.mpd?v=9')).then(response=>{
+  packedModels??=fetch(asset('spike-muntatges.mpd?v=17')).then(response=>{
     if(!response.ok)throw new Error('No s’ha pogut llegir l’arxiu LDraw');
     return response.text();
   }).catch(error=>{packedModels=undefined;throw error;});
@@ -66,19 +66,11 @@ export async function loadMechanism(project){
   const platform=part(name);
   let update;
   switch(name){
-    case 'dial':{
-      const needle=part('dial-needle');
-      update=engine=>{needle.rotation.y=rotation(engine.angle);};
-      break;
-    }
-    case 'claw':{
-      const left=part('jaw-left'),right=part('jaw-right'),piece=part('claw-object');
+    case 'centrifuge':{
+      const arm=part('centrifuge-arm'),capsule=part('centrifuge-capsule');
       update=engine=>{
-        const opening=rotation(28-Math.min(65,engine.angle)*.37);
-        left.rotation.y=-opening;
-        right.rotation.y=opening;
-        piece.visible=engine.environment.present;
-        piece.position.y=engine.clawState==='gripped'?-6:0;
+        arm.rotation.y=rotation(engine.angle);
+        capsule.position.x=engine.environment.capsulePos==='near'?48:96;
       };
       break;
     }
@@ -96,8 +88,7 @@ export async function loadMechanism(project){
       break;
     }
     case 'sorter':{
-      const pivot=part('sorter-turntable'),arm=part('sorter-arm'),piece=part('palet');
-      const yellow=part('tray-yellow'),pink=part('tray-pink');
+      const guardian=part('sorter-guardian'),piece=part('palet');
       const materials=[];
       piece.traverse(node=>{
         if(!node.isMesh)return;
@@ -106,25 +97,18 @@ export async function loadMechanism(project){
         node.material=Array.isArray(node.material)?copies:copies[0];
         materials.push(...copies);
       });
-      const grip=new Vector3(0,4,-64);
       update=(engine,color)=>{
-        const lift=(engine.motorAt('F')?.angle??0)/235;
-        pivot.rotation.y=rotation(engine.angle);
-        // LDraw té +Y cap avall: baixar el braç (angle 25°) dona +0.55 rad, pujar-lo (235°) dona -0.10 rad.
-        arm.rotation.x=.55-Math.min(1,lift)*.65;
-        piece.visible=Boolean(engine.delivery||engine.environment.color!=='none');
+        guardian.rotation.y=rotation(engine.angle);
+        piece.visible=engine.environment.color!=='none';
         if(!piece.visible)return;
-        if(engine.delivery){
-          const tray=engine.delivery==='yellow'?yellow:pink;
-          piece.position.copy(tray.position).add(new Vector3(0,-9.6,0));
-        }else{
-          model.updateMatrixWorld(true);
-          piece.position.copy(model.worldToLocal(arm.localToWorld(grip.clone())));
-        }
-        const delivered=engine.deliveryColor||(engine.delivery==='yellow'?'yellow':engine.delivery==='magenta'?'magenta':'');
-        const tone=spikeColors[delivered]||color;
-        for(const material of materials)material.color.set(tone);
+        piece.position.set(0,-164,-22);
+        for(const material of materials)material.color.set(color);
       };
+      break;
+    }
+    case 'airlock':{
+      const door=part('airlock-door');
+      update=engine=>{door.rotation.x=rotation(-Math.min(105,engine.angle));};
       break;
     }
     default:{
@@ -140,11 +124,11 @@ export async function loadMechanism(project){
   const display=hubDisplay(part('hub'));
   const wide=name==='cart'||name==='bench';
   const bounds=[];
-  const minX=name==='bench'?-95:wide?-242:-100;
-  const maxX=name==='bench'?290:wide?260:100;
-  const minZ=name==='claw'?-100:name==='sorter'?-80:-90;
-  const maxZ=name==='claw'?155:name==='sorter'?125:90;
-  const maxY=name==='sorter'?105:name==='cart'?90:70;
+  const minX=name==='bench'?-95:wide?-242:name==='centrifuge'||name==='sorter'?-145:-100;
+  const maxX=name==='bench'?290:wide?260:name==='centrifuge'||name==='sorter'?145:100;
+  const minZ=name==='centrifuge'?-145:name==='sorter'?-95:name==='airlock'?-125:-90;
+  const maxZ=name==='centrifuge'?145:name==='sorter'?85:name==='airlock'?95:90;
+  const maxY=name==='airlock'?145:name==='sorter'?185:name==='centrifuge'?145:name==='cart'?90:70;
   for(const x of [minX,maxX])for(const z of [minZ,maxZ])for(const y of [0,maxY]){
     bounds.push({center:new Vector3(x,y,z),radius:0});
   }
@@ -162,12 +146,12 @@ export async function loadMechanism(project){
   sceneModel.add(model);
   let lastFrame,lastLights;
   return {
-    model:sceneModel,bounds,target:new Vector3((maxX+minX)/2,name==='sorter'?42:name==='cart'?36:24,-(minZ+maxZ)/2),
+    model:sceneModel,bounds,target:new Vector3((maxX+minX)/2,name==='airlock'||name==='centrifuge'?60:name==='sorter'?74:name==='cart'?36:24,-(minZ+maxZ)/2),
     update(engine,color){
       const {environment}=engine;
       const lights=[engine.hubColor,...engine.pixels].join('/');
-      const frame=[engine.angle,engine.travel,engine.delivery,engine.deliveryColor,engine.clawState,engine.motorAt('E')?.angle,
-        engine.motorAt('F')?.angle,engine.motorAt('C')?.angle,environment.present,environment.distance,environment.color,lights].join('/');
+      const frame=[engine.angle,engine.travel,engine.guardianTarget,engine.motorAt('E')?.angle,
+        engine.motorAt('F')?.angle,engine.motorAt('C')?.angle,environment.present,environment.distance,environment.color,environment.capsulePos,lights].join('/');
       if(frame===lastFrame)return false;
       lastFrame=frame;
       if(lights!==lastLights){

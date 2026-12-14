@@ -59,6 +59,10 @@ for (const activity of activities) {
       } else if (key === 'distanceMin') {
         const d = e.distance();
         assert.ok(d >= expected, `${ex.id}: distance=${d} < ${expected}`);
+      } else if (key === 'bars') {
+        for (const [col, count] of Object.entries(expected)) {
+          assert.equal(e.bars[col], count, `${ex.id}: bars.${col}`);
+        }
       } else {
         assert.equal(e[key], expected, `${ex.id}: ${key}`);
       }

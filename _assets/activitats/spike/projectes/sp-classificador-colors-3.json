@@ -3,8 +3,8 @@
   "version": 2,
   "scenario": "sorter",
   "ports": {
-    "motor": "A",
-    "color": "D",
+    "motor": "E",
+    "color": "A",
     "distance": "D"
   },
   "activity": {
@@ -25,43 +25,9 @@
       "body": [],
       "then": [],
       "else": [],
-      "port": "A",
+      "port": "E",
       "distancePort": "D",
-      "id": "sp-122"
-    },
-    {
-      "type": "setSpeed",
-      "angle": 90,
-      "direction": "shortest",
-      "speed": 55,
-      "seconds": 1,
-      "count": 3,
-      "compare": "<",
-      "threshold": 30,
-      "unit": "cm",
-      "body": [],
-      "then": [],
-      "else": [],
-      "port": "F",
-      "distancePort": "D",
-      "id": "sp-123"
-    },
-    {
-      "type": "motor",
-      "angle": 235,
-      "direction": "clockwise",
-      "speed": null,
-      "seconds": 1,
-      "count": 3,
-      "compare": "<",
-      "threshold": 30,
-      "unit": "cm",
-      "body": [],
-      "then": [],
-      "else": [],
-      "port": "F",
-      "distancePort": "D",
-      "id": "sp-124"
+      "id": "sp-88"
     },
     {
       "type": "if",
@@ -76,10 +42,10 @@
       "body": [],
       "then": [
         {
-          "type": "motor",
+          "type": "barChange",
           "angle": 90,
           "direction": "shortest",
-          "speed": null,
+          "speed": 30,
           "seconds": 1,
           "count": 3,
           "compare": "<",
@@ -88,26 +54,11 @@
           "body": [],
           "then": [],
           "else": [],
+          "color": "green",
+          "delta": 1,
           "port": "A",
           "distancePort": "D",
-          "id": "sp-125"
-        },
-        {
-          "type": "motor",
-          "angle": 25,
-          "direction": "counterclockwise",
-          "speed": null,
-          "seconds": 1,
-          "count": 3,
-          "compare": "<",
-          "threshold": 30,
-          "unit": "cm",
-          "body": [],
-          "then": [],
-          "else": [],
-          "port": "F",
-          "distancePort": "D",
-          "id": "sp-126"
+          "id": "sp-89"
         },
         {
           "type": "hubLight",
@@ -122,10 +73,27 @@
           "body": [],
           "then": [],
           "else": [],
-          "color": "yellow",
+          "color": "green",
           "port": "A",
           "distancePort": "D",
-          "id": "sp-127"
+          "id": "sp-90"
+        },
+        {
+          "type": "motor",
+          "angle": 90,
+          "direction": "shortest",
+          "speed": null,
+          "seconds": 1,
+          "count": 3,
+          "compare": "<",
+          "threshold": 30,
+          "unit": "cm",
+          "body": [],
+          "then": [],
+          "else": [],
+          "port": "E",
+          "distancePort": "D",
+          "id": "sp-91"
         },
         {
           "type": "wait",
@@ -142,24 +110,7 @@
           "else": [],
           "port": "A",
           "distancePort": "D",
-          "id": "sp-128"
-        },
-        {
-          "type": "motor",
-          "angle": 235,
-          "direction": "clockwise",
-          "speed": null,
-          "seconds": 1,
-          "count": 3,
-          "compare": "<",
-          "threshold": 30,
-          "unit": "cm",
-          "body": [],
-          "then": [],
-          "else": [],
-          "port": "F",
-          "distancePort": "D",
-          "id": "sp-129"
+          "id": "sp-92"
         },
         {
           "type": "motor",
@@ -174,9 +125,9 @@
           "body": [],
           "then": [],
           "else": [],
-          "port": "A",
+          "port": "E",
           "distancePort": "D",
-          "id": "sp-130"
+          "id": "sp-93"
         }
       ],
       "else": [
@@ -196,17 +147,17 @@
           "color": "red",
           "port": "A",
           "distancePort": "D",
-          "id": "sp-131"
+          "id": "sp-94"
         }
       ],
       "port": "A",
       "distancePort": "D",
       "predicate": {
         "type": "color",
-        "port": "D",
-        "color": "yellow"
+        "port": "A",
+        "color": "green"
       },
-      "id": "sp-132"
+      "id": "sp-95"
     }
   ],
   "emptyProgram": false,

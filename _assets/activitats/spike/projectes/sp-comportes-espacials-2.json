@@ -1,14 +1,14 @@
 {
   "type": "robotica-spike-prime",
   "version": 2,
-  "scenario": "dial",
+  "scenario": "airlock",
   "ports": {
     "motor": "A",
     "color": "C",
     "distance": "D"
   },
   "activity": {
-    "slug": "sp-indicador-de-torns",
+    "slug": "sp-comportes-espacials",
     "exercise": 2
   },
   "program": [
@@ -16,7 +16,7 @@
       "type": "setSpeed",
       "angle": 90,
       "direction": "shortest",
-      "speed": 45,
+      "speed": 60,
       "seconds": 1,
       "count": 3,
       "compare": "<",
@@ -27,13 +27,13 @@
       "else": [],
       "port": "A",
       "distancePort": "D",
-      "id": "sp-45"
+      "id": "sp-100"
     },
     {
-      "type": "motor",
-      "angle": 0,
+      "type": "waitUntil",
+      "angle": 90,
       "direction": "shortest",
-      "speed": null,
+      "speed": 30,
       "seconds": 1,
       "count": 3,
       "compare": "<",
@@ -44,7 +44,14 @@
       "else": [],
       "port": "A",
       "distancePort": "D",
-      "id": "sp-46"
+      "predicate": {
+        "type": "distance",
+        "port": "D",
+        "compare": ">",
+        "threshold": 25,
+        "unit": "cm"
+      },
+      "id": "sp-101"
     },
     {
       "type": "hubLight",
@@ -62,28 +69,11 @@
       "color": "green",
       "port": "A",
       "distancePort": "D",
-      "id": "sp-47"
-    },
-    {
-      "type": "wait",
-      "angle": 90,
-      "direction": "shortest",
-      "speed": 30,
-      "seconds": 1,
-      "count": 3,
-      "compare": "<",
-      "threshold": 30,
-      "unit": "cm",
-      "body": [],
-      "then": [],
-      "else": [],
-      "port": "A",
-      "distancePort": "D",
-      "id": "sp-48"
+      "id": "sp-102"
     },
     {
       "type": "motor",
-      "angle": 30,
+      "angle": 90,
       "direction": "shortest",
       "speed": null,
       "seconds": 1,
@@ -96,25 +86,7 @@
       "else": [],
       "port": "A",
       "distancePort": "D",
-      "id": "sp-49"
-    },
-    {
-      "type": "hubLight",
-      "angle": 90,
-      "direction": "shortest",
-      "speed": 30,
-      "seconds": 1,
-      "count": 3,
-      "compare": "<",
-      "threshold": 30,
-      "unit": "cm",
-      "body": [],
-      "then": [],
-      "else": [],
-      "color": "blue",
-      "port": "A",
-      "distancePort": "D",
-      "id": "sp-50"
+      "id": "sp-103"
     },
     {
       "type": "wait",
@@ -131,11 +103,11 @@
       "else": [],
       "port": "A",
       "distancePort": "D",
-      "id": "sp-51"
+      "id": "sp-104"
     },
     {
       "type": "motor",
-      "angle": 60,
+      "angle": 0,
       "direction": "shortest",
       "speed": null,
       "seconds": 1,
@@ -148,7 +120,7 @@
       "else": [],
       "port": "A",
       "distancePort": "D",
-      "id": "sp-52"
+      "id": "sp-105"
     },
     {
       "type": "hubLight",
@@ -163,33 +135,16 @@
       "body": [],
       "then": [],
       "else": [],
-      "color": "yellow",
+      "color": "none",
       "port": "A",
       "distancePort": "D",
-      "id": "sp-53"
-    },
-    {
-      "type": "wait",
-      "angle": 90,
-      "direction": "shortest",
-      "speed": 30,
-      "seconds": 1,
-      "count": 3,
-      "compare": "<",
-      "threshold": 30,
-      "unit": "cm",
-      "body": [],
-      "then": [],
-      "else": [],
-      "port": "A",
-      "distancePort": "D",
-      "id": "sp-54"
+      "id": "sp-106"
     }
   ],
   "emptyProgram": false,
   "environment": {
-    "present": false,
-    "distance": 80,
+    "present": true,
+    "distance": 35,
     "force": 0,
     "color": "none",
     "left": false,

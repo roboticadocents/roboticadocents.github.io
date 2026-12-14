@@ -1,0 +1,100 @@
+{
+  "type": "robotica-spike-prime",
+  "version": 2,
+  "scenario": "airlock",
+  "ports": {
+    "motor": "A",
+    "color": "C",
+    "distance": "D"
+  },
+  "activity": {
+    "slug": "sp-comportes-espacials",
+    "exercise": 3
+  },
+  "program": [
+    {
+      "type": "setSpeed",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 60,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "port": "A",
+      "distancePort": "D",
+      "id": "sp-107"
+    },
+    {
+      "type": "if",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 30,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [
+        {
+          "type": "hubLight",
+          "angle": 90,
+          "direction": "shortest",
+          "speed": 30,
+          "seconds": 1,
+          "count": 3,
+          "compare": "<",
+          "threshold": 30,
+          "unit": "cm",
+          "body": [],
+          "then": [],
+          "else": [],
+          "color": "green",
+          "port": "A",
+          "distancePort": "D",
+          "id": "sp-108"
+        },
+        {
+          "type": "motor",
+          "angle": 90,
+          "direction": "shortest",
+          "speed": null,
+          "seconds": 1,
+          "count": 3,
+          "compare": "<",
+          "threshold": 30,
+          "unit": "cm",
+          "body": [],
+          "then": [],
+          "else": [],
+          "port": "A",
+          "distancePort": "D",
+          "id": "sp-109"
+        }
+      ],
+      "else": [],
+      "port": "A",
+      "distancePort": "D",
+      "predicate": {
+        "type": "color",
+        "port": "C",
+        "color": "green"
+      },
+      "id": "sp-110"
+    }
+  ],
+  "emptyProgram": false,
+  "environment": {
+    "present": false,
+    "distance": 35,
+    "force": 0,
+    "color": "red",
+    "left": false,
+    "right": false
+  }
+}

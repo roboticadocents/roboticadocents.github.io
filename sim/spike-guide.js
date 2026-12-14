@@ -8,36 +8,24 @@ const isEs = document.documentElement.lang === 'es';
 const T = (ca, es) => (isEs ? es : ca);
 
 const MODELS = [
-  { key: 'dial', anchor: 'indicador-torns', project: 'dial', source: 'main', root: 'dial.ldr', label: T('Indicador de torns', 'Indicador de turnos') },
-  { key: 'claw', anchor: 'pinca', project: 'claw', source: 'main', root: 'claw.ldr', label: T('Pinça', 'Pinza') },
+  { key: 'centrifuge', anchor: 'entrenament-astronautes', project: 'centrifuge', source: 'main', root: 'centrifuge.ldr', label: T('Entrenament d’astronautes', 'Entrenamiento de astronautas') },
   { key: 'wheel', anchor: 'sinia', project: 'wheel', source: 'wheel', root: 'sinia.ldr', label: T('Sínia de sis cabines', 'Noria de seis cabinas') },
   { key: 'cart', anchor: 'carreto', project: 'cart', source: 'main', root: 'cart.ldr', label: T('Carretó de repartiment', 'Carrito de reparto') },
-  { key: 'sorter', anchor: 'classificador', project: 'sorter', source: 'main', root: 'sorter.ldr', label: T('Classificador per color', 'Clasificador por color') },
+  { key: 'sorter', anchor: 'classificador', project: 'sorter', source: 'main', root: 'sorter.ldr', label: T('El guardià del magatzem de peces', 'El guardián del almacén de piezas') },
+  { key: 'airlock', anchor: 'comporta-espacial', project: 'airlock', source: 'main', root: 'airlock.ldr', label: T('Comporta espacial', 'Compuerta espacial') },
   { key: 'bench', anchor: 'banc', project: '', source: 'main', root: 'bench.ldr', label: T('Banc de proves', 'Banco de pruebas') },
 ];
 
 // Passos 1 a 1 amb les llistes HTML de _templates/pages/spike-build-page.js
 const GUIDE_STEPS = {
-  dial: [
+  centrifuge: [
     { kind: 'main', idx: 0, cam: 'top-angle', drop: [0, 34, 0] },
     { kind: 'main', idx: 1, cam: 'front-right', drop: [0, 34, 0] },
-    { kind: 'main', idx: 2, cam: 'front-close', drop: [0, 34, 0], ports: ['Port A'] },
-    { kind: 'main', idx: 3, cam: 'front-close', drop: [0, 34, 0] },
-    { kind: 'main', idx: 4, cam: 'front-close', drop: [0, 34, 0] },
-    { kind: 'main', idx: 5, cam: 'front-close', drop: [0, 34, 0] },
-    { kind: 'sub', subs: ['dial-needle.ldr'], subQty: 1, cam: 'sub-iso', ca: 'Submuntatge · Agulla indicadora', es: 'Submontaje · Aguja indicadora' },
-    { kind: 'main', idx: 6, cam: 'top-front', drop: [0, 34, 0], attachSub: { refs: ['dial-needle.ldr'], qty: 1, ca: 'Agulla indicadora muntada', es: 'Aguja indicadora montada' } },
-  ],
-  claw: [
-    { kind: 'main', idx: 0, cam: 'top-angle', drop: [0, 34, 0] },
-    { kind: 'main', idx: 1, cam: 'top-angle', drop: [0, 34, 0] },
     { kind: 'main', idx: 2, cam: 'front-right', drop: [0, 34, 0] },
-    { kind: 'main', idx: 3, cam: 'rear-right', drop: [0, 34, 0], ports: ['Port F'] },
-    { kind: 'main', idx: 4, cam: 'rear-right', drop: [0, 34, 0] },
-    { kind: 'main', idx: 5, cam: 'rear-close', drop: [0, 34, 0] },
-    { kind: 'sub', subs: ['jaw-left.ldr', 'jaw-right.ldr'], subQty: 2, cam: 'sub-iso', ca: 'Submuntatge · Parell de mordasses (esquerra i dreta)', es: 'Submontaje · Par de mordazas (izquierda y derecha)' },
-    { kind: 'main', idx: 6, cam: 'rear-close', drop: [0, 34, 0], attachSub: { refs: ['jaw-left.ldr', 'jaw-right.ldr'], qty: 2, ca: 'Parell de mordasses (esquerra i dreta)', es: 'Par de mordazas (izquierda y derecha)' } },
-    { kind: 'main', idx: 7, cam: 'rear-right', drop: [0, 34, 0] },
+    { kind: 'main', idx: 3, cam: 'front-close', drop: [0, 34, 0], ports: ['Port D'] },
+    { kind: 'sub', subs: ['centrifuge-beam.ldr'], subQty: 1, cam: 'sub-iso', ca: 'Submuntatge · Braç giratori doble', es: 'Submontaje · Brazo giratorio doble' },
+    { kind: 'sub', subs: ['centrifuge-capsule.ldr'], subQty: 1, cam: 'sub-iso', ca: 'Submuntatge · Càpsula de l’astronauta', es: 'Submontaje · Cápsula del astronauta' },
+    { kind: 'main', idx: 4, cam: 'top-front', drop: [0, 34, 0], attachSub: { refs: ['centrifuge-arm.ldr'], qty: 1, ca: 'Braç giratori i càpsula muntats al rotor D', es: 'Brazo giratorio y cápsula montados en el rotor D' } },
   ],
   wheel: [
     { kind: 'wheel-base', idx: 0, cam: 'wheel-front', drop: [0, 34, 0] },
@@ -65,14 +53,10 @@ const GUIDE_STEPS = {
   sorter: [
     { kind: 'main', idx: 0, cam: 'top-angle', drop: [0, 34, 0] },
     { kind: 'main', idx: 1, cam: 'front-right', drop: [0, 34, 0] },
-    { kind: 'main', idx: 2, cam: 'rear-right', drop: [0, 34, 0] },
-    { kind: 'main', idx: 3, cam: 'top-front', drop: [0, 34, 0], ports: ['Port A'] },
-    { kind: 'sub', subs: ['sorter-arm.ldr'], subQty: 1, cam: 'sub-iso', ca: 'Submuntatge · Braç classificador', es: 'Submontaje · Brazo clasificador' },
-    { kind: 'main', idx: 4, cam: 'front-close', drop: [0, 34, 0], ports: ['Port F'], attachSub: { refs: ['sorter-arm.ldr'], qty: 1, ca: 'Braç classificador muntat', es: 'Brazo clasificador montado' } },
-    { kind: 'sub', subs: ['sorter-tower.ldr'], subQty: 2, cam: 'sub-iso', ca: 'Submuntatge · Columna del pòrtic (×2)', es: 'Submontaje · Columna del pórtico (×2)' },
-    { kind: 'main', idx: 5, cam: 'front-right', drop: [0, 34, 0], attachSub: { refs: ['sorter-tower.ldr'], qty: 2, ca: 'Dues columnes del pòrtic (×2)', es: 'Dos columnas del pórtico (×2)' } },
-    { kind: 'main', idx: 6, cam: 'front-close', drop: [0, 34, 0], ports: ['Port D'] },
-    { kind: 'main', idx: 7, cam: 'top-front', drop: [0, 34, 0] },
+    { kind: 'main', idx: 2, cam: 'front-close', drop: [0, 34, 0], ports: ['Port E'] },
+    { kind: 'sub', subs: ['sorter-guardian.ldr'], subQty: 1, cam: 'sub-iso', ports: ['Port A'], ca: 'Submuntatge · Cos del guardià', es: 'Submontaje · Cuerpo del guardián' },
+    { kind: 'main', idx: 3, cam: 'front-right', drop: [0, 34, 0], attachSub: { refs: ['sorter-guardian.ldr'], qty: 1, ca: 'Cos del guardià muntat', es: 'Cuerpo del guardián montado' } },
+    { kind: 'main', idx: 4, cam: 'front-close', drop: [0, 34, 0], ports: ['Port B'] },
   ],
   bench: [
     { kind: 'main', idx: 0, cam: 'top-angle', drop: [0, 34, 0] },
@@ -81,6 +65,16 @@ const GUIDE_STEPS = {
     { kind: 'sub', subs: ['bench-rotor.ldr'], subQty: 1, cam: 'sub-iso', ca: 'Submuntatge · Braç indicador', es: 'Submontaje · Brazo indicador' },
     { kind: 'main', idx: 3, cam: 'top-front', drop: [0, 34, 0], attachSub: { refs: ['bench-rotor.ldr'], qty: 1, ca: 'Braç indicador muntat', es: 'Brazo indicador montado' } },
     { kind: 'main', idx: 4, cam: 'front-right', drop: [0, 34, 0], ports: ['Port D'] },
+  ],
+  airlock: [
+    { kind: 'main', idx: 0, cam: 'top-angle', drop: [0, 34, 0] },
+    { kind: 'main', idx: 1, cam: 'front-right', drop: [0, 34, 0] },
+    { kind: 'main', idx: 2, cam: 'top-front', drop: [0, 34, 0] },
+    { kind: 'main', idx: 3, cam: 'front-right', drop: [0, 34, 0], ports: ['Port A', 'Port F'] },
+    { kind: 'sub', subs: ['airlock-door.ldr'], subQty: 1, cam: 'sub-iso', ports: ['Port D'], ca: 'Submuntatge · Fulla de la comporta', es: 'Submontaje · Hoja de la compuerta' },
+    { kind: 'main', idx: 4, cam: 'front-right', drop: [0, 34, 0], attachSub: { refs: ['airlock-door.ldr'], qty: 1, ca: 'Fulla de la comporta muntada', es: 'Hoja de la compuerta montada' } },
+    { kind: 'main', idx: 5, cam: 'front-close', drop: [0, 34, 0], ports: ['Port B'] },
+    { kind: 'main', idx: 6, cam: 'front-right', drop: [0, 34, 0], ports: ['Port C'] },
   ],
 };
 
@@ -106,9 +100,13 @@ const PART_SPECS = {
   '54696p01.dat': { name: T('Motor angular mitjà', 'Motor angular mediano'), dim: T('Motor M', 'Motor M') },
   '54675.dat': { name: T('Motor angular gran', 'Motor angular grande'), dim: T('Motor L', 'Motor L') },
   '37316.dat': { name: T('Sensor de distància', 'Sensor de distancia'), dim: T('Distància', 'Distancia') },
+  '37312.dat': { name: T('Sensor de força', 'Sensor de fuerza'), dim: T('Força', 'Fuerza') },
   '37308.dat': { name: T('Sensor de color', 'Sensor de color'), dim: 'Color' },
   '39369.dat': { name: T('Placa base Technic', 'Placa base Technic'), dim: '11×19' },
+  '39790.dat': { name: T('Marc Technic', 'Marco Technic'), dim: '11×15' },
   '39794.dat': { name: T('Marc Technic', 'Marco Technic'), dim: '7×11' },
+  '64179.dat': { name: T('Marc Technic', 'Marco Technic'), dim: '5×7' },
+  '15458.dat': { name: T('Panell Technic', 'Panel Technic'), dim: '3×11' },
   '39793.dat': { name: T('Connector Technic', 'Conector Technic'), dim: '3×3' },
   '32278.dat': { name: T('Biga Technic', 'Viga Technic'), dim: '15M' },
   '41239.dat': { name: T('Biga Technic', 'Viga Technic'), dim: '13M' },
@@ -156,6 +154,7 @@ const PART_SPECS = {
   '3020.dat': { name: T('Placa', 'Placa'), dim: '2×4' },
   '3022.dat': { name: T('Placa', 'Placa'), dim: '2×2' },
   '4282.dat': { name: T('Placa llarga', 'Placa larga'), dim: '2×16' },
+  'astronaut.dat': { name: T('Minifigura SPIKE Prime', 'Minifigura SPIKE Prime'), dim: 'Astronauta' },
 };
 
 const COLOR_SWATCH = {
@@ -257,7 +256,20 @@ function makeSubSource(subLines, files, rawText, fallbackMarker) {
   const placement = subLines.length === 2
     ? [`1 16 -12 0 0 1 0 0 0 1 0 0 0 1 ${subLines[0]}`, `1 16 12 0 0 1 0 0 0 1 0 0 0 1 ${subLines[1]}`]
     : [`1 16 0 0 0 1 0 0 0 1 0 0 0 1 ${subLines[0]}`];
-  const defs = subLines.map(name => `0 FILE ${name}\n${(files.get(name) || []).join('\n')}`).join('\n');
+  const allSubs = [];
+  const seen = new Set();
+  const addSub = name => {
+    if (seen.has(name) || !files.has(name)) return;
+    seen.add(name);
+    allSubs.push(name);
+    for (const line of files.get(name)) {
+      const s = line.trim().split(/\s+/);
+      const ref = s[0] === '1' && s.length >= 15 ? s.slice(14).join(' ') : '';
+      if (ref.toLowerCase().endsWith('.ldr')) addSub(ref);
+    }
+  };
+  subLines.forEach(addSub);
+  const defs = allSubs.map(name => `0 FILE ${name}\n${files.get(name).join('\n')}`).join('\n');
   return `0 FILE sub-scene.ldr\n${placement.join('\n')}\n${defs}\n${rawText.slice(rawText.indexOf(fallbackMarker))}`;
 }
 
@@ -692,8 +704,8 @@ function initGuide() {
   }
   requestAnimationFrame(renderLoop);
 
-  const mainUrl = new URL('./models/spike-muntatges.mpd?v=9', import.meta.url).href;
-  const wheelUrl = new URL('./models/sinia-spike.mpd?v=10', import.meta.url).href;
+  const mainUrl = new URL('./models/spike-muntatges.mpd?v=17', import.meta.url).href;
+  const wheelUrl = new URL('./models/sinia-spike.mpd?v=12', import.meta.url).href;
   const colorsUrl = new URL('./models/spike-colors.ldr?v=3', import.meta.url).href;
 
   async function createLoader() {

@@ -3,7 +3,7 @@
   const t = globalThis.RoboticsTranslate;
   const root=document.querySelector('[data-spike-workspace]');if(!root||!window.SpikeSimulation)return;
   const scriptSrc=document.currentScript?.src||location.href;
-  const activitiesURL=new URL('spike-activities.json',scriptSrc);
+  const activitiesURL=new URL('spike-activities.json?v=5',scriptSrc);
   const {Engine,definitions,block,cleanProgram,directions,comparisons,legacyComparisons,units,extraCommands,predicates,reporters,colors,motorPort,distancePort}=window.SpikeSimulation;
   const {icon}=window.CodeyBlocks;
   const projects=window.SpikeProjects;
@@ -32,7 +32,7 @@
     const distance=data.ports?.distance;
     return {program:cleanProgram(data.program),environment:data.environment,scenario:projectKey(data.scenario),
       motor:motorPort.options.some(([,key])=>key===motor)?motor:'A',
-      color:['B','C','D'].includes(color)?color:'C',
+      color:['A','B','C','D'].includes(color)?color:'C',
       distance:validDistancePort(distance),
       activity:data.activity||null};
   }
@@ -48,7 +48,16 @@
     restoreEnvironment(data.environment);
     engine.reset();
   }
+  let draftUpgraded=false;
   function restoreDraft(saved){
+    if(saved.scenario==='claw'){
+      saved={...saved,scenario:'airlock',motor:projects.airlock.motor,color:projects.airlock.color,distance:projects.airlock.distance,program:projects.airlock.program(),environment:{...projects.airlock.environment},activity:null};
+      draftUpgraded=true;
+    }
+    if(saved.scenario==='dial'){
+      saved={...saved,scenario:'centrifuge',motor:projects.centrifuge.motor,color:'C',distance:'D',program:projects.centrifuge.program(),environment:{...projects.centrifuge.environment},activity:null};
+      draftUpgraded=true;
+    }
     const setup=projects[projectKey(saved.scenario)];
     const data=readProject(setup&&saved.program==null?{...saved,program:[]}:saved);
     if(setup&&!data.program.length&&saved.emptyProgram!==true&&!data.activity){
@@ -69,6 +78,21 @@
         data.motor=projects.wheel.motor;
       }
     }
+    if(data.scenario==='sorter'){
+      const hasUnsupportedMotor=list=>list.some(b=>(definitions[b.type]?.category==='motion'&&(b.port??'A')!=='E')
+        ||hasUnsupportedMotor(b.body||[])||hasUnsupportedMotor(b.then||[])||hasUnsupportedMotor(b.else||[]));
+      const serialized=JSON.stringify(data.program);
+      const legacyPorts=data.motor!=='E'||data.color!=='A';
+      const oldGuardianDraft=!data.activity&&serialized.includes('"barClear"')&&!serialized.includes('"or"');
+      if(legacyPorts||hasUnsupportedMotor(data.program)||oldGuardianDraft){
+        data.program=projects.sorter.program();
+        data.motor=projects.sorter.motor;
+        data.color=projects.sorter.color;
+        data.environment={...projects.sorter.environment};
+        data.activity=null;
+        draftUpgraded=true;
+      }
+    }
     loadProject(data);
   }
   const saved=readSaved(storageKey);
@@ -79,17 +103,17 @@
     const setup=projects[key];
     loadProject({scenario:key,program:setup?.program()??[],environment:setup?.environment,motor:setup?.motor??'A',color:'C',distance:setup?.distance??'D',activity:null});
   }
-  const url=new URL(location.href),requested=url.searchParams.get('project');
+  const url=new URL(location.href),rawRequested=url.searchParams.get('project'),requested=rawRequested==='claw'?'airlock':rawRequested==='dial'?'centrifuge':rawRequested;
   if(requested&&projectKey(requested)&&engine.project!==requested&&!url.searchParams.get('activity')){
     chooseProject(requested);
-    save();
+    draftUpgraded=true;
     url.searchParams.delete('project');
     history.replaceState(history.state,'',url);
   }
   function restoreEnvironment(data){
     engine.environment={present:data?.present===true,distance:Math.max(5,Math.min(200,Number(data?.distance)||80)),
       force:Math.max(0,Math.min(10,Number(data?.force)||0)),color:colors.some(([,key])=>key===data?.color)?data.color:'none',
-      left:data?.left===true,right:data?.right===true};
+      left:data?.left===true,right:data?.right===true,capsulePos:data?.capsulePos==='near'?'near':'far'};
   }
   let nativeEditor=null;
   let audioContext,oscillator,gain;
@@ -106,6 +130,7 @@
       if(!activeActivity)localStorage.setItem(storageKey+'-project-'+engine.project,content);
     }catch(_){}
   }
+  if(draftUpgraded)save();
   function halt(){engine.stop();engine.started=false;engine.active=null;if(gain)gain.gain.value=0;}
   function selectedActivity(){return activities.find(a=>a.slug===$('[data-sp-activity]').value);}
   function activityLink(slug){
@@ -202,13 +227,14 @@
     $('[data-sp-distance-controls]').hidden=!sensors.distance;
     $('[data-sp-force-control]').hidden=!sensors.force;
     $('[data-sp-color-control]').hidden=!sensors.color;
-    $('[data-sp-sensor-inputs]').hidden=!sensors.force&&!sensors.color;
+    $('[data-sp-capsule-control]').hidden=!sensors.capsule;
+    $('[data-sp-sensor-inputs]').hidden=!sensors.force&&!sensors.color&&!sensors.capsule;
     $('[data-sp-buttons-group]').hidden=!sensors.buttons;
-    $('[data-sp-claw-control]').hidden=key!=='claw';
-    $('[data-sp-claw-reading]').hidden=key!=='claw';
     $('[data-sp-wheel-reading]').hidden=key!=='wheel';
-    $('[data-sp-dial-reading]').hidden=key!=='dial';
+    $('[data-sp-centrifuge-reading]').hidden=key!=='centrifuge';
     $('[data-sp-cart-reading]').hidden=key!=='cart';
+    $('[data-sp-sorter-reading]').hidden=key!=='sorter';
+    $('[data-sp-airlock-reading]').hidden=key!=='airlock';
     $('[data-sp-distance-title]').textContent=t('Distància ')+engine.distancePort;
     $('[data-sp-range-label]').textContent=key==='cart'?t('Distància inicial de la zona'):t('Distància de l’objecte');
     $('[data-sp-motor-port]').disabled=Boolean(setup);
@@ -221,13 +247,14 @@
     $('[data-sp-motor-label]').textContent='Motor '+engine.motorPort;
     const {present,distance,force,color,left,right}=engine.environment;
     $('[data-sp-present]').checked=present;
-    $('[data-sp-claw-present]').checked=present;
     $('[data-sp-distance]').value=distance;
     $('[data-sp-distance-label]').textContent=distance+' cm';
     $('[data-sp-force]').value=force;
     $('[data-sp-force-label]').textContent=force+' N';
+    root.querySelectorAll('[data-sp-force-press]').forEach(el=>el.classList.toggle('is-pressed',force>0));
     $('[data-sp-color]').value=color;
     $('.sp-color-sample').style.background=cssColors[color];
+    $('[data-sp-capsule-pos]').value=engine.environment.capsulePos||'far';
     $('[data-sp-button="left"]').checked=left;
     $('[data-sp-button="right"]').checked=right;
   }
@@ -246,7 +273,7 @@
     if(b.type==='repeat')return numeric('count',b.count,1,100,1,t('Vegades'));
     if(extraCommands[b.type]){
       const labels={port:t('Port'),direction:t('Sentit'),amount:t('Quantitat'),motionUnit:t('Unitat'),seconds:t('Segons'),note:'Nota MIDI',
-        x:'Columna',y:'Fila',brightness:t('Brillantor %'),color:'Color',volume:t('Volum %')};
+        x:'Columna',y:'Fila',brightness:t('Brillantor %'),color:'Color',volume:t('Volum %'),delta:t('Increment'),value:t('Valor')};
       return extraCommands[b.type][1].map(a=>{
         if(a.type==='field_dropdown')return select(a.name,b[a.name],a.options,labels[a.name]);
         if(a.type==='field_matrix')return `<label>${t('Matriu (25 zeros o uns)')} <input type="text" data-sp-field="matrix" value="${b.matrix}" maxlength="25" pattern="[01]{25}"></label>`;
@@ -336,6 +363,9 @@
       halt();
       activeActivity=null;$('[data-sp-activity]').value='';updateActivitySelect();
       engine.motorPort=setup.motor;
+      engine.colorPort=setup.color??engine.colorPort;
+      engine.distancePort=setup.distance??engine.distancePort;
+      engine.extraMotors=setup.extraMotors??[];
       program=engine.program=setup.program();
       engine.reset();
       target=program;targetIndex=null;movingId=null;
@@ -347,6 +377,15 @@
     if(button.hasAttribute('data-sp-backup'))downloadProject(previous,'programa-spike-anterior.json');
   });
   root.addEventListener('keydown',event=>{if(event.key!=='Escape')return;const menu=event.target.closest('.cr-block-menu[open]');if(menu){menu.open=false;menu.querySelector('summary').focus();}if(movingId){event.preventDefault();cancelMove();}});
+  let forceTimer=0,forcePressAt=0;
+  function pressForce(){clearTimeout(forceTimer);forcePressAt=performance.now();if(engine.environment.force<5)engine.environment.force=5;syncEnvironment();save();}
+  function releaseForce(){if(!forcePressAt)return;const wait=Math.max(0,350-(performance.now()-forcePressAt));forcePressAt=0;clearTimeout(forceTimer);forceTimer=setTimeout(()=>{engine.environment.force=0;syncEnvironment();save();},wait);}
+  root.addEventListener('pointerdown',event=>{if(event.target.closest('[data-sp-force-press]'))pressForce();});
+  window.addEventListener('pointerup',releaseForce);
+  window.addEventListener('pointercancel',releaseForce);
+  window.addEventListener('blur',releaseForce);
+  root.addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&!event.repeat&&event.target.closest('[data-sp-force-press]')){event.preventDefault();pressForce();}});
+  root.addEventListener('keyup',event=>{if((event.key==='Enter'||event.key===' ')&&event.target.closest('[data-sp-force-press]'))releaseForce();});
   root.addEventListener('input',event=>{
     if(event.target.hasAttribute('data-sp-distance')){engine.environment.distance=Number(event.target.value);engine.environment.present=true;syncEnvironment();save();}
     if(event.target.hasAttribute('data-sp-force')){engine.environment.force=Number(event.target.value);syncEnvironment();save();}
@@ -355,8 +394,9 @@
     const input=event.target;
     if(input.hasAttribute('data-sp-activity')){updateActivitySelect();return;}
     if(input.hasAttribute('data-sp-exercise')){updateExerciseSelect();return;}
-    if(input.hasAttribute('data-sp-present')||input.hasAttribute('data-sp-claw-present')){engine.environment.present=input.checked;save();}
+    if(input.hasAttribute('data-sp-present')){engine.environment.present=input.checked;save();}
     if(input.hasAttribute('data-sp-color')){engine.environment.color=input.value;$('.sp-color-sample').style.background=cssColors[input.value];if(input.value!=='none'){engine.delivery='';engine.deliveryColor='';}save();}
+    if(input.hasAttribute('data-sp-capsule-pos')){engine.environment.capsulePos=input.value==='near'?'near':'far';save();}
     if(input.hasAttribute('data-sp-button')){engine.environment[input.dataset.spButton]=input.checked;save();}
     if(input.hasAttribute('data-sp-field')){
       const b=find(input.closest('[data-sp-block]').dataset.spBlock).block,key=input.dataset.spField;
@@ -466,24 +506,14 @@
     }
   }
   function drawProject(){
-    const {project,angle,environment,travel,delivery,deliveryColor,clawState}=engine;
-    if(project==='dial'){
-      $('[data-sp-dial-needle]').setAttribute('transform',`rotate(${angle} 255 180)`);
-      const state=engine.dialState;
-      $('[data-sp-dial-state]').textContent=state;
-      $('[data-sp-dial-badge]').textContent=t('Estat: {0}',state);
-    }
-    if(project==='claw'){
-      const close=Math.min(65,angle)*.42;
-      $('[data-sp-jaw-left]').setAttribute('transform',`rotate(${-close} 207 98)`);
-      $('[data-sp-jaw-right]').setAttribute('transform',`rotate(${close} 313 98)`);
-      const piece=$('[data-sp-claw-piece]');
-      piece.style.display=environment.present?'':'none';
-      piece.setAttribute('transform',clawState==='gripped'?'translate(0 -10)':'');
-      const labels={open:t('Oberta'),gripped:t('Subjectada'),'closed-empty':t('Tancada en buit')};
-      const label=labels[clawState]||t('Oberta');
-      $('[data-sp-claw-state]').textContent=label;
-      $('[data-sp-claw-badge]').textContent=t('Pinça: {0}',label);
+    const {project,angle,environment,travel,guardianTarget,bars}=engine;
+    if(project==='centrifuge'){
+      const near=environment.capsulePos==='near';
+      $('[data-sp-centrifuge-arm]').setAttribute('transform',`rotate(${angle} 260 155)`);
+      $('[data-sp-centrifuge-capsule]').setAttribute('transform',`translate(${near?56:104} 0)`);
+      const label=engine.centrifugeState,g=engine.centrifugeG,speed=Math.round(engine.motorSpeed),cm=near?7:14;
+      $('[data-sp-centrifuge-state]').textContent=engine.centrifugeMoving?`${label} · ${speed}% · ${g} G`:label;
+      $('[data-sp-centrifuge-badge]').textContent=engine.centrifugeMoving?t('{0}% · r={1} cm · {2} G',speed,cm,g):t('Aturada · r={0} cm',cm);
     }
     if(project==='wheel'){
       const wheelAngle=engine.wheelAngle;
@@ -521,27 +551,47 @@
       $('[data-sp-cart-gap]').textContent=environment.present?t('Separació: {0} cm',Math.round(engine.distance())):t('Sense zona al davant');
     }
     if(project==='sorter'){
-      const arm=engine.motorAt('F')?.angle??0;
-      const length=70+Math.max(0,1-arm/235)*79;
-      $('[data-sp-sort-arm]').setAttribute('transform',`rotate(${-angle} 260 160)`);
-      $('[data-sp-arm-line]').setAttribute('d',`M260 160v-${length}`);
-      const piece=$('[data-sp-sort-piece]'),rotation=-angle*Math.PI/180;
-      const located=delivery?[(delivery==='yellow'?112:410),160]:
-        environment.color!=='none'?[260+Math.sin(rotation)*length,160-Math.cos(rotation)*length]:null;
-      piece.style.display=located?'':'none';
-      if(located)piece.setAttribute('transform',`translate(${located.join(' ')})`);
-      const colorKey=deliveryColor||delivery||environment.color;
-      piece.setAttribute('fill',cssColors[colorKey]||cssColors.none);
+      $('[data-sp-guardian-head]').setAttribute('transform',`rotate(${-angle} 260 142)`);
+      const piece=$('[data-sp-guardian-piece]');
+      piece.style.display=environment.color!=='none'?'':'none';
+      piece.setAttribute('fill',cssColors[environment.color]||cssColors.none);
+      $('[data-sp-guardian-force]').setAttribute('fill',environment.force>0?'#16a34a':'#dc2626');
+      const total=Object.values(bars).reduce((sum,n)=>sum+n,0);
+      $('[data-sp-sorter-total]').textContent=t('{0} peces',total);
       const badge=$('[data-sp-sorter-badge]');
-      if(delivery)badge.textContent=t('Safata {0}: {1}',delivery==='yellow'?t('esquerra'):t('dreta'),colorNames[colorKey]||colorKey);
+      if(guardianTarget)badge.textContent=t('Contenidor {0}: {1}',guardianTarget==='green'?t('esquerre'):t('dret'),colorNames[guardianTarget]||guardianTarget);
       else if(environment.color!=='none')badge.textContent=t('Peça detectada: {0}',colorNames[environment.color]||environment.color);
       else badge.textContent=t('Esperant peça');
+    }
+    if(project==='airlock'){
+      const openFrac=Math.min(1,Math.max(0,angle/90));
+      $('[data-sp-airlock-door]').setAttribute('transform',`translate(0 ${-Math.round(openFrac*132)})`);
+      const label=engine.airlockState;
+      $('[data-sp-airlock-state]').textContent=label;
+      $('[data-sp-airlock-badge]').textContent=t('Comporta: {0} ({1}°)',label,Math.round(angle));
+      $('[data-sp-airlock-force]').setAttribute('fill',environment.force>0?'#16a34a':'#dc2626');
+      $('[data-sp-airlock-color]').setAttribute('fill',cssColors[environment.color]||'#cbd5e1');
+      $('[data-sp-airlock-dist]').textContent=environment.present?t('Distància D: {0} cm',Math.round(engine.distance())):t('Distància D');
     }
   }
   function draw(){
     drawHub();
     view?.draw(engine.project,engine,cssColors[engine.environment.color]);
     drawProject();
+    const barchart=$('[data-sp-barchart]');
+    if(barchart){
+      const visible=engine.project==='sorter'||engine.showGraph;
+      barchart.hidden=!visible;
+      if(visible){
+        const max=Math.max(5,...Object.values(engine.bars));
+        for(const [key,val] of Object.entries(engine.bars)){
+          const bar=barchart.querySelector(`[data-sp-bar="${key}"]`);
+          const out=barchart.querySelector(`[data-sp-bar-val="${key}"]`);
+          if(bar)bar.style.height=`${Math.round((val/max)*100)}%`;
+          if(out&&out.textContent!==String(val))out.textContent=String(val);
+        }
+      }
+    }
     $('[data-sp-rotor]').setAttribute('transform',`rotate(${engine.angle} 170 135)`);
     $('[data-sp-angle]').textContent=Math.round(engine.angle)+'°';
     $('[data-sp-distance-value]').textContent=engine.distance()===null?t('Sense objecte'):Math.round(engine.distance())+' cm';

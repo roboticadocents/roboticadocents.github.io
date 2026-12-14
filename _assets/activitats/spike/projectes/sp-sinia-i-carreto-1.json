@@ -27,7 +27,7 @@
       "else": [],
       "port": "F",
       "distancePort": "D",
-      "id": "sp-66"
+      "id": "sp-49"
     },
     {
       "type": "forever",
@@ -67,7 +67,7 @@
               "else": [],
               "port": "F",
               "distancePort": "D",
-              "id": "sp-67"
+              "id": "sp-50"
             }
           ],
           "else": [
@@ -86,7 +86,7 @@
               "else": [],
               "port": "F",
               "distancePort": "D",
-              "id": "sp-68"
+              "id": "sp-51"
             }
           ],
           "port": "A",
@@ -98,7 +98,7 @@
             "threshold": 15,
             "unit": "cm"
           },
-          "id": "sp-69"
+          "id": "sp-52"
         },
         {
           "type": "wait",
@@ -115,14 +115,14 @@
           "else": [],
           "port": "A",
           "distancePort": "D",
-          "id": "sp-70"
+          "id": "sp-53"
         }
       ],
       "then": [],
       "else": [],
       "port": "A",
       "distancePort": "D",
-      "id": "sp-71"
+      "id": "sp-54"
     }
   ],
   "emptyProgram": false,

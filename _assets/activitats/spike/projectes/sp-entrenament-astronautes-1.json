@@ -1,14 +1,14 @@
 {
   "type": "robotica-spike-prime",
   "version": 2,
-  "scenario": "claw",
+  "scenario": "centrifuge",
   "ports": {
-    "motor": "F",
+    "motor": "D",
     "color": "C",
     "distance": "D"
   },
   "activity": {
-    "slug": "sp-pinca-controlada",
+    "slug": "sp-entrenament-astronautes",
     "exercise": 1
   },
   "program": [
@@ -16,7 +16,7 @@
       "type": "setSpeed",
       "angle": 90,
       "direction": "shortest",
-      "speed": 45,
+      "speed": 75,
       "seconds": 1,
       "count": 3,
       "compare": "<",
@@ -25,15 +25,15 @@
       "body": [],
       "then": [],
       "else": [],
-      "port": "F",
+      "port": "D",
       "distancePort": "D",
-      "id": "sp-58"
+      "id": "sp-36"
     },
     {
-      "type": "motor",
-      "angle": 30,
-      "direction": "shortest",
-      "speed": null,
+      "type": "motorStart",
+      "angle": 90,
+      "direction": "clockwise",
+      "speed": 30,
       "seconds": 1,
       "count": 3,
       "compare": "<",
@@ -42,18 +42,36 @@
       "body": [],
       "then": [],
       "else": [],
-      "port": "F",
+      "port": "D",
       "distancePort": "D",
-      "id": "sp-59"
+      "id": "sp-37"
+    },
+    {
+      "type": "wait",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 30,
+      "seconds": 4,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "port": "A",
+      "distancePort": "D",
+      "id": "sp-38"
     }
   ],
   "emptyProgram": false,
   "environment": {
-    "present": true,
+    "present": false,
     "distance": 80,
     "force": 0,
     "color": "none",
     "left": false,
-    "right": false
+    "right": false,
+    "capsulePos": "far"
   }
 }
