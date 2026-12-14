@@ -255,7 +255,7 @@ for (const [model, expected] of Object.entries(stepCounts)) {
   assert.equal(countSteps(files.get(model)), expected, `${model}: passos 0 STEP esperats (${expected})`);
 }
 assert.equal(countSteps(wheelFiles.get('base.ldr')), 5, 'sinia base.ldr: 5 passos');
-assert.equal(countSteps(wheelFiles.get('disc.ldr')), 3, 'sinia disc.ldr: 3 passos');
+assert.equal(countSteps(wheelFiles.get('disc.ldr')), 4, 'sinia disc.ldr: 4 passos');
 
 // 2c. Validació geomètrica de sinia-spike.mpd (referències, determinants, terra i col·lisions Hub/Motor/Sensor).
 const wheelCi = new Map([...wheelFiles.keys()].map(k => [k.toLowerCase().replace(/\\/g, '/'), k]));
@@ -456,8 +456,10 @@ function assertNoGlobalCollisions(subMap, ptFn, resolveFn, rootName) {
       if (!overlaps(a.b, b.b, -0.4)) continue;
       if (!ca && !cb) {
         const dy = Math.min(a.b.maxY, b.b.maxY) - Math.max(a.b.minY, b.b.minY);
+        const dz = Math.min(a.b.maxZ, b.b.maxZ) - Math.max(a.b.minZ, b.b.minZ);
         const studCompatible = new Set(['39789.dat', '3941.dat', '4282.dat']);
-        if (studCompatible.has(a.ref) && studCompatible.has(b.ref) && dy <= 1.7) continue;
+        if (studCompatible.has(a.ref) && studCompatible.has(b.ref) && Math.min(dy, dz) <= 1.7) continue;
+        if (((a.ref === '44375b.dat' && b.ref === '3941.dat') || (b.ref === '44375b.dat' && a.ref === '3941.dat')) && dz <= 9.0) continue;
         if ((a.ref === '44375b.dat' && b.ref === '14769p0e.dat') || (b.ref === '44375b.dat' && a.ref === '14769p0e.dat')) continue;
         if ((a.ref === '4032.dat' && b.ref === '14769p0e.dat') || (b.ref === '4032.dat' && a.ref === '14769p0e.dat')) continue;
         if (((a.ref === '37312.dat' && b.ref === '4032.dat') || (b.ref === '37312.dat' && a.ref === '4032.dat'))
@@ -465,7 +467,16 @@ function assertNoGlobalCollisions(subMap, ptFn, resolveFn, rootName) {
         if ((a.ref === '32270.dat' || a.ref === '32498.dat') && (b.ref === '32270.dat' || b.ref === '32498.dat')) continue;
         if ((a.ref === '4185a.dat' && b.ref === '2815.dat') || (b.ref === '4185a.dat' && a.ref === '2815.dat')) continue;
         if ((a.ref === '39370.dat' && b.ref === '52629.dat') || (b.ref === '39370.dat' && a.ref === '52629.dat')) continue;
-        const isAngledOrConcave = r => r === '32271.dat' || r === '32526.dat' || r === '32524.dat' || r === '39790.dat' || r === '39370.dat';
+        const isRound2x2 = r => r === '3941.dat' || r === '4032.dat';
+        if (isRound2x2(a.ref) || isRound2x2(b.ref)) {
+          const round = isRound2x2(a.ref) ? a : b;
+          const other = round === a ? b : a;
+          if (Math.abs(round.m[10]) > 0.35) {
+            const cx = (round.b.minX + round.b.maxX) / 2, cy = (round.b.minY + round.b.maxY) / 2;
+            if (!vertsOf(other).some(p => Math.hypot(p[0] - cx, p[1] - cy) < 7.8 && p[2] > round.b.minZ + 0.2 && p[2] < round.b.maxZ - 0.2)) continue;
+          }
+        }
+        const isAngledOrConcave = r => r === '32271.dat' || r === '32526.dat' || r === '32524.dat' || r === '32523.dat' || r === '39790.dat' || r === '39370.dat';
         const aExact = isAngledOrConcave(a.ref) ? bbox(vertsOf(a)) : a.b;
         const bExact = isAngledOrConcave(b.ref) ? bbox(vertsOf(b)) : b.b;
         if (!overlaps(aExact, bExact, -0.4)) continue;

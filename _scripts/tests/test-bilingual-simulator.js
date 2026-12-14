@@ -13,6 +13,13 @@ assert.match(spanish, /<html lang="es">/);
 assert.match(spanish, /Programa nuevo/);
 assert.match(spanish, /Noria de seis cabinas/);
 assert.match(spanish, /messages-es\.js/);
+for (const html of [valencian, spanish]) {
+  assert.equal(html.includes('data-sp-bench'), false, 'No hi ha d’haver selector separat d’exemples al banc');
+  assert.equal(html.includes('data-sp-load-bench'), false, 'No hi ha d’haver botó separat d’exemples al banc');
+  assert.ok(html.includes('data-sp-activity'), 'Ha d’incloure selector unificat d’activitats');
+  assert.ok(html.includes('data-sp-load-example'), 'Ha d’incloure botó unificat d’exemple');
+}
+assert.ok(spanish.includes('Actividades y ejemplos'), 'Traducció de Activitats i exemples');
 for (const robot of ['tale-bot', 'coding-set', 'codey-rocky', 'spike']) {
   assert.ok(spanish.includes(`data-robot-tab="${robot}"`));
 }

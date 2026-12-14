@@ -329,9 +329,10 @@ function buildStepsForModel(spec, mainFiles, wheelFiles) {
         rawPartLines = newDisc;
       } else if (def.kind === 'wheel-cabins') {
         prevBase = baseSteps.flat();
-        prevDisc = discSteps.flat();
+        prevDisc = discSteps.slice(0, 3).flat();
+        newDisc = discSteps[3] || [];
         newCabins = cabinPlacements;
-        rawPartLines = cabinPlacements;
+        rawPartLines = [...cabinPlacements, ...newDisc];
       }
 
       const bomParts = [...collectParts(wheelFiles, rawPartLines).values()];
@@ -708,7 +709,7 @@ function initGuide() {
   requestAnimationFrame(renderLoop);
 
   const mainUrl = new URL('./models/spike-muntatges.mpd?v=18', import.meta.url).href;
-  const wheelUrl = new URL('./models/sinia-spike.mpd?v=12', import.meta.url).href;
+  const wheelUrl = new URL('./models/sinia-spike.mpd?v=13', import.meta.url).href;
   const colorsUrl = new URL('./models/spike-colors.ldr?v=3', import.meta.url).href;
 
   async function createLoader() {
