@@ -55,7 +55,7 @@ const guideStudio=`
    </aside>
   </div>
  </section>
- <script type="module" src="../spike-guide.js?v=19"></script>`;
+ <script type="module" src="../spike-guide.js?v=20"></script>`;
 
 const modelGuides=`
  <section id="indicador-torns">
@@ -152,8 +152,8 @@ const modelGuides=`
 
  <section id="banc">
   <h2>Banc de proves</h2>
-  <p>Muntatge base per practicar angles, velocitats i lectures del sensor de distància amb el motor al port A i el sensor al port D.</p>
-  <p class="sp-guide-ports"><span>Ports: Port A · Port D</span><span>6 passos</span></p>
+  <p>Muntatge base per practicar angles, velocitats, polsacions i lectures de distància amb el motor al port A, el sensor de força al port B i el sensor de distància al port D.</p>
+  <p class="sp-guide-ports"><span>Ports: Port A · Port B · Port D</span><span>7 passos</span></p>
   <ol class="sp-build-steps">
    <li data-step="1"><span class="sp-step-head">Placa base i passadors de fixació</span><p class="sp-step-body">Col·loca la placa base groga 11×19 plana damunt la taula i inserix quatre passadors negres al costat esquerre.</p><p class="sp-step-check">Comprova: els passadors guien el muntatge exacte del Hub sobre la placa.</p></li>
    <li data-step="2"><span class="sp-step-head">Hub gran a l’esquerra</span><p class="sp-step-body">Encaixa el Hub gran a l’esquerra de la placa base aprofitant els quatre passadors, amb la matriu 5×5 i els botons cap amunt.</p><p class="sp-step-check">Comprova: tota la meitat dreta de la placa base queda lliure per a l’actuador i el sensor.</p></li>
@@ -161,6 +161,7 @@ const modelGuides=`
    <li data-step="4"><span class="sp-step-head">Submuntatge: braç indicador</span><p class="sp-step-body">Munta a part el braç indicador travessant la biga negra de 9M amb l’eix 4M i el casquet gris, i fixa la punta groga de 3M amb dos passadors negres.</p><p class="sp-step-check">Comprova: l’eix sobresurt per sota per connectar-lo al motor A i la punta groga marca clarament l’angle.</p></li>
    <li data-step="5"><span class="sp-step-head">Acoblament del braç sobre el motor A</span><p class="sp-step-body">Inserix l’eix del braç indicador al disc central del motor A en posició frontal de referència.</p><p class="sp-step-check">Comprova: el braç pot girar completament sense col·lisionar amb el Hub ni amb la placa.</p></li>
    <li data-step="6"><span class="sp-step-head">Sensor D i objecte de prova</span><p class="sp-step-body">Fixa dos connectors negres 3×3 a la vora dreta amb quatre passadors, acobla-hi el sensor de distància (port D) amb dos passadors més i posa la torre blava de maons 2×4 davant.</p><p class="sp-step-check">Comprova: en desplaçar l’objecte davant del sensor, varia la lectura sense interferència del braç.</p></li>
+   <li data-step="7"><span class="sp-step-head">Sensor de força al port B</span><p class="sp-step-body">Fixa el sensor de força (port B) al centre frontal de la placa groga amb dos passadors negres, entre el Hub i el motor A, i remata el polsador amb l’eix roig 2M, la placa rodona 2×2 blau cel i la rajola blanca d’espiral.</p><p class="sp-step-check">Comprova: el botó frontal queda accessible per prémer-lo sense interferir amb el gir del braç indicador.</p></li>
   </ol>
   <p class="sp-build-actions"><button type="button" class="sp-step-btn" data-sp-select-guide="#banc">Mostra en 3D</button> · <a href="../?robot=spike">Obri el banc de proves al simulador</a> · <a href="https://education.lego.com/v3/assets/blt293eea581807678a/blt28cad37f1f002fd3/5f8801b982eaa522ca601c89/le_spike_prime_element_overview.pdf" target="_blank" rel="noopener">Inventari de peces (PDF · LEGO)</a></p>
  </section>`;

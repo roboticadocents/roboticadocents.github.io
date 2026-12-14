@@ -3,7 +3,7 @@ import {
   WebGLRenderer, Spherical, Vector3, Group, Mesh, BoxGeometry, MeshBasicMaterial,
   GridHelper, CanvasTexture, Sprite, SpriteMaterial, LDrawLoader, LDrawConditionalLineMaterial
 } from './vendor/three/viewer-r177.js?v=3';
-import { buildGuideCables } from './spike-cables.js?v=2';
+import { buildGuideCables } from './spike-cables.js?v=3';
 
 const isEs = document.documentElement.lang === 'es';
 const T = (ca, es) => (isEs ? es : ca);
@@ -95,6 +95,7 @@ const GUIDE_STEPS = {
     { kind: 'sub', subs: ['bench-rotor.ldr'], subQty: 1, cam: 'sub-iso', ca: 'Submuntatge · Braç indicador', es: 'Submontaje · Brazo indicador' },
     { kind: 'main', idx: 3, cam: 'top-front', drop: [0, 34, 0], attachSub: { refs: ['bench-rotor.ldr'], qty: 1, ca: 'Braç indicador muntat', es: 'Brazo indicador montado' } },
     { kind: 'main', idx: 4, cam: 'front-right', drop: [0, 34, 0], ports: ['Port D'] },
+    { kind: 'main', idx: 5, cam: 'front-close', drop: [0, 34, 0], ports: ['Port B'] },
   ],
   airlock: [
     { kind: 'main', idx: 0, cam: 'top-angle', drop: [0, 34, 0] },
@@ -738,7 +739,7 @@ function initGuide() {
   }
   requestAnimationFrame(renderLoop);
 
-  const mainUrl = new URL('./models/spike-muntatges.mpd?v=18', import.meta.url).href;
+  const mainUrl = new URL('./models/spike-muntatges.mpd?v=19', import.meta.url).href;
   const wheelUrl = new URL('./models/sinia-spike.mpd?v=13', import.meta.url).href;
   const colorsUrl = new URL('./models/spike-colors.ldr?v=3', import.meta.url).href;
 

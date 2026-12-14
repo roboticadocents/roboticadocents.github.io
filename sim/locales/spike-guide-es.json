@@ -547,5 +547,9 @@
   "Guia original (PDF · Escola 4.0)": "Guía original (PDF · Escola 4.0)",
   "Guia original (subeen40)": "Guía original (subeen40)",
   "Guia original (PDF · LEGO Education)": "Guía original (PDF · LEGO Education)",
-  "Inventari de peces (PDF · LEGO)": "Inventario de piezas (PDF · LEGO)"
+  "Inventari de peces (PDF · LEGO)": "Inventario de piezas (PDF · LEGO)",
+  "Muntatge base per practicar angles, velocitats, polsacions i lectures de distància amb el motor al port A, el sensor de força al port B i el sensor de distància al port D.": "Montaje base para practicar ángulos, velocidades, pulsaciones y lecturas de distancia con el motor en el puerto A, el sensor de fuerza en el puerto B y el sensor de distancia en el puerto D.",
+  "Ports: Port A · Port B · Port D": "Puertos: Puerto A · Puerto B · Puerto D",
+  "Fixa el sensor de força (port B) al centre frontal de la placa groga amb dos passadors negres, entre el Hub i el motor A, i remata el polsador amb l’eix roig 2M, la placa rodona 2×2 blau cel i la rajola blanca d’espiral.": "Fija el sensor de fuerza (puerto B) en el centro frontal de la placa amarilla con dos pasadores negros, entre el Hub y el motor A, y remata el pulsador con el eje rojo 2M, la placa redonda 2×2 azul celeste y la baldosa blanca de espiral.",
+  "Comprova: el botó frontal queda accessible per prémer-lo sense interferir amb el gir del braç indicador.": "Comprueba: el botón frontal queda accesible para pulsarlo sin interferir con el giro del brazo indicador."
 }

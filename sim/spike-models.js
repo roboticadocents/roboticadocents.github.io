@@ -1,6 +1,6 @@
 import {LDrawLoader,LDrawConditionalLineMaterial,Vector3,Group,Mesh,BoxGeometry,PlaneGeometry,CylinderGeometry,
   MeshBasicMaterial,CanvasTexture,SRGBColorSpace} from './vendor/three/viewer-r177.js?v=3';
-import {buildSimulatorCables} from './spike-cables.js?v=2';
+import {buildSimulatorCables} from './spike-cables.js?v=3';
 
 const asset=name=>new URL('./models/'+name,import.meta.url).href;
 let packedModels;
@@ -48,7 +48,7 @@ function hubDisplay(hub){
 
 export async function loadMechanism(project){
   const name=project||'bench';
-  packedModels??=fetch(asset('spike-muntatges.mpd?v=18')).then(response=>{
+  packedModels??=fetch(asset('spike-muntatges.mpd?v=19')).then(response=>{
     if(!response.ok)throw new Error('No s’ha pogut llegir l’arxiu LDraw');
     return response.text();
   }).catch(error=>{packedModels=undefined;throw error;});
@@ -113,11 +113,12 @@ export async function loadMechanism(project){
       break;
     }
     default:{
-      const rotor=part('bench-rotor'),object=part('bench-object');
+      const rotor=part('bench-rotor'),object=part('bench-object'),button=part('bench-button');
       update=engine=>{
         rotor.rotation.y=rotation(-engine.angle);
         object.position.x=98+engine.environment.distance*.85;
         object.visible=engine.environment.present;
+        button.position.z=-48+(engine.environment.force>0?3.2:0);
       };
     }
   }
@@ -153,7 +154,7 @@ export async function loadMechanism(project){
       const {environment}=engine;
       const lights=[engine.hubColor,...engine.pixels].join('/');
       const frame=[engine.angle,engine.airlockAngle,engine.travel,engine.guardianTarget,engine.motorAt('E')?.angle,
-        engine.motorAt('F')?.angle,engine.motorAt('C')?.angle,environment.present,environment.distance,environment.color,environment.capsulePos,lights].join('/');
+        engine.motorAt('F')?.angle,engine.motorAt('C')?.angle,environment.present,environment.distance,environment.force,environment.color,environment.capsulePos,lights].join('/');
       if(frame===lastFrame)return false;
       lastFrame=frame;
       if(lights!==lastLights){

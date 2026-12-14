@@ -42,7 +42,7 @@ for (const [index, exercise] of exercises.entries()) {
 }
 const guides = read('es/sim/montajes-spike/index.html');
 const guidesVa = read('sim/muntatges-spike/index.html');
-const expectedGuideSteps = { 'entrenament-astronautes': 7, sinia: 10, carreto: 8, classificador: 6, 'comporta-espacial': 8, banc: 6 };
+const expectedGuideSteps = { 'entrenament-astronautes': 7, sinia: 10, carreto: 8, classificador: 6, 'comporta-espacial': 8, banc: 7 };
 for (const { guide } of Object.values(require('../../sim/spike-projects'))) {
   assert.ok(guides.includes(`id="${guide}"`), `Guia castellana de ${guide}`);
 }

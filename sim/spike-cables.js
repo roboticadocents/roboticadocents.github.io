@@ -270,6 +270,12 @@ const CABLE_SPECS = {
       mids: [[42, -14.4, 2], [28, -18, 16], [2, -28, 14], [-10, -35.2, 0]],
       port: [-20.4, -35.2, 0], portDir: [1, 0, 0],
     },
+    {
+      id: 'bench-B', portLabel: 'Port B', stepIdx: 6,
+      stub: [-8, -20, -28], stubDir: [0, 0, 1],
+      mids: [[-8, -20, -14], [-8, -24, 6], [-8, -35.2, 16]],
+      port: [-20.4, -35.2, 16], portDir: [1, 0, 0],
+    },
   ],
   centrifuge: [
     {

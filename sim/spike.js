@@ -362,8 +362,8 @@
     const sensors=setup?.sensors??{distance:true,force:true,color:true,buttons:true};
     root.dataset.spScenario=key;
     projectSelect.value=recovery?'recovery-'+recovery.slot:key;
-    guide.hidden=!setup;
-    if(setup)guide.href=guidePath+'#'+setup.guide;
+    guide.hidden=Boolean(recovery);
+    guide.href=guidePath+'#'+(setup?setup.guide:'banc');
     for(const panel of root.querySelectorAll('[data-sp-panel]'))panel.hidden=panel.dataset.spPanel!==key;
     $('[data-sp-distance-reading]').hidden=!sensors.distance;
     $('[data-sp-distance-controls]').hidden=!sensors.distance;

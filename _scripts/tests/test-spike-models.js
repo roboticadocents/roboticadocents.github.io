@@ -31,7 +31,7 @@ const resolve = name => {
 
 const requiredGroups = [
   'hub.ldr', 'palet.ldr',
-  'bench.ldr', 'bench-rotor.ldr', 'bench-object.ldr',
+  'bench.ldr', 'bench-rotor.ldr', 'bench-object.ldr', 'bench-button.ldr',
   'centrifuge.ldr', 'centrifuge-arm.ldr', 'centrifuge-beam.ldr', 'centrifuge-capsule.ldr',
   'cart.ldr', 'cart-caster.ldr', 'cart-wheel-c.ldr', 'cart-wheel-d.ldr', 'cart-destination.ldr',
   'sorter.ldr', 'sorter-guardian.ldr',
@@ -122,7 +122,7 @@ for (const model of ['bench.ldr', 'centrifuge.ldr', 'cart.ldr', 'sorter.ldr', 'c
   const hub = boxes.find(x => x.ref === 'hub.ldr');
   if (hub) {
     for (const item of boxes) {
-      if (['54696p01.dat', '54675.dat', '37316.dat', '37308.dat'].includes(item.ref)) {
+      if (['54696p01.dat', '54675.dat', '37316.dat', '37308.dat', '37312.dat'].includes(item.ref)) {
         assert.equal(overlaps(hub.b, item.b), false, `${model}: hub.ldr solapa amb ${item.ref}`);
       }
     }
@@ -214,7 +214,7 @@ function findHoles(name, mat, out = [], depth = 0) {
   }
   return out;
 }
-const minPins = { 'bench.ldr': 15, 'centrifuge.ldr': 16, 'cart.ldr': 20, 'sorter.ldr': 20, 'airlock.ldr': 20 };
+const minPins = { 'bench.ldr': 17, 'centrifuge.ldr': 16, 'cart.ldr': 20, 'sorter.ldr': 20, 'airlock.ldr': 20 };
 for (const [model, expectedMin] of Object.entries(minPins)) {
   const { parts, pins } = collectPartsAndPins(model);
   assert.ok(pins.length >= expectedMin, `${model}: mínim ${expectedMin} passadors reals (${pins.length})`);
@@ -242,7 +242,7 @@ for (const [model, expectedMin] of Object.entries(minPins)) {
 }
 
 // 2b. Passos 0 STEP en tots els muntatges i a la sínia.
-const stepCounts = { 'bench.ldr': 5, 'centrifuge.ldr': 5, 'cart.ldr': 6, 'sorter.ldr': 5, 'airlock.ldr': 7 };
+const stepCounts = { 'bench.ldr': 6, 'centrifuge.ldr': 5, 'cart.ldr': 6, 'sorter.ldr': 5, 'airlock.ldr': 7 };
 const countSteps = lines => {
   let n = 0, cur = 0;
   for (const l of lines) {
