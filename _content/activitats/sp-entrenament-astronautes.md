@@ -29,7 +29,7 @@ Programar velocitats progressives i avisos sonors en una centrifugadora espacial
 
 Si cal, segueix [Primeres passes amb SPIKE Prime](../../tutorial/sp-primeres-passes/index.html). Connecta el hub, comprova els ports abans d’executar i mantén accessible el botó central del hub per aturar el programa.
 
-Munteu la centrifugadora d’Escola 4.0 amb les quatre rodes de base, el marc 11×15, el hub al centre, el motor angular gran al port D i el braç doble amb la càpsula de l’astronauta. Al tercer exercici, desplaceu la càpsula cap al centre del braç per comparar la força centrífuga.
+Per a la prova física, consulteu la guia original d’Escola 4.0 i munteu el model amb el motor al port D. La correspondència amb el muntatge del simulador encara no està validada peça per peça.
 
 Els valors del paper i del simulador són casos controlats. Al robot físic, mesureu els angles i distàncies reals (superfície, bateria i fricció influeixen en el moviment) i justifiqueu cada ajust.
 
@@ -65,7 +65,7 @@ La seqüència només arriba a velocitat mitjana (50 %). Afegeix la tercera fase
 
 ### 3. Avisos sonors i distància de la càpsula
 
-Insereix una nota abans de cada canvi de velocitat (60, 67 i 72 durant 0,2 s) i prova-ho amb la càpsula «Prop del centre» (7 cm). Compara la força G amb els 14 cm de l’extrem (Reptes 3 i 4).
+Insereix una nota abans de cada canvi de velocitat (60, 67 i 72 durant 0,2 s). Al simulador, prova la càpsula prop del centre i a l’extrem. Compara el recorregut i l’indicador G (reptes 3 i 4).
 
 ![Programa inicial de l’exercici 3; les peces corresponen als blocs de SPIKE Prime.](_assets/activitats/spike/sp-entrenament-astronautes-3-inici.svg)
 

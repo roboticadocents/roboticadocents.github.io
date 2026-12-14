@@ -37,7 +37,7 @@ Els valors del paper i del simulador són casos controlats. Al robot físic, mes
 
 ### 1. Reconeix i compta peces (verd i roig)
 
-Presenta una peça roja al sensor A: observa com augmenta la barra roja del gràfic, mostra la fletxa dreta i gira el motor E cap al contenidor dret (270°) abans de tornar a 0°.
+Presenta una peça roja al sensor A. Prediu quina barra augmenta, quin senyal mostra i cap a on gira el motor E. Comprova-ho i explica quan torna a 0°.
 
 ![Programa inicial de l’exercici 1; les peces corresponen als blocs de SPIKE Prime.](_assets/activitats/spike/sp-classificador-colors-1-inici.svg)
 
@@ -51,7 +51,7 @@ Presenta una peça roja al sensor A: observa com augmenta la barra roja del grà
 
 ### 2. Buida l’inventari amb el botó B
 
-El programa compta primer dues peces verdes i una roja. Canvia la condició perquè, si es prem el sensor de força B, s’esborre el gràfic de barres i s’encenga la llum blava.
+El programa compta dues peces verdes i una roja. Completa el bloc que detecta el sensor de força B perquè esborre el gràfic de barres i encenga la llum blava.
 
 ![Programa inicial de l’exercici 2; les peces corresponen als blocs de SPIKE Prime.](_assets/activitats/spike/sp-classificador-colors-2-inici.svg)
 

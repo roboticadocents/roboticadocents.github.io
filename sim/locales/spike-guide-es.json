@@ -537,5 +537,8 @@
   "Element a part: suport d’obstacle": "Elemento aparte: soporte de obstáculo",
   "Construeix el suport vertical unint la base magenta d’11M, dues L-bigues blau cel 3×5, el masteler negre de 15M, el reforç groc de 3M i els dos panells negres 3×11 davant de la trajectòria.": "Construye el soporte vertical uniendo la base magenta de 11M, dos vigas en L azul celeste 3×5, el mástil negro de 15M, el refuerzo amarillo de 3M y los dos paneles negros 3×11 frente a la trayectoria.",
   "Comprova: el panell vertical s’alça ferm damunt la taula a l’alçada del sensor frontal.": "Comprueba: el panel vertical se alza firme sobre la mesa a la altura del sensor frontal.",
-  "Obri la base motriu al simulador": "Abre la base motriz en el simulador"
+  "Obri la base motriu al simulador": "Abre la base motriz en el simulador",
+  "Per construir l’indicador de vent de LEGO Education, segueix els dos llibrets originals. L’activitat de torns i el seu model al simulador estan pendents de revisió.": "Para construir el indicador de viento de LEGO Education, sigue los dos manuales originales. La actividad de turnos y su modelo en el simulador están pendientes de revisión.",
+  "Acobla els braços blau cel de la comporta sobre els rotors exteriors dels motors A i F en posició vertical tancada (0°). Configura la parella A i F al programa i mou-la 90° cap avant per obrir i cap arrere per tancar.": "Acopla los brazos azul celeste de la compuerta a los rotores exteriores de los motores A y F en posición vertical cerrada (0°). Configura la pareja A y F en el programa y muévela 90° hacia delante para abrir y hacia atrás para cerrar.",
+  "Comprova els sentits amb els braços desacoblats abans de connectar-los. En el simulador, A gira en sentit antihorari i F en sentit horari per obrir.": "Comprueba los sentidos con los brazos desacoplados antes de conectarlos. En el simulador, A gira en sentido antihorario y F en sentido horario para abrir."
 }

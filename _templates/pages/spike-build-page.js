@@ -55,6 +55,14 @@ const guideStudio=`
  <script type="module" src="../spike-guide.js?v=18"></script>`;
 
 const modelGuides=`
+ <section id="indicador-torns">
+  <h2>Indicador de torns</h2>
+  <p>Per construir l’indicador de vent de LEGO Education, segueix els dos llibrets originals. L’activitat de torns i el seu model al simulador estan pendents de revisió.</p>
+  <ul id="indicador-vent">
+   <li><a href="https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt4d46952fff51cf5f/5ec9093e15b57c6108323939/wind-speed-bi-pdf-book1of2.pdf">Llibret 1 · Base i placa (PDF)</a></li>
+   <li><a href="https://assets.education.lego.com/v3/assets/blt293eea581807678a/blta3fdb404bd9b85a8/5ec909545b71b945b1213bb1/wind-speed-bi-pdf-book2of2.pdf">Llibret 2 · Agulla (PDF)</a></li>
+  </ul>
+ </section>
  <section id="entrenament-astronautes">
   <h2>Entrenament d’astronautes</h2>
   <p>Centrifugadora d’entrenament espacial adaptada d’Escola 4.0 (Generalitat Valenciana, CC BY-SA 4.0) 100 % amb peces del kit SPIKE Prime 45678: base estable amb quatre rodes i marc 11×15, motor angular gran al port D, braç doble de 15M i càpsula desplaçable amb minifigura astronauta.</p>
@@ -132,7 +140,7 @@ const modelGuides=`
    <li data-step="3"><span class="sp-step-head">Hub gran al sostre</span><p class="sp-step-body">Fixa el Hub gran centrat damunt els marcs magenta del sostre amb quatre passadors negres i la matriu LED orientada cap amunt.</p><p class="sp-step-check">Comprova: tots sis ports queden accessibles des dels laterals del pòrtic.</p></li>
    <li data-step="4"><span class="sp-step-head">Motors angulars mitjans als ports A i F</span><p class="sp-step-body">Muntem el motor del port A a la cantonada superior esquerra i el del port F a la dreta, fixant-los amb quatre passadors negres cadascun i els discos giratoris mirant cap enfora.</p><p class="sp-step-check">Comprova: tots dos rotors queden alineats a la mateixa alçada per accionar la fulla alhora.</p></li>
    <li data-step="5"><span class="sp-step-head">Submuntatge: fulla de la comporta i sensor D</span><p class="sp-step-body">Munta a part la fulla unint els dos braços blau cel de 7M, els connectors grisos, dues bigues negres de 9M, dos connectors negres 3×3, el marc obert negre 5×7, dos panells negres 3×11, quatre reforços grocs de 3M i el sensor de distància (port D) fixat amb dos passadors negres al centre frontal dels panells perquè puge amb la comporta.</p><p class="sp-step-check">Comprova: la fulla forma un panell compacte amb el sensor D centrat al davant i els braços preparats als laterals.</p></li>
-   <li data-step="6"><span class="sp-step-head">Acoblament de la comporta als motors A i F</span><p class="sp-step-body">Acobla els braços blau cel de la comporta sobre els rotors exteriors dels motors A i F en posició vertical tancada (0°).</p><p class="sp-step-check">Comprova: en girar els rotors, la fulla puja cap amunt i endavant fins a 90° sense topar amb el sostre.</p></li>
+   <li data-step="6"><span class="sp-step-head">Acoblament de la comporta als motors A i F</span><p class="sp-step-body">Acobla els braços blau cel de la comporta sobre els rotors exteriors dels motors A i F en posició vertical tancada (0°). Configura la parella A i F al programa i mou-la 90° cap avant per obrir i cap arrere per tancar.</p><p class="sp-step-check">Comprova els sentits amb els braços desacoblats abans de connectar-los. En el simulador, A gira en sentit antihorari i F en sentit horari per obrir.</p></li>
    <li data-step="7"><span class="sp-step-head">Sensor de força al port B</span><p class="sp-step-body">Acobla el sensor de força (port B) al lateral frontal esquerre amb passadors blaus llargs i remata el polsador amb l’eix roig 2M, la placa rodona 2×2 blau cel i la rajola blanca d’espiral.</p><p class="sp-step-check">Comprova: el polsador frontal sobresurt net al costat esquerre sense interferir amb la fulla.</p></li>
    <li data-step="8"><span class="sp-step-head">Sensor de color al port C</span><p class="sp-step-body">Fixa el sensor de color (port C) al lateral frontal dret mirant cap endavant amb dos passadors blaus llargs.</p><p class="sp-step-check">Comprova: el sensor de color apunta net al davant i el pas inferior queda completament lliure quan la comporta puja.</p></li>
   </ol>

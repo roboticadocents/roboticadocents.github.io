@@ -13,10 +13,10 @@
   },
   "program": [
     {
-      "type": "setSpeed",
+      "type": "setMovementMotors",
       "angle": 90,
       "direction": "shortest",
-      "speed": 60,
+      "speed": 30,
       "seconds": 1,
       "count": 3,
       "compare": "<",
@@ -25,9 +25,29 @@
       "body": [],
       "then": [],
       "else": [],
+      "leftPort": "A",
+      "rightPort": "F",
       "port": "A",
       "distancePort": "D",
-      "id": "sp-100"
+      "id": "sp-101"
+    },
+    {
+      "type": "setMovementSpeed",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 30,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "movementSpeed": 60,
+      "port": "A",
+      "distancePort": "D",
+      "id": "sp-102"
     },
     {
       "type": "waitUntil",
@@ -51,7 +71,7 @@
         "threshold": 25,
         "unit": "cm"
       },
-      "id": "sp-101"
+      "id": "sp-103"
     },
     {
       "type": "hubLight",
@@ -69,13 +89,13 @@
       "color": "green",
       "port": "A",
       "distancePort": "D",
-      "id": "sp-102"
+      "id": "sp-104"
     },
     {
-      "type": "motor",
+      "type": "moveFor",
       "angle": 90,
-      "direction": "shortest",
-      "speed": null,
+      "direction": "forward",
+      "speed": 30,
       "seconds": 1,
       "count": 3,
       "compare": "<",
@@ -84,9 +104,11 @@
       "body": [],
       "then": [],
       "else": [],
+      "amount": 90,
+      "motionUnit": "degrees",
       "port": "A",
       "distancePort": "D",
-      "id": "sp-103"
+      "id": "sp-105"
     },
     {
       "type": "wait",
@@ -103,13 +125,13 @@
       "else": [],
       "port": "A",
       "distancePort": "D",
-      "id": "sp-104"
+      "id": "sp-106"
     },
     {
-      "type": "motor",
-      "angle": 0,
-      "direction": "shortest",
-      "speed": null,
+      "type": "moveFor",
+      "angle": 90,
+      "direction": "backward",
+      "speed": 30,
       "seconds": 1,
       "count": 3,
       "compare": "<",
@@ -118,9 +140,11 @@
       "body": [],
       "then": [],
       "else": [],
+      "amount": 90,
+      "motionUnit": "degrees",
       "port": "A",
       "distancePort": "D",
-      "id": "sp-105"
+      "id": "sp-107"
     },
     {
       "type": "hubLight",
@@ -138,7 +162,7 @@
       "color": "none",
       "port": "A",
       "distancePort": "D",
-      "id": "sp-106"
+      "id": "sp-108"
     }
   ],
   "emptyProgram": false,

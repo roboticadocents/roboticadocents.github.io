@@ -88,6 +88,8 @@ function prepareDist() {
     'output/pdf/sessio-1-handout-compacte.pdf',
     'output/pdf/sessio-2-handout-compacte-bn.pdf',
     'output/pdf/sessio-2-guia-codey-rocky-bn.pdf',
+    'output/pdf/sessio-3-handout-spike-bn.pdf',
+    'output/pdf/sessio-3-solucions-spike.pdf',
     'output/pdf/spike-prime-barrera-handout-bn.pdf',
   ]) {
     const destination = path.join(DIST_DIR, handout);

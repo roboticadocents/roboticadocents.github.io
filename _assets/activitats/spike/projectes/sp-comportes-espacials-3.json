@@ -13,10 +13,10 @@
   },
   "program": [
     {
-      "type": "setSpeed",
+      "type": "setMovementMotors",
       "angle": 90,
       "direction": "shortest",
-      "speed": 60,
+      "speed": 30,
       "seconds": 1,
       "count": 3,
       "compare": "<",
@@ -25,9 +25,29 @@
       "body": [],
       "then": [],
       "else": [],
+      "leftPort": "A",
+      "rightPort": "F",
       "port": "A",
       "distancePort": "D",
-      "id": "sp-107"
+      "id": "sp-109"
+    },
+    {
+      "type": "setMovementSpeed",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 30,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "movementSpeed": 60,
+      "port": "A",
+      "distancePort": "D",
+      "id": "sp-110"
     },
     {
       "type": "if",
@@ -57,13 +77,13 @@
           "color": "green",
           "port": "A",
           "distancePort": "D",
-          "id": "sp-108"
+          "id": "sp-111"
         },
         {
-          "type": "motor",
+          "type": "moveFor",
           "angle": 90,
-          "direction": "shortest",
-          "speed": null,
+          "direction": "forward",
+          "speed": 30,
           "seconds": 1,
           "count": 3,
           "compare": "<",
@@ -72,9 +92,11 @@
           "body": [],
           "then": [],
           "else": [],
+          "amount": 90,
+          "motionUnit": "degrees",
           "port": "A",
           "distancePort": "D",
-          "id": "sp-109"
+          "id": "sp-112"
         }
       ],
       "else": [],
@@ -85,7 +107,7 @@
         "port": "C",
         "color": "green"
       },
-      "id": "sp-110"
+      "id": "sp-113"
     }
   ],
   "emptyProgram": false,

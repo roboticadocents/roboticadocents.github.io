@@ -15,6 +15,7 @@
 .sp-event { display:flex; align-items:center; gap:6px; margin:12px 0; color:#705c00; font-size:12px; font-weight:600; }
 /* Tons de la paleta SPIKE per a l’editor alternatiu. */
 .sp-workspace .cr-category-motion { --cr-color:#0062a6; --cr-border:#0090f5; --cr-bg:#eef8ff; --cr-hover:#dbf0ff; }
+.sp-workspace .cr-category-movement { --cr-color:#9f204e; --cr-border:#ff5b95; --cr-bg:#fff0f5; --cr-hover:#ffe2ed; }
 .sp-workspace .cr-category-lights { --cr-color:#571cc1; --cr-border:#9b6af6; --cr-bg:#f7f2ff; --cr-hover:#efe5ff; }
 .sp-workspace .cr-category-sound { --cr-color:#642e7f; --cr-border:#c061f1; --cr-bg:#fcf3ff; --cr-hover:#f6e5ff; }
 .sp-workspace .cr-category-graph { --cr-color:#0b7557; --cr-border:#0fbd8c; --cr-bg:#ecfdf5; --cr-hover:#d1fae5; }

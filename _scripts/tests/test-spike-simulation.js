@@ -343,25 +343,103 @@ console.log('SPIKE Prime: cicle de barrera, dos llindars, motor gradual, aturada
  Object.assign(airlock,{project:'airlock',motorPort:'A',extraMotors:['F'],colorPort:'C',distancePort:'D'});
  airlock.environment={present:true,distance:35,force:0,color:'none'};
  assert.equal(airlock.airlockState,'Tancada');
- assert.equal(airlock.angle,0);
+ assert.equal(airlock.airlockAngle,0);
  airlock.start();run(airlock,.3);
- assert.equal(airlock.angle,0);assert.equal(airlock.airlockState,'Tancada');
+ assert.equal(airlock.airlockAngle,0);assert.equal(airlock.airlockState,'Tancada');
 
  // Polsador de força B obri a 90° amb llum verda i torna a tancar després de la pausa.
- airlock.environment.force=5;run(airlock,2);airlock.environment.force=0;
- assert.equal(airlock.angle,90);assert.equal(airlock.airlockState,'Oberta');assert.equal(airlock.hubColor,'green');
+ airlock.environment.force=5;run(airlock,.9);
+ assert.ok(airlock.airlockAngle>0&&airlock.airlockAngle<90);
+ assert.ok(Math.abs(airlock.motorAt('A').angle+airlock.motorAt('F').angle-360)<1e-8);
+ assert.equal(airlock.numeric({type:'speed',port:'A'}),-60);
+ assert.equal(airlock.numeric({type:'speed',port:'F'}),60);
+ run(airlock,1.1);airlock.environment.force=0;
+ assert.equal(airlock.motorAt('A').angle,270);
+ assert.equal(airlock.motorAt('F').angle,90);
+ assert.equal(airlock.airlockAngle,90);assert.equal(airlock.airlockState,'Oberta');assert.equal(airlock.hubColor,'green');
  run(airlock,4);
- assert.equal(airlock.angle,0);assert.equal(airlock.airlockState,'Tancada');
+ assert.equal(airlock.motorAt('A').angle,0);
+ assert.equal(airlock.motorAt('F').angle,0);
+ assert.equal(airlock.airlockAngle,0);assert.equal(airlock.airlockState,'Tancada');
 
  // Distància D < 10 cm obri la comporta.
  airlock.environment.distance=8;run(airlock,2);airlock.environment.distance=35;
- assert.equal(airlock.angle,90);assert.equal(airlock.airlockState,'Oberta');
- run(airlock,4);assert.equal(airlock.angle,0);
+ assert.equal(airlock.airlockAngle,90);assert.equal(airlock.airlockState,'Oberta');
+ run(airlock,4);assert.equal(airlock.airlockAngle,0);
 
  // Color C verd obri la comporta i color C roig manté 0° amb alerta roja.
  airlock.environment.color='green';run(airlock,2);airlock.environment.color='none';
- assert.equal(airlock.angle,90);assert.equal(airlock.airlockState,'Oberta');
- run(airlock,4);assert.equal(airlock.angle,0);
- airlock.environment.color='red';run(airlock,.16);
- assert.equal(airlock.angle,0);assert.equal(airlock.airlockState,'Tancada');assert.equal(airlock.hubColor,'red');
+ assert.equal(airlock.airlockAngle,90);assert.equal(airlock.airlockState,'Oberta');
+ run(airlock,4);assert.equal(airlock.airlockAngle,0);
+ airlock.environment.color='red';run(airlock,.32);
+ assert.equal(airlock.airlockAngle,0);assert.equal(airlock.airlockState,'Tancada');assert.equal(airlock.hubColor,'red');
+
+ const oneMotor=new Engine(cleanProgram([b('motor',{port:'A',angle:270})]));
+ Object.assign(oneMotor,{project:'airlock',motorPort:'A',extraMotors:['F']});
+ oneMotor.step();
+ assert.equal(oneMotor.motorAt('A').angle,270);
+ assert.equal(oneMotor.motorAt('F').angle,0);
+ assert.equal(oneMotor.airlockAngle,0);
+
+ const invalidPair=new Engine(cleanProgram([
+  b('setMovementMotors',{leftPort:'A',rightPort:'A'}),
+  b('moveFor',{direction:'forward',amount:90,motionUnit:'degrees'}),
+ ]));
+ invalidPair.step();
+ invalidPair.step();
+ assert.equal(invalidPair.angle,0);
+ assert.equal(invalidPair.trace,'Tria dos ports diferents amb motor per al moviment.');
+}
+
+// Obrir un esborrany antic conserva els blocs i l’original, amb els ports de l’antic muntatge.
+{
+ const {readFileSync}=require('node:fs');
+ const {runInNewContext}=require('node:vm');
+ const {join}=require('node:path');
+ const engineModule=require('../../sim/spike-engine');
+ const oldKey='robotica-spike-prime-v2';
+ const original=JSON.stringify({
+  type:'robotica-spike-prime',version:2,scenario:'cart',
+  ports:{motor:'A',color:'C',distance:'B'},
+  activity:{slug:'sp-sinia-i-carreto',exercise:2},
+  program:[{type:'repeat',count:3,body:[{type:'motor',port:'E',angle:98},{type:'motor',port:'C',angle:32}]}],
+  environment:{present:true,distance:74},
+ },null,2)+'\n';
+ const entries=new Map([[oldKey,original]]);
+ const elements=new Map();
+ const makeElement=()=>({
+  children:[],dataset:{},style:{},value:'',addEventListener(){},append(){},before(){},
+  getAttribute(){return '/sim/muntatges-spike/';},replaceChildren(){},setAttribute(){},
+ });
+ const element=selector=>{
+  if(!elements.has(selector))elements.set(selector,makeElement());
+  return elements.get(selector);
+ };
+ const handlers=new Map();
+ Object.assign(element('[data-spike-workspace]'),{
+  querySelector:element,querySelectorAll:()=>[],
+  addEventListener:(type,fn)=>handlers.set(type,fn),
+ });
+ const localStorage={
+  get length(){return entries.size;},key:i=>[...entries.keys()][i],
+  getItem:key=>entries.get(key)??null,setItem:(key,value)=>entries.set(key,value),
+ };
+ runInNewContext(readFileSync(join(__dirname,'../../sim/spike.js'),'utf8'),{
+  window:{SpikeSimulation:engineModule,SpikeProjects:require('../../sim/spike-projects'),CodeyBlocks:{icon:()=>''},addEventListener(){}},
+  document:{querySelector:element,createElement:makeElement,addEventListener(){}},
+  localStorage,location:new URL('https://example.test/sim/'),URL,performance:{now:()=>0},
+  fetch:()=>new Promise(()=>{}),requestAnimationFrame(){},
+  RoboticsTranslate:(message,...args)=>message.replace(/\{(\d+)\}/g,(_,i)=>args[i]),
+ });
+ const selection=element('[data-sp-project]');
+ assert.equal(selection.value,'recovery-active');
+ assert.equal(element('[data-sp-motor-port]').value,'A');
+ assert.equal(element('[data-sp-distance-title]').textContent,'Distància B');
+ handlers.get('input')({target:{value:'68',hasAttribute:key=>key==='data-sp-distance'}});
+ const recovered=JSON.parse(entries.get('robotica-spike-prime-v3'));
+ assert.deepEqual(recovered.project.program[0].body.map(item=>item.port),['E','C']);
+ assert.deepEqual(recovered.project.activity,{slug:'sp-sinia-i-carreto',exercise:2});
+ assert.equal(recovered.project.environment.distance,68);
+ assert.equal(recovered.original,original);
+ assert.equal(entries.get(oldKey),original);
 }

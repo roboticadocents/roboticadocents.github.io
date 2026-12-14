@@ -137,7 +137,7 @@
             "angle": 270,
             "running": false
           },
-          "answer": "Canviant el sentit a «pel camí més curt», el motor gira només 90° en sentit antihorari i arriba a 270° en 1 segon en lloc de 3 segons."
+          "answer": "Canviant el sentit a «pel camí més curt», el motor gira 90° en sentit antihorari i arriba a 270°. En el simulador tarda aproximadament 1 segon en lloc de 3; en el motor físic el temps pot variar."
         },
         {
           "id": "sp-angles-i-sentits-3",
@@ -192,7 +192,7 @@
             "motorSpeed": 60,
             "running": false
           },
-          "answer": "L’angle final continua sent 180° (mitja volta), però al 60% tarda la meitat de temps que al 30%."
+          "answer": "L’angle final continua sent 180° (mitja volta). En el simulador, al 60 % tarda la meitat que al 30 %; el temps real depén de les condicions del motor."
         }
       ]
     },
@@ -952,7 +952,7 @@
       "topic": "Patrons",
       "objective": "Programar velocitats progressives i avisos sonors en una centrifugadora espacial (adaptació d’Escola 4.0, Generalitat Valenciana, CC BY-SA 4.0) i comprovar com influeix el radi de gir.",
       "sda": "sp-benvinguda",
-      "robot": "Munteu la centrifugadora d’Escola 4.0 amb les quatre rodes de base, el marc 11×15, el hub al centre, el motor angular gran al port D i el braç doble amb la càpsula de l’astronauta. Al tercer exercici, desplaceu la càpsula cap al centre del braç per comparar la força centrífuga.",
+      "robot": "Per a la prova física, consulteu la guia original d’Escola 4.0 i munteu el model amb el motor al port D. La correspondència amb el muntatge del simulador encara no està validada peça per peça.",
       "duration": "45 min",
       "cycle": "Segon cicle",
       "exercises": [
@@ -1111,7 +1111,7 @@
         {
           "id": "sp-entrenament-astronautes-3",
           "title": "Avisos sonors i distància de la càpsula",
-          "prompt": "Insereix una nota abans de cada canvi de velocitat (60, 67 i 72 durant 0,2 s) i prova-ho amb la càpsula «Prop del centre» (7 cm). Compara la força G amb els 14 cm de l’extrem (Reptes 3 i 4).",
+          "prompt": "Insereix una nota abans de cada canvi de velocitat (60, 67 i 72 durant 0,2 s). Al simulador, prova la càpsula prop del centre i a l’extrem. Compara el recorregut i l’indicador G (reptes 3 i 4).",
           "project": "centrifuge",
           "ports": {
             "motor": "D",
@@ -1226,7 +1226,7 @@
             "centrifugeG": 2.5,
             "running": true
           },
-          "answer": "Intercalem «toca la nota 60 / 67 / 72 durant 0,2 segons» abans de cada fase; en acostar la càpsula a 7 cm el cercle és la meitat i la força G baixa a 2,5 G (front a 4,6 G a l’extrem)."
+          "answer": "Intercalem les notes 60, 67 i 72 durant 0,2 s abans de cada fase. A igual velocitat angular, prop del centre el radi i la velocitat lineal són menors. L’indicador G del simulador és il·lustratiu, no una mesura física."
         }
       ]
     },
@@ -1606,7 +1606,7 @@
         {
           "id": "sp-classificador-colors-1",
           "title": "Reconeix i compta peces (verd i roig)",
-          "prompt": "Presenta una peça roja al sensor A: observa com augmenta la barra roja del gràfic, mostra la fletxa dreta i gira el motor E cap al contenidor dret (270°) abans de tornar a 0°.",
+          "prompt": "Presenta una peça roja al sensor A. Prediu quina barra augmenta, quin senyal mostra i cap a on gira el motor E. Comprova-ho i explica quan torna a 0°.",
           "project": "sorter",
           "ports": {
             "motor": "E",
@@ -1811,7 +1811,7 @@
         {
           "id": "sp-classificador-colors-2",
           "title": "Buida l’inventari amb el botó B",
-          "prompt": "El programa compta primer dues peces verdes i una roja. Canvia la condició perquè, si es prem el sensor de força B, s’esborre el gràfic de barres i s’encenga la llum blava.",
+          "prompt": "El programa compta dues peces verdes i una roja. Completa el bloc que detecta el sensor de força B perquè esborre el gràfic de barres i encenga la llum blava.",
           "project": "sorter",
           "ports": {
             "motor": "E",
@@ -2071,14 +2071,14 @@
       "topic": "Algorismes",
       "objective": "Combinar els sensors de força, distància i color amb senyals lluminoses i sonores per automatitzar el pas segur d’una comporta. Adaptació del recurs «Compuertas espaciales» d’Escola 4.0 (Generalitat Valenciana, CC BY-SA 4.0).",
       "sda": "sp-condicions-compostes",
-      "robot": "Munteu la comporta espacial amb dos motors (ports A i F), sensor de força al port B, sensor de color al port C i sensor de distància al port D (recurs adaptat d’Escola 4.0, Generalitat Valenciana, CC BY-SA 4.0).",
+      "robot": "Munteu la comporta espacial amb dos motors (ports A i F), sensor de força al port B, sensor de color al port C i sensor de distància al port D (recurs adaptat d’Escola 4.0, Generalitat Valenciana, CC BY-SA 4.0). Configura A + F com a motors de moviment. Amb els braços desacoblats, comprova que un moviment cap avant fa girar A en sentit antihorari i F en sentit horari abans d’acoblar la fulla en posició tancada.",
       "duration": "45–50 min",
       "cycle": "Tercer cicle",
       "exercises": [
         {
           "id": "sp-comportes-espacials-1",
           "title": "Obertura amb sensor de força B",
-          "prompt": "Programa l’obertura de la comporta quan es prem el sensor de força B: llum verda, fletxa amunt a la matriu, nota 67, obertura a 90°, pausa de 2 s, nota 60 i tancament a 0°.",
+          "prompt": "Programa l’obertura de la comporta quan es prem el sensor de força B: llum verda, fletxa amunt a la matriu, nota 67, obertura de 90° amb la parella A + F, pausa de 2 s, nota 60 i tancament a 0°.",
           "project": "airlock",
           "ports": {
             "motor": "A",
@@ -2088,9 +2088,13 @@
           "drawProgram": true,
           "starter": [
             {
-              "type": "setSpeed",
-              "port": "A",
-              "speed": 60
+              "type": "setMovementMotors",
+              "leftPort": "A",
+              "rightPort": "F"
+            },
+            {
+              "type": "setMovementSpeed",
+              "movementSpeed": 60
             },
             {
               "type": "waitUntil",
@@ -2104,17 +2108,21 @@
               "color": "green"
             },
             {
-              "type": "motor",
-              "port": "A",
-              "direction": "shortest",
-              "angle": 90
+              "type": "moveFor",
+              "direction": "forward",
+              "amount": 90,
+              "motionUnit": "degrees"
             }
           ],
           "solution": [
             {
-              "type": "setSpeed",
-              "port": "A",
-              "speed": 60
+              "type": "setMovementMotors",
+              "leftPort": "A",
+              "rightPort": "F"
+            },
+            {
+              "type": "setMovementSpeed",
+              "movementSpeed": 60
             },
             {
               "type": "waitUntil",
@@ -2137,10 +2145,10 @@
               "seconds": 0.2
             },
             {
-              "type": "motor",
-              "port": "A",
-              "direction": "shortest",
-              "angle": 90
+              "type": "moveFor",
+              "direction": "forward",
+              "amount": 90,
+              "motionUnit": "degrees"
             },
             {
               "type": "wait",
@@ -2155,10 +2163,10 @@
               "seconds": 0.2
             },
             {
-              "type": "motor",
-              "port": "A",
-              "direction": "shortest",
-              "angle": 0
+              "type": "moveFor",
+              "direction": "backward",
+              "amount": 90,
+              "motionUnit": "degrees"
             },
             {
               "type": "hubLight",
@@ -2189,12 +2197,12 @@
           ],
           "seconds": 1.8,
           "expected": {
-            "angle": 90,
             "airlockState": "Oberta",
             "hubColor": "green",
-            "pixelsOn": 9
+            "pixelsOn": 9,
+            "airlockAngle": 90
           },
-          "answer": "En prémer el sensor de força B, el hub s’il·lumina de verd, mostra la fletxa a la matriu (9 píxels), fa sonar la nota 67 i obri la comporta a 90° abans de tancar passats 2 segons."
+          "answer": "En prémer el sensor de força B, el hub s’il·lumina de verd, mostra la fletxa a la matriu (9 píxels), fa sonar la nota 67. La parella A + F obri la comporta 90° abans de tancar passats 2 segons."
         },
         {
           "id": "sp-comportes-espacials-2",
@@ -2209,9 +2217,13 @@
           "drawProgram": true,
           "starter": [
             {
-              "type": "setSpeed",
-              "port": "A",
-              "speed": 60
+              "type": "setMovementMotors",
+              "leftPort": "A",
+              "rightPort": "F"
+            },
+            {
+              "type": "setMovementSpeed",
+              "movementSpeed": 60
             },
             {
               "type": "waitUntil",
@@ -2228,20 +2240,20 @@
               "color": "green"
             },
             {
-              "type": "motor",
-              "port": "A",
-              "direction": "shortest",
-              "angle": 90
+              "type": "moveFor",
+              "direction": "forward",
+              "amount": 90,
+              "motionUnit": "degrees"
             },
             {
               "type": "wait",
               "seconds": 2
             },
             {
-              "type": "motor",
-              "port": "A",
-              "direction": "shortest",
-              "angle": 0
+              "type": "moveFor",
+              "direction": "backward",
+              "amount": 90,
+              "motionUnit": "degrees"
             },
             {
               "type": "hubLight",
@@ -2250,9 +2262,13 @@
           ],
           "solution": [
             {
-              "type": "setSpeed",
-              "port": "A",
-              "speed": 60
+              "type": "setMovementMotors",
+              "leftPort": "A",
+              "rightPort": "F"
+            },
+            {
+              "type": "setMovementSpeed",
+              "movementSpeed": 60
             },
             {
               "type": "waitUntil",
@@ -2269,20 +2285,20 @@
               "color": "green"
             },
             {
-              "type": "motor",
-              "port": "A",
-              "direction": "shortest",
-              "angle": 90
+              "type": "moveFor",
+              "direction": "forward",
+              "amount": 90,
+              "motionUnit": "degrees"
             },
             {
               "type": "wait",
               "seconds": 2
             },
             {
-              "type": "motor",
-              "port": "A",
-              "direction": "shortest",
-              "angle": 0
+              "type": "moveFor",
+              "direction": "backward",
+              "amount": 90,
+              "motionUnit": "degrees"
             },
             {
               "type": "hubLight",
@@ -2307,16 +2323,16 @@
           ],
           "seconds": 1.8,
           "expected": {
-            "angle": 90,
             "airlockState": "Oberta",
-            "hubColor": "green"
+            "hubColor": "green",
+            "airlockAngle": 90
           },
           "answer": "Substituïm la condició per «D · distància < 10 cm»: fins que la nau o l’astronauta no baixa de 10 cm, la comporta roman tancada a 0°."
         },
         {
           "id": "sp-comportes-espacials-3",
           "title": "Control d’accés amb sensor de color C",
-          "prompt": "Afig una comprovació perquè una targeta verda al port C òbriga la comporta 90°, mentre que una targeta roja mantinga la comporta tancada (0°), encenga la llum roja i faça un avís acústic.",
+          "prompt": "Completa el programa: si el sensor C detecta verd, obri 90°, espera 2 segons i tanca; si detecta roig, mantín la comporta tancada, encén la llum roja i fes un avís acústic.",
           "project": "airlock",
           "ports": {
             "motor": "A",
@@ -2326,9 +2342,13 @@
           "drawProgram": true,
           "starter": [
             {
-              "type": "setSpeed",
-              "port": "A",
-              "speed": 60
+              "type": "setMovementMotors",
+              "leftPort": "A",
+              "rightPort": "F"
+            },
+            {
+              "type": "setMovementSpeed",
+              "movementSpeed": 60
             },
             {
               "type": "if",
@@ -2343,10 +2363,10 @@
                   "color": "green"
                 },
                 {
-                  "type": "motor",
-                  "port": "A",
-                  "direction": "shortest",
-                  "angle": 90
+                  "type": "moveFor",
+                  "direction": "forward",
+                  "amount": 90,
+                  "motionUnit": "degrees"
                 }
               ],
               "else": []
@@ -2354,9 +2374,13 @@
           ],
           "solution": [
             {
-              "type": "setSpeed",
-              "port": "A",
-              "speed": 60
+              "type": "setMovementMotors",
+              "leftPort": "A",
+              "rightPort": "F"
+            },
+            {
+              "type": "setMovementSpeed",
+              "movementSpeed": 60
             },
             {
               "type": "if",
@@ -2371,20 +2395,20 @@
                   "color": "green"
                 },
                 {
-                  "type": "motor",
-                  "port": "A",
-                  "direction": "shortest",
-                  "angle": 90
+                  "type": "moveFor",
+                  "direction": "forward",
+                  "amount": 90,
+                  "motionUnit": "degrees"
                 },
                 {
                   "type": "wait",
                   "seconds": 2
                 },
                 {
-                  "type": "motor",
-                  "port": "A",
-                  "direction": "shortest",
-                  "angle": 0
+                  "type": "moveFor",
+                  "direction": "backward",
+                  "amount": 90,
+                  "motionUnit": "degrees"
                 }
               ],
               "else": [
@@ -2421,12 +2445,12 @@
           },
           "seconds": 1,
           "expected": {
-            "angle": 0,
             "airlockState": "Tancada",
             "hubColor": "red",
-            "running": false
+            "running": false,
+            "airlockAngle": 0
           },
-          "answer": "Quan el sensor C detecta roig dins la branca «si no», la comporta no s’obri (0°, Tancada), el hub es posa roig i sona la nota 55 d’alerta."
+          "answer": "A la branca verda, afegim una espera de 2 segons i el moviment invers de 90° per tancar. A la branca «si no», comprovem el roig, encenem la llum roja i fem sonar la nota 55."
         }
       ]
     }

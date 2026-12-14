@@ -4,7 +4,7 @@ const {definitions,colors,motorPort}=require('../../sim/spike-engine');
 const projects=require('../../sim/spike-projects');
 const {icon}=require('../../sim/codey-blocks');
 function SpikeWorkspace({ guide = 'muntatges-spike/' } = {}){
-  const categories={motion:'Motor',lights:'Llums',sound:'So',graph:'Gràfic',control:'Control',sensor:'Sensors'};
+  const categories={motion:'Motor',movement:'Moviment',lights:'Llums',sound:'So',graph:'Gràfic',control:'Control',sensor:'Sensors'};
   const palette=Object.entries(categories).map(([category,label])=>`<details class="cr-palette-family cr-category-${category}" name="sp-block-family"><summary><span class="cr-category-dot" aria-hidden="true"></span>${label}</summary><div class="cr-palette">${Object.entries(definitions).filter(([type,d])=>type!=='while'&&d.category===category).map(([type,d])=>`<button type="button" data-sp-add="${type}" class="cr-category-${category}">${icon(d.icon)}<span>${d.label}</span></button>`).join('')}</div></details>`).join('');
   return `<section class="cr-workspace sp-workspace" id="panel-controls-spike" role="tabpanel" aria-labelledby="tab-spike" data-spike-workspace hidden>
     <div class="cr-stage-panel">
@@ -190,6 +190,8 @@ function SpikeWorkspace({ guide = 'muntatges-spike/' } = {}){
           ${sceneButton('data-sp-export','Descarrega el projecte','M12 3v12 M7 10l5 5 5-5 M4 16v5h16v-5')}
           <input hidden type="file" accept=".json,application/json" data-sp-import>
           <select aria-label="Muntatge SPIKE" data-sp-project><option value="">Banc de proves</option>${Object.entries(projects).map(([key,project])=>`<option value="${key}">${project.title}</option>`).join('')}</select>
+          <select aria-label="Exemples del banc de proves" data-sp-bench><option value="">Exemples del banc de proves</option></select>
+          <button type="button" class="sim-btn sim-btn-outline" data-sp-load-bench hidden>Carrega el programa</button>
           <select aria-label="Activitat SPIKE" data-sp-activity><option value="">Tria una activitat</option></select>
           <select aria-label="Exercici" data-sp-exercise hidden disabled><option value="0">Tria primer l’activitat</option></select>
           <button type="button" class="sim-btn sim-btn-primary" data-sp-load-activity hidden>Carrega</button>

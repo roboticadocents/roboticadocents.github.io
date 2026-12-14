@@ -36,19 +36,20 @@
       sensors:{distance:true,force:true,color:true,buttons:false},
       environment:{present:true,distance:35,force:0,color:'none'},
       task:t('Prem el sensor de força B, acosta un objecte a menys de 10 cm (D) o mostra verd al sensor C per obrir 90° amb llums i sons. El roig denega el pas.'),
-      note:t('Motors A/F: 0° tancada · 90° oberta. Entrades: força B, color C (verd/roig) i distància D < 10 cm.'),
+      note:t('La parella A + F gira en sentits oposats. La fulla està a 0° quan es tanca i a 90° quan s’obri.'),
       program:()=>{
         const upArrow='0010001110101010010000100';
+        const swing=direction=>block('moveFor',{direction,amount:90,motionUnit:'degrees'});
         const openCycle=[
-          light('green'),matrix(upArrow),beep(67,.2),position(90,'A'),wait(2),
-          block('matrixOff'),beep(60,.2),position(0,'A'),light('none'),
+          light('green'),matrix(upArrow),beep(67,.2),swing('forward'),wait(2),
+          block('matrixOff'),beep(60,.2),swing('backward'),light('none'),
         ];
         const accessOk={
           type:'or',
           left:{type:'force',state:'pressed'},
           right:{type:'or',left:{type:'distance',port:'D',compare:'<',threshold:10,unit:'cm'},right:colour('green','C')},
         };
-        return [speed(60,'A'),forever(
+        return [block('setMovementMotors',{leftPort:'A',rightPort:'F'}),block('setMovementSpeed',{movementSpeed:60}),forever(
           block('if',{predicate:accessOk,then:openCycle,else:[
             block('if',{predicate:colour('red','C'),then:[light('red'),beep(55,.3),light('none')],else:[]}),
           ]}),

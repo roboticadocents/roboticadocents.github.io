@@ -78,7 +78,7 @@ class Response(Flowable):
             labels[1] = 'Resultat i entorn'
         if self.draw_program:
             c.drawString(0, self.height - 12, 'Dibuixa ací el programa o els blocs que afegeixes')
-            c.rect(0, self.height - 92 if self.compact else 102, self.width, 74)
+            c.rect(0, self.height - 92 if self.compact else 102, self.width, 74 if self.compact else 63)
         for i, label in enumerate(labels):
             row, column = divmod(i, self.columns)
             y = 18 + (4 // self.columns - 1 - row) * self.pitch
@@ -94,6 +94,10 @@ def print_blocks(raw):
     root = ET.fromstring(raw)
     ns = '{http://www.w3.org/2000/svg}'
     for el in root.iter():
+        if el.get('id') in ('sb3-dropdownArrow', 'sb3-loopArrow'):
+            for shape in el.iter():
+                if shape.tag == ns + 'path':
+                    shape.set('fill', '#111111')
         classes = el.get('class', '').split()
         if el.tag == ns + 'path' and 'sb3-' in classes:
             el.set('fill', '#f2f2f2')
@@ -185,10 +189,10 @@ def main():
             labelled('En paper.', 'Prediu o completa els blocs abans de comprovar. Les lectures donades són les dades de la prova.'),
             labelled('Al simulador.', 'Obri SPIKE Prime, tria aquesta activitat i l’exercici. Carrega el programa inicial, prova’l i canvia una sola dada.'),
             labelled('Amb el robot.', 'Connecta el Hub SPIKE Prime a l’app SPIKE. ' + a['robot']),
-            para('Els valors reals poden variar segons bateria, superfície i fricció. Mesura i justifica cada ajust.', 'small'),
+            para('Mesura i justifica els ajustos: els valors del simulador són aproximats. Els muntatges complexos requereixen comprovació física amb la guia.', 'small'),
         ]
         # Ajustem l'alçada màxima del diagrama 1 quan la descripció del robot és llarga.
-        story += exercise(a['exercises'][0], 1, maxheight=165)
+        story += exercise(a['exercises'][0], 1, maxheight=225 if a['slug'] == 'sp-classificador-colors' else 165)
         story += [
             PageBreak(),
             para(a['title'], 'title'),

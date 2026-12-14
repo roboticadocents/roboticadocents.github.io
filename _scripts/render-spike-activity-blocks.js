@@ -17,6 +17,7 @@ fs.mkdirSync(outDir, { recursive: true });
 const C = {
   event: '#F5C402',
   motor: '#0090F5',
+  movement: '#FF5B95',
   lights: '#9B6AF6',
   sound: '#C061F1',
   graph: '#0FBD8C',
@@ -29,6 +30,8 @@ const DIR_LABELS = {
   shortest: 'pel camí més curt',
   clockwise: 'en sentit horari',
   counterclockwise: 'en sentit antihorari',
+  forward: 'cap avant',
+  backward: 'cap arrere',
 };
 
 const UNIT_LABELS = {
@@ -158,6 +161,15 @@ function renderList(list, indent = '') {
         break;
       case 'motorStop':
         lines.push(`${indent}${dd(b.port || 'A')} · atura el motor :: ${C.motor}`);
+        break;
+      case 'setMovementMotors':
+        lines.push(`${indent}fixa els motors de moviment a ${dd(b.leftPort)} + ${dd(b.rightPort)} :: ${C.movement}`);
+        break;
+      case 'setMovementSpeed':
+        lines.push(`${indent}fixa la velocitat de moviment al ${num(b.movementSpeed)} % :: ${C.movement}`);
+        break;
+      case 'moveFor':
+        lines.push(`${indent}mou ${dd(DIR_LABELS[b.direction])} durant ${num(b.amount)} ${dd(UNIT_LABELS[b.motionUnit])} :: ${C.movement}`);
         break;
       case 'matrixOn':
         lines.push(`${indent}encén ${matrixLabel(b.matrix)} :: ${C.lights}`);

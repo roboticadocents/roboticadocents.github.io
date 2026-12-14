@@ -27,6 +27,7 @@
   const palette=(colour,colourSecondary,colourTertiary)=>({colour,colourSecondary,colourTertiary});
   const colours={
     motor:palette('#0090F5','#0078CC','#0062A6'),
+    movement:palette('#FF5B95','#E6427B','#CC2D65'),
     lights:palette('#9B6AF6','#691FF0','#571CC1'),
     sound:palette('#C061F1','#8A40AF','#642E7F'),
     graph:palette('#0FBD8C','#0DA57A','#0B8E69'),
@@ -110,10 +111,10 @@
     return {type,...Object.fromEntries(args.map(a=>[a.name,a.type==='input_value'?
       decodeExpression(b.getInputTargetBlock(a.name),depth+1):readField(a,b)]))};
   }
-  const toolbox=Object.entries({event:t('Esdeveniments'),motor:t('Motors'),lights:t('Llums'),sound:t('So'),graph:t('Gràfic'),control:'Control',sensor:t('Sensors'),operators:t('Operadors')}).map(([category,label])=>{
+  const toolbox=Object.entries({event:t('Esdeveniments'),motor:t('Motors'),movement:t('Moviment'),lights:t('Llums'),sound:t('So'),graph:t('Gràfic'),control:'Control',sensor:t('Sensors'),operators:t('Operadors')}).map(([category,label])=>{
     const statements=Object.entries(commands)
       .filter(([type,config])=>config[2]===category&&type!=='while')
-      .map(([type,[,args]])=>`<block type="sp_${type}">${args.filter(a=>a.type==='field_matrix').map(a=>writeField(a,{})).join('')}</block>`).join('');
+      .map(([type,[,args]])=>`<block type="sp_${type}">${args.filter(a=>category==='movement'||a.type==='field_matrix').map(a=>writeField(a,{})).join('')}</block>`).join('');
     const values=Object.entries(expressions).filter(([,config])=>config[2]===category)
       .map(([type,[,args]])=>`<block type="${Object.hasOwn(predicates,type)?'sp_pred_':'sp_report_'}${type}">${args
         .filter(a=>a.check==='Number').map(a=>value(a.name,numericShadow(0))).join('')}</block>`).join('');

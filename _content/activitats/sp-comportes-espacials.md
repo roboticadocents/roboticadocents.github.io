@@ -29,7 +29,7 @@ Combinar els sensors de força, distància i color amb senyals lluminoses i sono
 
 Si cal, segueix [Primeres passes amb SPIKE Prime](../../tutorial/sp-primeres-passes/index.html). Connecta el hub, comprova els ports abans d’executar i mantén accessible el botó central del hub per aturar el programa.
 
-Munteu la comporta espacial amb dos motors (ports A i F), sensor de força al port B, sensor de color al port C i sensor de distància al port D (recurs adaptat d’Escola 4.0, Generalitat Valenciana, CC BY-SA 4.0).
+Munteu la comporta espacial amb dos motors (ports A i F), sensor de força al port B, sensor de color al port C i sensor de distància al port D (recurs adaptat d’Escola 4.0, Generalitat Valenciana, CC BY-SA 4.0). Configura A + F com a motors de moviment. Amb els braços desacoblats, comprova que un moviment cap avant fa girar A en sentit antihorari i F en sentit horari abans d’acoblar la fulla en posició tancada.
 
 Els valors del paper i del simulador són casos controlats. Al robot físic, mesureu els angles i distàncies reals (superfície, bateria i fricció influeixen en el moviment) i justifiqueu cada ajust.
 
@@ -37,7 +37,7 @@ Els valors del paper i del simulador són casos controlats. Al robot físic, mes
 
 ### 1. Obertura amb sensor de força B
 
-Programa l’obertura de la comporta quan es prem el sensor de força B: llum verda, fletxa amunt a la matriu, nota 67, obertura a 90°, pausa de 2 s, nota 60 i tancament a 0°.
+Programa l’obertura de la comporta quan es prem el sensor de força B: llum verda, fletxa amunt a la matriu, nota 67, obertura de 90° amb la parella A + F, pausa de 2 s, nota 60 i tancament a 0°.
 
 ![Programa inicial de l’exercici 1; les peces corresponen als blocs de SPIKE Prime.](_assets/activitats/spike/sp-comportes-espacials-1-inici.svg)
 
@@ -65,7 +65,7 @@ El sensor de distància D activa la comporta massa lluny i amb el comparador equ
 
 ### 3. Control d’accés amb sensor de color C
 
-Afig una comprovació perquè una targeta verda al port C òbriga la comporta 90°, mentre que una targeta roja mantinga la comporta tancada (0°), encenga la llum roja i faça un avís acústic.
+Completa el programa: si el sensor C detecta verd, obri 90°, espera 2 segons i tanca; si detecta roig, mantín la comporta tancada, encén la llum roja i fes un avís acústic.
 
 ![Programa inicial de l’exercici 3; les peces corresponen als blocs de SPIKE Prime.](_assets/activitats/spike/sp-comportes-espacials-3-inici.svg)
 

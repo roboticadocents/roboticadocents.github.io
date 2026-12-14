@@ -3,7 +3,7 @@
   const t = globalThis.RoboticsTranslate;
   const root=document.querySelector('[data-spike-workspace]');if(!root||!window.SpikeSimulation)return;
   const scriptSrc=document.currentScript?.src||location.href;
-  const activitiesURL=new URL('spike-activities.json?v=6',scriptSrc);
+  const activitiesURL=new URL('spike-activities.json?v=7',scriptSrc);
   const {Engine,definitions,block,cleanProgram,directions,comparisons,legacyComparisons,units,extraCommands,predicates,reporters,colors,motorPort,distancePort}=window.SpikeSimulation;
   const {icon}=window.CodeyBlocks;
   const projects=window.SpikeProjects;
@@ -13,57 +13,107 @@
   const guidePath=guide.getAttribute('href');
   const scene3d=window.RoboticsScene3D;
   const view=scene3d?.mount(root,'spike-prime');
-  const storageKey='robotica-spike-prime-v2';
-  function readSaved(key){
-    try{return JSON.parse(localStorage.getItem(key));}catch(_){return null;}
+  // Keep the previous drafts intact when a retired setup is opened on the test bench.
+  const storageKey='robotica-spike-prime-v3';
+  const previousStorageKey='robotica-spike-prime-v2';
+  const recoveryPrefix=storageKey+'-recovery-';
+  const legacySetups={
+    dial:{title:t('Indicador de torns'),motor:'A'},
+    claw:{title:t('Pinça per recollir peces'),motor:'F'},
+    sorter:{title:t('Classificador de peces per color'),motor:'A',color:'D',extraMotors:['F']},
+    cart:{title:t('Carretó de repartiment'),motor:'A',distance:'B',extraMotors:['E','C']},
+  };
+  const recoveries=new Map();
+  const projectSelect=$('[data-sp-project]');
+  const recoveryNotice=document.createElement('p');
+  recoveryNotice.setAttribute('role','status');
+  recoveryNotice.hidden=true;
+  $('[data-sp-native-status]').before(recoveryNotice);
+  const backup=$('[data-sp-backup]');
+  function readText(key){
+    try{return localStorage.getItem(key);}catch(_){return null;}
   }
-  const previous=readSaved('robotica-spike-prime-v1');
-  $('[data-sp-backup]').hidden=!(previous?.type==='robotica-spike-prime'&&previous.program?.length);
+  function readSaved(key){
+    try{return JSON.parse(readText(key));}catch(_){return null;}
+  }
+  const previousKey='robotica-spike-prime-v1',previous=readSaved(previousKey);
+  const previousCopy=previous?.type==='robotica-spike-prime'&&previous.program?.length?readText(previousKey):null;
   let program=[];
   let activities=[];
+  const benchExamples=[
+    ['sp-llums-so-i-botons-1','Hub · Llum i matriu','Executa i observa què queda encés després d’un segon.'],
+    ['sp-llums-so-i-botons-2','Hub · Botó esquerre i so','Executa i prem el botó esquerre del hub per continuar.'],
+    ['sp-llums-so-i-botons-3','Hub · Dos botons','Executa, prem el botó esquerre i després el dret.'],
+    ['sp-angles-i-sentits-1','Motor · Dos girs','Prediu la posició final i executa els girs de 90° i 180°.'],
+    ['sp-angles-i-sentits-2','Motor · Posició i sentit','Observa el camí més curt fins a 270°; canvia el sentit i torna a provar.'],
+    ['sp-angles-i-sentits-3','Motor · Velocitat','Canvia la velocitat i compara la durada del gir de 180°.'],
+    ['sp-sensors-i-llindars-1','Sensor · Distància','Executa amb l’objecte a 25 cm i després a 10 cm; compara les posicions.'],
+    ['sp-sensors-i-llindars-2','Sensor · Força','Executa, prem el sensor de força B i allibera’l quan el motor arribe a 90°.'],
+    ['sp-sensors-i-llindars-3','Sensor · Color','Executa amb verd i torna a provar amb roig; compara les respostes.'],
+  ];
+  const benchSelect=$('[data-sp-bench]'),benchLoad=$('[data-sp-load-bench]');
+  const benchExample=id=>benchExamples.find(item=>item[0]===id);
+  function benchExercise(id){
+    for(const activity of activities){const index=activity.exercises.findIndex(ex=>ex.id===id&&!ex.project);if(index>=0)return {activity,index,exercise:activity.exercises[index]};}
+    return null;
+  }
   let activeActivity=null;
+  let recovery=null,retiredNotice='',activityNotice='';
   const engine=new Engine();
   const colorNames=Object.fromEntries(colors.map(([label,key])=>[key,label]));
-  function validDistancePort(value){return distancePort.options.some(([,key])=>key===value)?value:'D';}
-  function readProject(data){
+  function legacyScenario(data){
+    const {scenario,ports}=data;
+    if(scenario==='dial'||scenario==='claw')return scenario;
+    if(scenario==='sorter'&&(ports?.motor==='A'||ports?.color==='D'))return scenario;
+    if(scenario==='cart'&&(ports?.motor==='A'||ports?.distance==='B'))return scenario;
+    return '';
+  }
+  function addRecovery(slot,scenario,sourceKey){
+    if(recoveries.has(slot))return;
+    recoveries.set(slot,{scenario,sourceKey});
+    const option=document.createElement('option');
+    option.value='recovery-'+slot;
+    option.textContent=t('Recupera {0}',legacySetups[scenario].title);
+    projectSelect.append(option);
+  }
+  function readProject(data,original,slot){
     if(data?.type!=='robotica-spike-prime'||![1,2].includes(data.version))throw new Error(t('No és un projecte del simulador de SPIKE Prime.'));
+    const legacy=legacyScenario(data),setup=legacySetups[legacy];
     const motor=data.version===1?(data.model==='thing'?'F':'A'):data.ports?.motor;
     const color=data.version===1?(data.model==='kiki'?'B':'C'):data.ports?.color;
     const distance=data.ports?.distance;
-    return {program:cleanProgram(data.program),environment:data.environment,scenario:projectKey(data.scenario),
-      motor:motorPort.options.some(([,key])=>key===motor)?motor:'A',
-      color:['A','B','C','D'].includes(color)?color:'C',
-      distance:validDistancePort(distance),
+    return {program:cleanProgram(data.program),environment:data.environment,scenario:legacy?'':projectKey(data.scenario),
+      motor:motorPort.options.some(([,key])=>key===motor)?motor:setup?.motor,
+      color:['A','B','C','D'].includes(color)?color:setup?.color,
+      distance:distancePort.options.some(([,key])=>key===distance)?distance:setup?.distance,
+      recovery:legacy?{scenario:legacy,original,slot}:null,
       activity:data.activity||null};
   }
   function loadProject(data){
     program=engine.program=data.program;
     engine.project=data.scenario??'';
+    recovery=data.recovery??null;
     const setup=projects[engine.project];
     engine.motorPort=engine.project==='wheel'&&data.motor==='A'?'A':setup?.motor??data.motor??'A';
     engine.colorPort=setup?.color??data.color??'C';
-    engine.extraMotors=setup?.extraMotors??[];
+    engine.extraMotors=(recovery?legacySetups[recovery.scenario].extraMotors:setup?.extraMotors)??[];
     engine.distancePort=setup?.distance??data.distance??'D';
     activeActivity=data.activity||null;
     restoreEnvironment(data.environment);
     engine.reset();
   }
-  let draftUpgraded=false;
-  function restoreDraft(saved){
-    if(saved.scenario==='claw'){
-      saved={...saved,scenario:'airlock',motor:projects.airlock.motor,color:projects.airlock.color,distance:projects.airlock.distance,program:projects.airlock.program(),environment:{...projects.airlock.environment},activity:null};
-      draftUpgraded=true;
-    }
-    if(saved.scenario==='dial'){
-      saved={...saved,scenario:'centrifuge',motor:projects.centrifuge.motor,color:'C',distance:'D',program:projects.centrifuge.program(),environment:{...projects.centrifuge.environment},activity:null};
-      draftUpgraded=true;
-    }
-    const setup=projects[projectKey(saved.scenario)];
-    const data=readProject(setup&&saved.program==null?{...saved,program:[]}:saved);
-    if(setup&&!data.program.length&&saved.emptyProgram!==true&&!data.activity){
-      data.program=setup.program();
-      data.motor=setup.motor;
-    }
+  function restoreDraft(key,slot,allowRecovery=true){
+    const original=readText(key);
+    if(!original)return false;
+    let data;
+    try{
+      const record=JSON.parse(original),saved=record.project??record;
+      const legacy=legacyScenario(saved);
+      if(legacy&&!allowRecovery)return false;
+      const setup=projects[projectKey(saved.scenario)];
+      data=readProject(setup&&saved.program==null&&!legacy?{...saved,program:setup.program()}:saved,
+        record.original??original,record.slot??slot);
+    }catch(_){return false;}
     if(data.scenario==='wheel'&&!data.activity){
       // Update only the previous starter, preserving edited and imported programs.
       const turn=block('motorFor',{port:'A',direction:'clockwise',amount:90,motionUnit:'degrees'});
@@ -78,37 +128,47 @@
         data.motor=projects.wheel.motor;
       }
     }
-    if(data.scenario==='sorter'){
-      const hasUnsupportedMotor=list=>list.some(b=>(definitions[b.type]?.category==='motion'&&(b.port??'A')!=='E')
-        ||hasUnsupportedMotor(b.body||[])||hasUnsupportedMotor(b.then||[])||hasUnsupportedMotor(b.else||[]));
-      const serialized=JSON.stringify(data.program);
-      const legacyPorts=data.motor!=='E'||data.color!=='A';
-      const oldGuardianDraft=!data.activity&&serialized.includes('"barClear"')&&!serialized.includes('"or"');
-      if(legacyPorts||hasUnsupportedMotor(data.program)||oldGuardianDraft){
-        data.program=projects.sorter.program();
-        data.motor=projects.sorter.motor;
-        data.color=projects.sorter.color;
-        data.environment={...projects.sorter.environment};
-        data.activity=null;
-        draftUpgraded=true;
-      }
-    }
+    if(data.recovery)addRecovery(data.recovery.slot,data.recovery.scenario,key);
     loadProject(data);
+    return true;
   }
-  const saved=readSaved(storageKey);
-  if(saved){try{restoreDraft(saved);}catch(_){}}
+  for(const [slot,key] of [['active',previousStorageKey],...Object.keys(legacySetups).map(name=>[name,previousStorageKey+'-project-'+name])]){
+    const saved=readSaved(key),scenario=saved&&legacyScenario(saved);
+    if(scenario)addRecovery(slot,scenario,key);
+  }
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const key=localStorage.key(i);
+      if(!key?.startsWith(recoveryPrefix))continue;
+      const record=readSaved(key),scenario=record?.project&&legacyScenario(record.project);
+      if(scenario)addRecovery(key.slice(recoveryPrefix.length),scenario,key);
+    }
+  }catch(_){}
+  if(!restoreDraft(storageKey,'active'))restoreDraft(previousStorageKey,'active');
   function chooseProject(key){
-    const draft=readSaved(storageKey+'-project-'+key);
-    if(draft){try{restoreDraft(draft);return;}catch(_){}}
+    if(key.startsWith('recovery-')){
+      const slot=key.slice('recovery-'.length),entry=recoveries.get(slot);
+      return Boolean(entry&&(restoreDraft(recoveryPrefix+slot,slot)||restoreDraft(entry.sourceKey,slot)));
+    }
+    if(restoreDraft(storageKey+'-project-'+key,key,false)||restoreDraft(previousStorageKey+'-project-'+key,key,false))return true;
     const setup=projects[key];
-    loadProject({scenario:key,program:setup?.program()??[],environment:setup?.environment,motor:setup?.motor??'A',color:'C',distance:setup?.distance??'D',activity:null});
+    loadProject({scenario:key,program:setup?.program()??[],environment:setup?.environment});
+    return true;
   }
-  const url=new URL(location.href),rawRequested=url.searchParams.get('project'),requested=rawRequested==='claw'?'airlock':rawRequested==='dial'?'centrifuge':rawRequested;
-  if(requested&&projectKey(requested)&&engine.project!==requested&&!url.searchParams.get('activity')){
-    chooseProject(requested);
-    draftUpgraded=true;
-    url.searchParams.delete('project');
-    history.replaceState(history.state,'',url);
+  const url=new URL(location.href),requested=url.searchParams.get('project');
+  let requestedDraft=false;
+  if(!url.searchParams.get('activity')){
+    if(requested==='dial'||requested==='claw'){
+      const slot=[...recoveries].find(([,entry])=>entry.scenario===requested)?.[0];
+      if(recovery?.scenario!==requested){
+        requestedDraft=slot?chooseProject('recovery-'+slot):false;
+        if(!requestedDraft)retiredNotice=t('El muntatge {0} s’ha retirat. Si en tens el fitxer, obri’l per recuperar el programa.',legacySetups[requested].title);
+      }
+    }else if(projectKey(requested)&&(recovery||engine.project!==requested)){
+      requestedDraft=chooseProject(requested);
+      url.searchParams.delete('project');
+      history.replaceState(history.state,'',url);
+    }
   }
   function restoreEnvironment(data){
     engine.environment={present:data?.present===true,distance:Math.max(5,Math.min(200,Number(data?.distance)||80)),
@@ -122,15 +182,40 @@
   const cssColors={red:'#ef4444',green:'#22c55e',blue:'#2563eb',yellow:'#facc15',white:'#fff',
     black:'#111827',azure:'#38bdf8',violet:'#8b5cf6',magenta:'#ec4899',none:'#e2e8f0'};
   let target=program,targetIndex=null,movingId=null,lists=new Map();
-  function project(){return {type:'robotica-spike-prime',version:2,scenario:engine.project,ports:{motor:engine.motorPort,color:engine.colorPort,distance:engine.distancePort},activity:activeActivity,program,emptyProgram:program.length===0,environment:{...engine.environment}};}
+  function project(){return {type:'robotica-spike-prime',version:2,scenario:recovery?.scenario??engine.project,ports:{motor:engine.motorPort,color:engine.colorPort,distance:engine.distancePort},activity:activeActivity,program,emptyProgram:program.length===0,environment:{...engine.environment}};}
   function save(){
     try{
-      const content=JSON.stringify(project());
+      const data=project();
+      const content=JSON.stringify(recovery?{project:data,original:recovery.original,slot:recovery.slot}:data);
       localStorage.setItem(storageKey,content);
-      if(!activeActivity)localStorage.setItem(storageKey+'-project-'+engine.project,content);
+      if(recovery)localStorage.setItem(recoveryPrefix+recovery.slot,content);
+      else if(!activeActivity)localStorage.setItem(storageKey+'-project-'+engine.project,content);
     }catch(_){}
   }
-  if(draftUpgraded)save();
+  if(requestedDraft)save();
+  function airlockUsesSingleMotor(){
+    const ports=new Set();
+    function visit(list){
+      for(const item of list){
+        if(['motor','motorFor','motorStart'].includes(item.type))ports.add(item.port??'A');
+        if(item.type==='moveFor')ports.add('F');
+        visit(item.body||[]);visit(item.then||[]);visit(item.else||[]);
+      }
+    }
+    visit(program);
+    return ports.has('A')&&!ports.has('F');
+  }
+  function syncRecoveryNotice(){
+    const notice=recovery?t('El muntatge {0} s’ha retirat. El programa s’ha obert al banc de proves amb els ports originals. Pots descarregar la còpia original.',legacySetups[recovery.scenario].title):'';
+    const airlockNotice=engine.project==='airlock'&&airlockUsesSingleMotor()?t('Aquest programa només mou el motor A. La comporta necessita que es moguen junts els motors A i F.'):'';
+    const message=[notice,retiredNotice,activityNotice,airlockNotice].filter(Boolean).join(' ');
+    if(recoveryNotice.textContent!==message)recoveryNotice.textContent=message;
+    recoveryNotice.hidden=!message;
+    const label=recovery?t('Descarrega la còpia original'):t('Descarrega el programa anterior');
+    backup.hidden=!(recovery?.original||previousCopy);
+    backup.title=label;
+    backup.setAttribute('aria-label',label);
+  }
   function halt(){engine.stop();engine.started=false;engine.active=null;if(gain)gain.gain.value=0;}
   function selectedActivity(){return activities.find(a=>a.slug===$('[data-sp-activity]').value);}
   function activityLink(slug){
@@ -139,13 +224,17 @@
   }
   function syncBrief(){
     const selected=selectedActivity();
+    const example=benchExample(benchSelect.value);
     const selIndex=Number($('[data-sp-exercise]').value);
     const activeObj=activeActivity?activities.find(a=>a.slug===activeActivity.slug):null;
     const activeEx=activeObj?.exercises[activeActivity.exercise-1];
     const previewEx=selected?.exercises[selIndex];
     const setup=projects[engine.project];
     const brief=$('[data-sp-brief]'),briefTitle=$('[data-sp-brief-title]'),briefPrompt=$('[data-sp-brief-prompt]'),briefNote=$('[data-sp-brief-note]'),briefLink=$('[data-sp-brief-link]');
-    if(selected&&previewEx){
+    if(example&&!engine.project){
+      brief.hidden=false;briefTitle.textContent=t(example[1]);briefPrompt.textContent=t(example[2]);
+      briefNote.hidden=true;briefLink.hidden=true;
+    }else if(selected&&previewEx){
       const proj=projects[previewEx.project];
       brief.hidden=false;
       briefTitle.textContent=`${selected.title} · ${selIndex+1}. ${previewEx.title}`;
@@ -199,6 +288,7 @@
     const activity=selectedActivity(),index=Number($('[data-sp-exercise]').value),exercise=activity?.exercises[index];
     if(!exercise)return;
     halt();
+    retiredNotice=activityNotice='';
     const scenario=projectKey(exercise.project||'');
     const setup=projects[scenario];
     loadProject({
@@ -218,8 +308,10 @@
     const key=engine.project,setup=projects[key];
     const sensors=setup?.sensors??{distance:true,force:true,color:true,buttons:true};
     root.dataset.spScenario=key;
-    $('[data-sp-project]').value=key;
+    projectSelect.value=recovery?'recovery-'+recovery.slot:key;
     $('[data-sp-load-example]').hidden=!setup;
+    benchSelect.hidden=Boolean(setup)||Boolean(recovery);
+    benchLoad.hidden=benchSelect.hidden||!benchExample(benchSelect.value);
     guide.hidden=!setup;
     if(setup)guide.href=guidePath+'#'+setup.guide;
     for(const panel of root.querySelectorAll('[data-sp-panel]'))panel.hidden=panel.dataset.spPanel!==key;
@@ -237,9 +329,10 @@
     $('[data-sp-airlock-reading]').hidden=key!=='airlock';
     $('[data-sp-distance-title]').textContent=t('Distància ')+engine.distancePort;
     $('[data-sp-range-label]').textContent=key==='cart'?t('Distància inicial de la zona'):t('Distància de l’objecte');
-    $('[data-sp-motor-port]').disabled=Boolean(setup);
-    $('[data-sp-color-port]').disabled=Boolean(setup?.color);
+    $('[data-sp-motor-port]').disabled=Boolean(setup||recovery);
+    $('[data-sp-color-port]').disabled=Boolean(setup?.color||recovery);
     syncBrief();
+    syncRecoveryNotice();
   }
   function syncEnvironment(){
     $('[data-sp-motor-port]').value=engine.motorPort;
@@ -272,7 +365,7 @@
     if(b.type==='wait')return numeric('seconds',b.seconds,.1,30,.1,t('Segons'));
     if(b.type==='repeat')return numeric('count',b.count,1,100,1,t('Vegades'));
     if(extraCommands[b.type]){
-      const labels={port:t('Port'),direction:t('Sentit'),amount:t('Quantitat'),motionUnit:t('Unitat'),seconds:t('Segons'),note:'Nota MIDI',
+      const labels={port:t('Port'),leftPort:t('Motor esquerre'),rightPort:t('Motor dret'),movementSpeed:t('Velocitat %'),direction:t('Sentit'),amount:t('Quantitat'),motionUnit:t('Unitat'),seconds:t('Segons'),note:'Nota MIDI',
         x:'Columna',y:'Fila',brightness:t('Brillantor %'),color:'Color',volume:t('Volum %'),delta:t('Increment'),value:t('Valor')};
       return extraCommands[b.type][1].map(a=>{
         if(a.type==='field_dropdown')return select(a.name,b[a.name],a.options,labels[a.name]);
@@ -304,6 +397,7 @@
     }).join('')}${insertion(list.length)}</div>`;
   }
   function render(){
+    syncRecoveryNotice();
     if(nativeEditor){nativeEditor.setProgram(program);return;}
     lists=new Map();$('[data-sp-program]').innerHTML=renderList(program);
     $('[data-sp-cancel-move]').hidden=!movingId;
@@ -354,7 +448,21 @@
       engine.trace=t('Escenari buit. Es conserva el programa.');
       syncEnvironment();save();
     }
-    if(button.hasAttribute('data-sp-load-activity')){loadActivity();return;}
+    if(button.hasAttribute('data-sp-load-bench')){
+      const entry=benchExercise(benchSelect.value);if(!entry)return;
+      const valid=nativeEditor?.flush()!==false;
+      if((program.length||!valid)&&!window.confirm(t('Vols substituir el programa actual pel programa d’exemple?')))return;
+      save();halt();retiredNotice=activityNotice='';
+      $('[data-sp-activity]').value='';updateActivitySelect();
+      const {activity,index,exercise}=entry;
+      loadProject({scenario:'',program:cleanProgram(exercise.solution),environment:exercise.environment,
+        motor:exercise.ports?.motor??'A',color:exercise.ports?.color??'C',distance:exercise.ports?.distance??'D',
+        activity:{slug:activity.slug,exercise:index+1,mode:'example',example:exercise.id}});
+      target=program;targetIndex=null;movingId=null;
+      syncProject();syncEnvironment();save();render();
+      engine.trace=t('Programa d’exemple carregat.');return;
+    }
+    if(button.hasAttribute('data-sp-load-activity')){benchSelect.value='';loadActivity();return;}
     if(button.hasAttribute('data-sp-load-example')){
       const setup=projects[engine.project];
       if(!setup)return;
@@ -374,7 +482,7 @@
     }
     if(button.hasAttribute('data-sp-clear')){halt();activeActivity=null;$('[data-sp-activity]').value='';updateActivitySelect();program=engine.program=[];target=program;targetIndex=null;movingId=null;syncBrief();save();render();}
     if(button.hasAttribute('data-sp-export'))downloadProject(project(),'projecte-spike.json');
-    if(button.hasAttribute('data-sp-backup'))downloadProject(previous,'programa-spike-anterior.json');
+    if(button.hasAttribute('data-sp-backup'))downloadProject(recovery?.original??previousCopy,'programa-spike-anterior.json');
   });
   root.addEventListener('keydown',event=>{if(event.key!=='Escape')return;const menu=event.target.closest('.cr-block-menu[open]');if(menu){menu.open=false;menu.querySelector('summary').focus();}if(movingId){event.preventDefault();cancelMove();}});
   let forceTimer=0,forcePressAt=0;
@@ -392,7 +500,8 @@
   });
   root.addEventListener('change',async event=>{
     const input=event.target;
-    if(input.hasAttribute('data-sp-activity')){updateActivitySelect();return;}
+    if(input.hasAttribute('data-sp-bench')){benchLoad.hidden=!benchExample(input.value);$('[data-sp-activity]').value='';updateActivitySelect();return;}
+    if(input.hasAttribute('data-sp-activity')){benchSelect.value='';benchLoad.hidden=true;updateActivitySelect();return;}
     if(input.hasAttribute('data-sp-exercise')){updateExerciseSelect();return;}
     if(input.hasAttribute('data-sp-present')){engine.environment.present=input.checked;save();}
     if(input.hasAttribute('data-sp-color')){engine.environment.color=input.value;$('.sp-color-sample').style.background=cssColors[input.value];if(input.value!=='none'){engine.delivery='';engine.deliveryColor='';}save();}
@@ -408,8 +517,12 @@
     }
     if(input.hasAttribute('data-sp-project')){
       nativeEditor?.flush();save();halt();
-      $('[data-sp-activity]').value='';updateActivitySelect();
-      chooseProject(projectKey(input.value));
+      $('[data-sp-activity]').value='';benchSelect.value='';updateActivitySelect();
+      retiredNotice=activityNotice='';
+      const key=input.value;
+      if(!chooseProject(key.startsWith('recovery-')?key:projectKey(key))){
+        retiredNotice=t('No s’ha pogut obrir el programa anterior.');
+      }
       target=program;targetIndex=null;movingId=null;
       syncProject();syncEnvironment();save();render();
       if(new URL(location.href).searchParams.has('project')){
@@ -427,15 +540,24 @@
       const file=input.files[0];if(!file)return;
       try{
         if(file.size>1500000)throw new Error(t('Fitxer massa gran.'));
-        const next=readProject(JSON.parse(await file.text()));
-        halt();loadProject(next);engine.reset();target=program;targetIndex=null;movingId=null;
+        const original=await file.text();
+        const next=readProject(JSON.parse(original),original);
+        if(next.recovery){
+          const prefix='import-'+Date.now();
+          let slot=prefix,index=1;
+          while(recoveries.has(slot))slot=prefix+'-'+index++;
+          next.recovery.slot=slot;
+          addRecovery(slot,next.recovery.scenario,recoveryPrefix+slot);
+        }
+        halt();retiredNotice=activityNotice='';loadProject(next);target=program;targetIndex=null;movingId=null;
         syncProject();syncEnvironment();save();render();engine.trace=t('Projecte obert.');
       }catch(error){$('[data-sp-native-status]').textContent=error instanceof SyntaxError?t('El fitxer no conté un JSON vàlid.'):t('No s’ha pogut obrir: ')+error.message;}
       input.value='';
     }
   });
   function downloadProject(data,filename){
-    const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+    if(!data)return;
+    const url=URL.createObjectURL(new Blob([typeof data==='string'?data:JSON.stringify(data,null,2)],{type:'application/json'}));
     const link=document.createElement('a');
     link.href=url;link.download=filename;link.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -564,11 +686,11 @@
       else badge.textContent=t('Esperant peça');
     }
     if(project==='airlock'){
-      const openFrac=Math.min(1,Math.max(0,angle/90));
+      const {airlockAngle,airlockState}=engine;
+      const openFrac=Math.min(1,Math.max(0,airlockAngle/90));
       $('[data-sp-airlock-door]').setAttribute('transform',`translate(0 ${-Math.round(openFrac*132)})`);
-      const label=engine.airlockState;
-      $('[data-sp-airlock-state]').textContent=label;
-      $('[data-sp-airlock-badge]').textContent=t('Comporta: {0} ({1}°)',label,Math.round(angle));
+      $('[data-sp-airlock-state]').textContent=airlockState;
+      $('[data-sp-airlock-badge]').textContent=t('Comporta: {0} ({1}°)',airlockState,Math.round(airlockAngle));
       $('[data-sp-airlock-force]').setAttribute('fill',environment.force>0?'#16a34a':'#dc2626');
       $('[data-sp-airlock-color]').setAttribute('fill',cssColors[environment.color]||'#cbd5e1');
       $('[data-sp-airlock-dist]').textContent=environment.present?t('Distància D: {0} cm',Math.round(engine.distance())):t('Distància D');
@@ -611,7 +733,7 @@
       element.hidden=false;
       nativeEditor=window.SpikeNativeBlocks.create(element,list=>{
         halt();
-        program=list;engine.program=program;save();
+        program=list;engine.program=program;save();syncRecoveryNotice();
       }, message=>{$('[data-sp-native-status]').textContent=message;});
       nativeEditor.setProgram(program);
       root.classList.add('sp-native-active');
@@ -631,6 +753,7 @@
   fetch(activitiesURL).then(response=>{if(!response.ok)throw new Error(t('Activitats no disponibles'));return response.json();}).then(data=>{
     activities=data.activities||[];
     const select=$('[data-sp-activity]');
+    for(const [id,title] of benchExamples){if(!benchExercise(id))continue;const option=document.createElement('option');option.value=id;option.textContent=t(title);benchSelect.append(option);}
     for(const activity of activities){
       const option=document.createElement('option');
       option.value=activity.slug;
@@ -638,13 +761,16 @@
       select.append(option);
     }
     const params=new URLSearchParams(location.search),slug=params.get('activity');
-    if(slug&&activities.some(activity=>activity.slug===slug)){
+    const requestedActivity=activities.find(activity=>activity.slug===slug);
+    const exercise=Number(params.get('exercise')??1);
+    if(requestedActivity&&Number.isInteger(exercise)&&exercise>=1&&exercise<=requestedActivity.exercises.length){
       select.value=slug;
       updateActivitySelect();
-      const index=Math.max(0,Math.min(selectedActivity().exercises.length-1,Number(params.get('exercise')||1)-1));
-      if(Number.isInteger(index))$('[data-sp-exercise]').value=String(index);
+      $('[data-sp-exercise]').value=String(exercise-1);
       updateExerciseSelect();
-      if(activeActivity?.slug!==slug||activeActivity?.exercise!==index+1)loadActivity();
+      if(activeActivity?.slug!==slug||activeActivity?.exercise!==exercise)loadActivity();
+    }else if(activeActivity?.mode==='example'&&benchExample(activeActivity.example)){
+      benchSelect.value=activeActivity.example;benchLoad.hidden=false;syncBrief();
     }else if(activeActivity&&activities.some(a=>a.slug===activeActivity.slug)){
       select.value=activeActivity.slug;
       updateActivitySelect();
@@ -653,6 +779,9 @@
     }else{
       syncBrief();
     }
+    if(slug&&!requestedActivity)activityNotice=t('L’activitat de l’enllaç ja no està disponible.');
+    else if(requestedActivity&&!requestedActivity.exercises[exercise-1])activityNotice=t('L’exercici de l’enllaç ja no està disponible.');
+    syncRecoveryNotice();
   }).catch(()=>{syncBrief();});
   syncProject();syncEnvironment();render();initNativeEditor();let last=performance.now();
   function frame(now){if(!root.hidden){const speed=Number(document.querySelector('[data-speed-select]').value)||520;engine.tick(Math.min((now-last)/1000,.1)*(520/speed));draw();}last=now;requestAnimationFrame(frame);}requestAnimationFrame(frame);

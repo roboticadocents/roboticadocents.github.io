@@ -109,7 +109,7 @@ export async function loadMechanism(project){
     }
     case 'airlock':{
       const door=doorNode=part('airlock-door');
-      update=engine=>{door.rotation.x=rotation(-Math.min(105,engine.angle));};
+      update=engine=>{door.rotation.x=rotation(-engine.airlockAngle);};
       break;
     }
     default:{
@@ -152,7 +152,7 @@ export async function loadMechanism(project){
     update(engine,color){
       const {environment}=engine;
       const lights=[engine.hubColor,...engine.pixels].join('/');
-      const frame=[engine.angle,engine.travel,engine.guardianTarget,engine.motorAt('E')?.angle,
+      const frame=[engine.angle,engine.airlockAngle,engine.travel,engine.guardianTarget,engine.motorAt('E')?.angle,
         engine.motorAt('F')?.angle,engine.motorAt('C')?.angle,environment.present,environment.distance,environment.color,environment.capsulePos,lights].join('/');
       if(frame===lastFrame)return false;
       lastFrame=frame;

@@ -92,3 +92,13 @@ La posada en marxa s’adapta del manual oficial «Code for Fun with Codey Rocky
 La presentació segueix cinc etapes: preparar i carregar; activar respostes; controlar el moviment; respondre als sensors; aplicar-ho a l’aula. Un mapa inicial mostra què comprovem en cada etapa i el peu indica l’etapa actual. Els reptes del fil principal estan numerats de l’1 al 8, incloses les tres proves de moviment.
 
 Després del tancament i els recursos hi ha tres ampliacions opcionals: A1 (negació i límits), A2 (i/o) i A3 (seguiment de línia). Les fitxes mantenen tots els exercicis i la mateixa paginació; l’ordre de projecció és una selecció didàctica i no obliga a completar el recull de manera lineal. La pausa s’ajusta a l’horari real en un canvi d’etapa.
+
+## Sessió 3 · SPIKE Prime
+
+`it4-sessio-3.md` proposa una introducció flexible al hub, els motors i els sensors, seguida d'una aplicació amb l'entrenament d'astronautes. El quadern integra la guia visual de posada en marxa i els exercicis amb els blocs inicials dels cinc projectes del simulador en blanc i negre. El solucionari corresponent es distribueix per separat. Els muntatges complexos requereixen comprovació física i de correspondència amb la guia; no es presenten com a validats.
+
+```sh
+python3 _scripts/generate-session-3-handout.py
+node _scripts/export-session-marp.js it4-sessio-3
+node _scripts/build.js
+```

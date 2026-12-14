@@ -18,6 +18,7 @@
   const menuField=(name,options)=>({name,options,value:options[0][1],type:'field_dropdown'});
   const motorDirection=menuField('direction',directions.slice(1));
   const motorPort=menuField('port',Array.from('ABCDEF',port=>[port,port]));
+  const motionUnits=[[t('voltes'),'rotations'],[t('graus'),'degrees'],[t('segons'),'seconds']];
   const colorPort=menuField('port',[['C','C'],['A','A'],['B','B'],['D','D']]);
   const distancePort=menuField('port',[['D','D'],['B','B'],['F','F']]);
   const colors=[[t('roig'),'red'],[t('verd'),'green'],[t('blau'),'blue'],[t('groc'),'yellow'],[t('blanc'),'white'],
@@ -29,9 +30,15 @@
   const seconds=numberField('seconds',1,.1,30,.1);
   const note={...numberField('note',60,36,96),type:'field_note',note:60};
   const extraCommands={
-    motorFor:[t('%1 · gira %2 durant %3 %4'),[motorPort,motorDirection,numberField('amount',1,0,3600,.01),menuField('motionUnit',[[t('voltes'),'rotations'],[t('graus'),'degrees'],[t('segons'),'seconds']])],'motor','right'],
+    motorFor:[t('%1 · gira %2 durant %3 %4'),[motorPort,motorDirection,numberField('amount',1,0,3600,.01),menuField('motionUnit',motionUnits)],'motor','right'],
     motorStart:[t('%1 · engega el motor %2'),[motorPort,motorDirection],'motor','right'],
     motorStop:[t('%1 · atura el motor'),[motorPort],'motor','right'],
+    setMovementMotors:[t('fixa els motors de moviment a %1 + %2'),[
+      {...motorPort,name:'leftPort'},{...motorPort,name:'rightPort',value:'B'}],'movement','right'],
+    setMovementSpeed:[t('fixa la velocitat de moviment al %1 %'),[
+      numberField('movementSpeed',75,-100,100)],'movement','right'],
+    moveFor:[t('mou %1 durant %2 %3'),[menuField('direction',[[t('cap avant'),'forward'],[t('cap arrere'),'backward']]),
+      numberField('amount',90,0,3600,.01),{...menuField('motionUnit',motionUnits),value:'degrees'}],'movement','right'],
     matrixOn:[t('encén %1'),[matrix],'lights','event'],
     matrixFor:[t('encén %1 durant %2 segons'),[matrix,seconds],'lights','event'],
     matrixOff:[t('apaga els píxels'),[],'lights','event'],
@@ -142,12 +149,11 @@
       if(this.motorSpeed<=60)return t('Mitjana');
       return t('Alta');
     }
-    get airlockState(){
-      return this.angle>=45?t('Oberta'):t('Tancada');
-    }
+    get airlockState(){return this.airlockAngle>=45?t('Oberta'):t('Tancada');}
     reset(){
       this.motors=Object.fromEntries([this.motorPort,...this.extraMotors].map(port=>[port,{angle:0,speed:30,spin:0}]));
-      this.travel=0;this.wheelAngle=0;this.delivery='';this.deliveryColor='';
+      this.travel=0;this.wheelAngle=0;this.airlockAngle=0;this.delivery='';this.deliveryColor='';
+      this.movementPorts=['A','B'];this.movementSpeed=75;
       this.bars={green:0,red:0,blue:0,yellow:0,violet:0,azure:0};this.showGraph=false;this.guardianTarget='';
       this.stop();this.clock=0;this.timerStart=0;this.active=null;this.lastCondition='';
       this.trace=t('Preparat.');this.budget=0;this.accumulator=0;this.started=false;this.hubColor='none';this.volume=100;this.setMatrix(dark);
@@ -187,7 +193,13 @@
         case 'speed':{
           const port=expression.port??'A',motor=this.motorAt(port);
           if(!motor)return 0;
-          return this.pending?.type==='motor'&&this.pending.port===port?Math.sign(this.pending.remaining)*this.pending.speed/1.8:motor.spin*motor.speed;
+          const move=this.pending;
+          if(move?.type==='motor'){
+            const speed=Math.sign(move.remaining)*move.speed/1.8;
+            if(move.port===port)return speed;
+            if(move.pairedPort===port)return -speed;
+          }
+          return motor.spin*motor.speed;
         }
         case 'distanceNumber':return this.distanceIn(unit,expression.port??'D');
         case 'pressure':return (this.environment.force||0)*(unit==='%'?10:1);
@@ -213,9 +225,12 @@
       return result;
     }
     setMatrix(pattern){this.pixels=Array.from(pattern,pixel=>Number(pixel)*100);}
-    move(port,travel,speed){
+    move(port,travel,speed,pairedPort){
       const motor=this.motorAt(port);motor.spin=0;
-      if(travel)this.pending={type:'motor',port,remaining:travel,target:normalizeAngle(motor.angle+travel),speed};
+      const paired=this.motorAt(pairedPort);
+      if(paired)paired.spin=0;
+      if(travel&&speed)this.pending={type:'motor',port,remaining:travel,target:normalizeAngle(motor.angle+travel),speed,
+        pairedPort,pairedTarget:paired?normalizeAngle(paired.angle-travel):null};
     }
     next(){
       while(this.frames.length){
@@ -257,6 +272,19 @@
         }
         case 'motorStart':motor.spin=b.direction==='counterclockwise'?-1:1;break;
         case 'motorStop':motor.spin=0;break;
+        case 'setMovementMotors':this.movementPorts=[b.leftPort,b.rightPort];break;
+        case 'setMovementSpeed':this.movementSpeed=b.movementSpeed;break;
+        case 'moveFor':{
+          const [left,right]=this.movementPorts;
+          if(left===right||!this.motorAt(left)||!this.motorAt(right)){
+            this.stop();this.trace=t('Tria dos ports diferents amb motor per al moviment.');return;
+          }
+          const speed=Math.abs(this.movementSpeed)*1.8;
+          const scale={degrees:1,rotations:360,seconds:speed};
+          const direction=(b.direction==='backward'?1:-1)*Math.sign(this.movementSpeed);
+          this.move(left,direction*b.amount*scale[b.motionUnit],speed,right);
+          break;
+        }
         case 'matrixOn':this.setMatrix(b.matrix);break;
         case 'matrixFor':this.setMatrix(b.matrix);this.pending={type:'wait',remaining:b.seconds,after:'matrix'};break;
         case 'matrixOff':this.setMatrix(dark);break;
@@ -293,8 +321,14 @@
         wheelDelta[p.port]=delta;
         p.remaining-=delta;
         motor.angle=normalizeAngle(motor.angle+delta);
+        const paired=this.motorAt(p.pairedPort);
+        if(paired){
+          wheelDelta[p.pairedPort]=-delta;
+          paired.angle=normalizeAngle(paired.angle-delta);
+        }
         if(Math.abs(p.remaining)<=1e-8){
           motor.angle=p.target;
+          if(paired)paired.angle=p.pairedTarget;
           this.pending=null;
         }
       }else if(p?.type==='wait'){
@@ -304,6 +338,12 @@
           if(p.after==='sound')this.note=null;
           this.pending=null;
         }
+      }
+      if(this.project==='airlock'){
+        // Els rotors estan encarats en sentits oposats. La fulla seguix l'angle que correspon als dos.
+        const left=normalizeAngle(-(this.motorAt('A')?.angle??0));
+        const right=this.motorAt('F')?.angle??0;
+        if(Math.abs(left-right)<=1e-8)this.airlockAngle=Math.max(0,Math.min(90,left<=180?left:left-360));
       }
       if(this.project==='sorter'){
         const base=this.motorAt(this.motorPort)?.angle??0;

@@ -1,10 +1,10 @@
 # Simulador de SPIKE Prime
 
-Accés a `/sim/?robot=spike`. El banc de proves s’obri amb el bloc d’inici. El selector ofereix cinc projectes amb programa inicial i guies de muntatge: indicador de torns, pinça, sínia, carretó i classificador.
+Accés a `/sim/?robot=spike`. El banc de proves s’obri amb el bloc d’inici. El selector ofereix cinc projectes amb programa inicial i guies de muntatge: entrenament d’astronautes, comporta espacial, sínia, base motriu i guardià del magatzem.
 
 ## Banc de proves
 
-Les vistes 2D i 3D comparteixen l’estat del programa. Tots els projectes i el banc de proves carreguen models LDraw. El simulador identifica els muntatges digitals aproximats i enllaça als manuals de LEGO Education per al muntatge físic. El carretó es mou per un corredor recte i la manipulació de peces és aproximada. Les escenes 3D comparteixen el visor Three.js amb OrbitControls. El visor requereix WebGL 2 i permet girar, desplaçar i apropar la càmera. El lliscador de distància funciona en ambdues vistes. En 2D, també es pot arrossegar l’objecte.
+Les vistes 2D i 3D comparteixen l’estat del programa. Els projectes i el banc de proves carreguen models LDraw i enllacen a les guies de muntatge. La base motriu es mou per un corredor recte. Les escenes 3D comparteixen el visor Three.js amb OrbitControls. El visor requereix WebGL 2 i permet girar, desplaçar i apropar la càmera. El lliscador de distància funciona en ambdues vistes. En 2D, també es pot arrossegar l’objecte.
 
 El motor es connecta al port A per defecte i admet qualsevol port de l’A a l’F. El sensor de color es pot connectar als ports C o B. El sensor de força és al B i el de distància al D. Els controls del hub permeten provar la matriu, el so i els botons.
 
@@ -27,3 +27,7 @@ Les guies de muntatge continuen disponibles a `/sim/muntatges-spike/` i la guia 
 - `_templates/components/spike-workspace.js` defineix el banc de proves i els controls.
 
 Regenera el lloc amb `node _scripts/build.js` i executa les comprovacions amb `node _scripts/test.js`.
+
+## Exemples del banc de proves
+
+Al banc, «Exemples del banc de proves» ofereix nou programes complets: tres de llum i botons, tres de moviment del motor A i tres de sensors de distància D, força B i color C. Trieu-ne un, llegiu la indicació i premeu «Carrega el programa»; després executeu-lo i canvieu-ne una dada. Els programes parteixen de les solucions comprovades de les activitats de SPIKE i es poden editar. Carregar-ne un demana confirmació si hi ha un programa a l'editor; abans de substituir-lo es conserva el borrador del banc. Els exemples són models aproximats i s'han de reconstruir en l'app per usar-los amb el kit físic.
