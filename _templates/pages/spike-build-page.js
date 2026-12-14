@@ -52,7 +52,7 @@ const guideStudio=`
    </aside>
   </div>
  </section>
- <script type="module" src="../spike-guide.js?v=16"></script>`;
+ <script type="module" src="../spike-guide.js?v=17"></script>`;
 
 const modelGuides=`
  <section id="entrenament-astronautes">

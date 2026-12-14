@@ -17,7 +17,7 @@ for (const robot of ['tale-bot', 'coding-set', 'codey-rocky', 'spike']) {
   assert.ok(spanish.includes(`data-robot-tab="${robot}"`));
 }
 for (const file of ['sim.js', 'codey.js', 'codey-native-blocks.js', 'spike.js',
-  'spike-native-blocks.js', 'scene-view.js', 'spike-guide.js', 'models/spike-muntatges.mpd']) {
+  'spike-native-blocks.js', 'scene-view.js', 'spike-guide.js', 'spike-cables.js', 'models/spike-muntatges.mpd']) {
   assert.equal(read(`es/sim/${file}`), read(`sim/${file}`), `${file} té una única font`);
 }
 const movement = 'cr-movimiento-discreto-continuo';

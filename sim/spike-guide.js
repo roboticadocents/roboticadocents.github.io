@@ -3,6 +3,7 @@ import {
   WebGLRenderer, Spherical, Vector3, Group, Mesh, BoxGeometry, MeshBasicMaterial,
   GridHelper, CanvasTexture, Sprite, SpriteMaterial, LDrawLoader, LDrawConditionalLineMaterial
 } from './vendor/three/viewer-r177.js?v=3';
+import { buildGuideCables } from './spike-cables.js?v=1';
 
 const isEs = document.documentElement.lang === 'es';
 const T = (ca, es) => (isEs ? es : ca);
@@ -46,7 +47,7 @@ const GUIDE_STEPS = {
     { kind: 'main', idx: 3, cam: 'top-angle', drop: [0, 34, 0] },
     { kind: 'sub', subs: ['cart-caster.ldr'], subQty: 1, cam: 'sub-iso', ca: 'Submuntatge · Doble roda boja posterior', es: 'Submontaje · Doble rueda loca trasera' },
     { kind: 'main', idx: 4, cam: 'rear-low', drop: [0, -24, 0], attachSub: { refs: ['cart-caster.ldr'], qty: 1, ca: 'Doble roda boja posterior muntada', es: 'Doble rueda loca trasera montada' } },
-    { kind: 'main', idx: 5, cam: 'top-front', drop: [0, 34, 0] },
+    { kind: 'main', idx: 5, cam: 'top-front', drop: [0, 34, 0], ports: ['Port E', 'Port A'] },
     { kind: 'main', idx: 6, cam: 'front-close', drop: [24, 0, 0], ports: ['Port B'] },
     { kind: 'sub', subs: ['cart-destination.ldr'], subQty: 1, standalone: true, cam: 'front-right', ca: 'Element independent · Barrera de descàrrega', es: 'Elemento independiente · Barrera de descarga' },
   ],
@@ -55,7 +56,7 @@ const GUIDE_STEPS = {
     { kind: 'main', idx: 1, cam: 'front-right', drop: [0, 34, 0] },
     { kind: 'main', idx: 2, cam: 'front-close', drop: [0, 34, 0], ports: ['Port E'] },
     { kind: 'sub', subs: ['sorter-guardian.ldr'], subQty: 1, cam: 'sub-iso', ports: ['Port A'], ca: 'Submuntatge · Cos del guardià', es: 'Submontaje · Cuerpo del guardián' },
-    { kind: 'main', idx: 3, cam: 'front-right', drop: [0, 34, 0], attachSub: { refs: ['sorter-guardian.ldr'], qty: 1, ca: 'Cos del guardià muntat', es: 'Cuerpo del guardián montado' } },
+    { kind: 'main', idx: 3, cam: 'front-right', drop: [0, 34, 0], ports: ['Port E'], attachSub: { refs: ['sorter-guardian.ldr'], qty: 1, ca: 'Cos del guardià muntat', es: 'Cuerpo del guardián montado' } },
     { kind: 'main', idx: 4, cam: 'front-close', drop: [0, 34, 0], ports: ['Port B'] },
   ],
   bench: [
@@ -72,7 +73,7 @@ const GUIDE_STEPS = {
     { kind: 'main', idx: 2, cam: 'top-front', drop: [0, 34, 0] },
     { kind: 'main', idx: 3, cam: 'front-right', drop: [0, 34, 0], ports: ['Port A', 'Port F'] },
     { kind: 'sub', subs: ['airlock-door.ldr'], subQty: 1, cam: 'sub-iso', ports: ['Port D'], ca: 'Submuntatge · Fulla de la comporta', es: 'Submontaje · Hoja de la compuerta' },
-    { kind: 'main', idx: 4, cam: 'front-right', drop: [0, 34, 0], attachSub: { refs: ['airlock-door.ldr'], qty: 1, ca: 'Fulla de la comporta muntada', es: 'Hoja de la compuerta montada' } },
+    { kind: 'main', idx: 4, cam: 'front-right', drop: [0, 34, 0], ports: ['Port D'], attachSub: { refs: ['airlock-door.ldr'], qty: 1, ca: 'Fulla de la comporta muntada', es: 'Hoja de la compuerta montada' } },
     { kind: 'main', idx: 5, cam: 'front-close', drop: [0, 34, 0], ports: ['Port B'] },
     { kind: 'main', idx: 6, cam: 'front-right', drop: [0, 34, 0], ports: ['Port C'] },
   ],
@@ -376,6 +377,7 @@ function buildStepsForModel(spec, mainFiles, wheelFiles) {
       return {
         index,
         mode: 'sub',
+        subFile: def.subs[0] || '',
         subQty: def.subQty || 1,
         subLabel: T(def.ca, def.es),
         standalone: Boolean(def.standalone),
@@ -945,16 +947,30 @@ function initGuide() {
       if (activeModel) scene.remove(activeModel);
       const wrapper = new Group();
 
-      if (prevGroup) {
-        dimObject(prevGroup, highlightEnabled);
-        wrapper.add(prevGroup);
+      const cables = buildGuideCables(spec.key, clampedStep, {
+        isWheel,
+        isSub: step.mode === 'sub',
+        subFile: step.subFile || '',
+      });
+
+      let prevContainer = prevGroup;
+      if (cables.prevGroup) {
+        if (!prevContainer) prevContainer = new Group();
+        prevContainer.add(cables.prevGroup);
       }
-      currentPrevGroup = prevGroup;
+      if (prevContainer) {
+        dimObject(prevContainer, highlightEnabled);
+        wrapper.add(prevContainer);
+      }
+      currentPrevGroup = prevContainer;
 
       if (newGroup) {
         dimObject(newGroup, false);
         newGroup.position.set(0, 0, 0);
         wrapper.add(newGroup);
+      }
+      if (cables.newGroup) {
+        wrapper.add(cables.newGroup);
       }
       activeNewGroup = newGroup;
       activeDrop = step.drop || [0, 0, 0];
@@ -978,8 +994,14 @@ function initGuide() {
         activeIsSub = false;
       }
 
-      // Badges 3D de ports damunt les peces noves
-      if (step.ports.length && newGroup) {
+      // Badges 3D de ports ancorats al connector del Hub quan hi ha cable al pas
+      if (cables.portBadges.length) {
+        for (const pb of cables.portBadges) {
+          const badge = createPortBadge(pb.label);
+          badge.position.copy(pb.pos);
+          wrapper.add(badge);
+        }
+      } else if (step.ports.length && newGroup) {
         const nb = getBoundsData(newGroup);
         if (step.ports.length === 2) {
           const left = createPortBadge(step.ports[0]);

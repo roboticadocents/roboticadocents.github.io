@@ -516,7 +516,7 @@ const threeBundle = fs.readFileSync(path.join(root, 'sim/vendor/three/viewer-r17
 const exportMatch = threeBundle.match(/export\s*\{([^}]+)\}\s*;/);
 assert.ok(exportMatch, 'viewer-r177.js ha de tindre bloc export');
 const exported = new Set(exportMatch[1].split(',').map(item => item.trim().split(/\s+as\s+/).pop().trim()));
-for (const file of ['sim/scene-view.js', 'sim/spike-models.js', 'sim/wheel-view.js', 'sim/codey-model.js', 'sim/spike-guide.js']) {
+for (const file of ['sim/scene-view.js', 'sim/spike-models.js', 'sim/wheel-view.js', 'sim/codey-model.js', 'sim/spike-guide.js', 'sim/spike-cables.js']) {
   const src = fs.readFileSync(path.join(root, file), 'utf8');
   const imp = src.match(/import\s*\{([^}]+)\}\s*from\s*['"][^'"]*viewer-r177\.js[^'"]*['"]/);
   assert.ok(imp, `${file}: ha d’importar des de viewer-r177.js`);

@@ -1,10 +1,12 @@
 import {LDrawLoader,LDrawConditionalLineMaterial,Vector3,Group,Mesh,BoxGeometry,MeshStandardMaterial,MeshBasicMaterial} from './vendor/three/viewer-r177.js?v=3';
+import {buildSimulatorCables} from './spike-cables.js?v=1';
 
 export async function loadWheelModel(){
   const loader=new LDrawLoader();
   loader.setConditionalLineMaterial(LDrawConditionalLineMaterial);
   await loader.preloadMaterials(new URL('./models/spike-colors.ldr?v=3',import.meta.url).href);
   const model=await loader.loadAsync(new URL('./models/sinia-spike.mpd?v=12',import.meta.url).href);
+  buildSimulatorCables('wheel',{model});
   const disc=model.getObjectByName('disc.ldr');
   const cabins=Array.from({length:6},(_,i)=>model.getObjectByName('cabina-'+(i+1)+'.ldr'));
   const offsets=cabins.map(cabin=>cabin.position.clone().sub(disc.position));

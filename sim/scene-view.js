@@ -1,8 +1,8 @@
 import {Scene,Color,AmbientLight,DirectionalLight,OrthographicCamera,OrbitControls,
   WebGLRenderer,Spherical,Vector3} from './vendor/three/viewer-r177.js?v=3';
-import {loadMechanism} from './spike-models.js?v=18';
+import {loadMechanism} from './spike-models.js?v=19';
 import {createCodeyModel} from './codey-model.js';
-import {loadWheelModel} from './wheel-view.js?v=17';
+import {loadWheelModel} from './wheel-view.js?v=18';
 
 export function createSceneView(original){
   const canvas=original.cloneNode(false);

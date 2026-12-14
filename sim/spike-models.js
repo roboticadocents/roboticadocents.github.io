@@ -1,5 +1,6 @@
 import {LDrawLoader,LDrawConditionalLineMaterial,Vector3,Group,Mesh,BoxGeometry,PlaneGeometry,CylinderGeometry,
   MeshBasicMaterial,CanvasTexture,SRGBColorSpace} from './vendor/three/viewer-r177.js?v=3';
+import {buildSimulatorCables} from './spike-cables.js?v=1';
 
 const asset=name=>new URL('./models/'+name,import.meta.url).href;
 let packedModels;
@@ -65,6 +66,7 @@ export async function loadMechanism(project){
   };
   const platform=part(name);
   let update;
+  let guardianNode=null,doorNode=null;
   switch(name){
     case 'centrifuge':{
       const arm=part('centrifuge-arm'),capsule=part('centrifuge-capsule');
@@ -88,7 +90,7 @@ export async function loadMechanism(project){
       break;
     }
     case 'sorter':{
-      const guardian=part('sorter-guardian'),piece=part('palet');
+      const guardian=guardianNode=part('sorter-guardian'),piece=part('palet');
       const materials=[];
       piece.traverse(node=>{
         if(!node.isMesh)return;
@@ -107,7 +109,7 @@ export async function loadMechanism(project){
       break;
     }
     case 'airlock':{
-      const door=part('airlock-door');
+      const door=doorNode=part('airlock-door');
       update=engine=>{door.rotation.x=rotation(-Math.min(105,engine.angle));};
       break;
     }
@@ -121,6 +123,7 @@ export async function loadMechanism(project){
     }
   }
 
+  const cables=buildSimulatorCables(name,{model,platform,guardian:guardianNode,door:doorNode});
   const display=hubDisplay(part('hub'));
   const wide=name==='cart'||name==='bench';
   const bounds=[];
@@ -159,6 +162,7 @@ export async function loadMechanism(project){
         lastLights=lights;
       }
       update(engine,color);
+      cables.update(engine);
       return true;
     },
   };
