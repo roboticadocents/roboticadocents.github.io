@@ -615,5 +615,9 @@
   "Motor gran D · Braç giratori · Càpsula astronauta": "Motor grande D · Brazo giratorio · Cápsula astronauta",
   "Aturada · r=14 cm": "Detenida · r=14 cm",
   "{0}% · r={1} cm · {2} G": "{0}% · r={1} cm · {2} G",
-  "Aturada · r={0} cm": "Detenida · r={0} cm"
+  "Aturada · r={0} cm": "Detenida · r={0} cm",
+  "Base motriu SPIKE Prime": "Base motriz SPIKE Prime",
+  "Base motriu SPIKE Prime en el corredor de proves": "Base motriz SPIKE Prime en el pasillo de pruebas",
+  "Executa amb l’obstacle al davant. Canvia la distància inicial i comprova on s’atura la base motriu.": "Ejecuta con el obstáculo delante. Cambia la distancia inicial y comprueba dónde se detiene la base motriz.",
+  "Base motriu oficial LEGO Education: motors C (antihorari) i D (horari) avancen en línia recta fins que el sensor F llig menys de 15 cm.": "Base motriz oficial LEGO Education: los motores C (antihorario) y D (horario) avanzan en línea recta hasta que el sensor F lee menos de 15 cm."
 }

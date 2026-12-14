@@ -33,7 +33,7 @@ const requiredGroups = [
   'hub.ldr', 'palet.ldr',
   'bench.ldr', 'bench-rotor.ldr', 'bench-object.ldr',
   'centrifuge.ldr', 'centrifuge-arm.ldr', 'centrifuge-beam.ldr', 'centrifuge-capsule.ldr',
-  'cart.ldr', 'cart-caster.ldr', 'cart-wheel-e.ldr', 'cart-wheel-a.ldr', 'cart-destination.ldr',
+  'cart.ldr', 'cart-caster.ldr', 'cart-wheel-c.ldr', 'cart-wheel-d.ldr', 'cart-destination.ldr',
   'sorter.ldr', 'sorter-guardian.ldr',
   'airlock.ldr', 'airlock-door.ldr',
 ];
@@ -143,13 +143,16 @@ for (const model of ['bench.ldr', 'centrifuge.ldr', 'cart.ldr', 'sorter.ldr', 'c
     }
   }
   if (model === 'cart.ldr') {
+    const frame7x11 = boxes.find(x => x.ref === '39794.dat');
     const rails = boxes.filter(x => x.ref === '32278.dat');
     const motors = boxes.filter(x => x.ref === '54696p01.dat');
+    const sensorF = boxes.find(x => x.ref === '37316.dat');
+    assert.ok(frame7x11 && sensorF, 'cart: falten marc 39794 o sensor distància 37316');
     for (const rail of rails) {
-      assert.equal(overlaps(hub.b, rail.b), false, 'cart: hub.ldr solapa amb barana lateral');
+      assert.equal(overlaps(hub.b, rail.b), false, 'cart: hub.ldr solapa amb biga lateral 15M');
     }
-    assert.equal(motors.length, 2, 'cart: 2 motors de tracció');
-    assert.equal(overlaps(motors[0].b, motors[1].b), false, 'cart: motors E i A solapen');
+    assert.equal(motors.length, 2, 'cart: 2 motors de tracció C i D');
+    assert.equal(overlaps(motors[0].b, motors[1].b), false, 'cart: motors C i D solapen');
   }
   if (model === 'sorter.ldr') {
     const basePlate = boxes.find(x => x.ref === '39369.dat');
@@ -239,7 +242,7 @@ for (const [model, expectedMin] of Object.entries(minPins)) {
 }
 
 // 2b. Passos 0 STEP en tots els muntatges i a la sínia.
-const stepCounts = { 'bench.ldr': 5, 'centrifuge.ldr': 5, 'cart.ldr': 7, 'sorter.ldr': 5, 'airlock.ldr': 7 };
+const stepCounts = { 'bench.ldr': 5, 'centrifuge.ldr': 5, 'cart.ldr': 6, 'sorter.ldr': 5, 'airlock.ldr': 7 };
 const countSteps = lines => {
   let n = 0, cur = 0;
   for (const l of lines) {
@@ -413,16 +416,16 @@ for (const part of centFlat.filter(x => x.owner === 'centrifuge-capsule.ldr' && 
 }
 
 const cartFlat = flattenBoxes(files, getPts, 'cart.ldr');
-const cartPlate = cartFlat.find(x => x.owner === 'cart.ldr' && x.ref === '39369.dat');
+const cartFrame = cartFlat.find(x => x.owner === 'cart.ldr' && x.ref === '39794.dat');
 const cartRails = cartFlat.filter(x => x.owner === 'cart.ldr' && x.ref === '32278.dat');
 for (const wh of cartFlat.filter(x => x.ref === '39367p01.dat')) {
-  assert.equal(overlaps(wh.b, cartPlate.b), false, `cart: roda ${wh.owner} solapa amb placa 39369`);
-  for (const r of cartRails) assert.equal(overlaps(wh.b, r.b), false, `cart: roda ${wh.owner} solapa amb barana 32278`);
+  assert.equal(overlaps(wh.b, cartFrame.b), false, `cart: roda ${wh.owner} solapa amb marc 39794`);
+  for (const r of cartRails) assert.equal(overlaps(wh.b, r.b), false, `cart: roda ${wh.owner} solapa amb biga 32278`);
 }
-const casterFork = cartFlat.find(x => x.owner === 'cart-caster.ldr' && x.ref === '48989.dat');
-for (const cw of cartFlat.filter(x => x.owner === 'cart-caster.ldr' && (x.ref === '4185a.dat' || x.ref === '2815.dat'))) {
-  assert.equal(overlaps(casterFork.b, cw.b), false, `cart-caster: 48989 solapa amb ${cw.ref}`);
-}
+const casterHolder = cartFlat.find(x => x.owner === 'cart-caster.ldr' && x.ref === '39370.dat');
+const casterBall = cartFlat.find(x => x.owner === 'cart-caster.ldr' && x.ref === '52629.dat');
+assert.ok(casterHolder && casterBall, 'cart-caster: falten 39370.dat o 52629.dat');
+assert.ok(Math.abs(casterBall.b.maxY) <= 0.5, `cart-caster: bola 52629 ha de tocar terra (maxY=${casterBall.b.maxY})`);
 
 const sorterFlat = flattenBoxes(files, getPts, 'sorter.ldr');
 const sorterMotorE = sorterFlat.find(x => x.owner === 'sorter.ldr' && x.ref === '54696p01.dat');
@@ -461,7 +464,8 @@ function assertNoGlobalCollisions(subMap, ptFn, resolveFn, rootName) {
           && (Math.min(a.b.maxZ, b.b.maxZ) - Math.max(a.b.minZ, b.b.minZ)) <= 4.2) continue;
         if ((a.ref === '32270.dat' || a.ref === '32498.dat') && (b.ref === '32270.dat' || b.ref === '32498.dat')) continue;
         if ((a.ref === '4185a.dat' && b.ref === '2815.dat') || (b.ref === '4185a.dat' && a.ref === '2815.dat')) continue;
-        const isAngledOrConcave = r => r === '32271.dat' || r === '32526.dat' || r === '32524.dat' || r === '39790.dat';
+        if ((a.ref === '39370.dat' && b.ref === '52629.dat') || (b.ref === '39370.dat' && a.ref === '52629.dat')) continue;
+        const isAngledOrConcave = r => r === '32271.dat' || r === '32526.dat' || r === '32524.dat' || r === '39790.dat' || r === '39370.dat';
         const aExact = isAngledOrConcave(a.ref) ? bbox(vertsOf(a)) : a.b;
         const bExact = isAngledOrConcave(b.ref) ? bbox(vertsOf(b)) : b.b;
         if (!overlaps(aExact, bExact, -0.4)) continue;
@@ -537,7 +541,7 @@ const SPIKE_45678_INVENTORY = {
   '4185a': { 0: 2 }, '2815': { 0: 2 }, '44375b': { 47: 2 }, '14769p0e': { 15: 2 },
   '32062': { 4: 12 }, '4519': { 14: 10 }, '3705': { 0: 4 }, '3707': { 0: 6 }, '3713': { 71: 10 },
   '2780': { 0: 92 }, '6558': { 1: 14 }, '18651': { 0: 15 }, '3749': { 19: 30 },
-  '48989': { 71: 12 }, '32184': { 15: 4 }, '32013': { 71: 5 },
+  '48989': { 71: 12 }, '32184': { 15: 4 }, '32013': { 71: 5 }, '39370': { 322: 1 }, '52629': { 15: 1 },
   '39789': { 1: 3, 2: 3, 4: 3, 14: 3, 22: 3 }, '4032': { 322: 6 }, '3941': { 15: 6 }, '4282': { 22: 2 },
   'astronaut': { total: 2 },
 };

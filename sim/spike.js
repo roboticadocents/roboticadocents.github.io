@@ -3,7 +3,7 @@
   const t = globalThis.RoboticsTranslate;
   const root=document.querySelector('[data-spike-workspace]');if(!root||!window.SpikeSimulation)return;
   const scriptSrc=document.currentScript?.src||location.href;
-  const activitiesURL=new URL('spike-activities.json?v=5',scriptSrc);
+  const activitiesURL=new URL('spike-activities.json?v=6',scriptSrc);
   const {Engine,definitions,block,cleanProgram,directions,comparisons,legacyComparisons,units,extraCommands,predicates,reporters,colors,motorPort,distancePort}=window.SpikeSimulation;
   const {icon}=window.CodeyBlocks;
   const projects=window.SpikeProjects;
@@ -283,7 +283,7 @@
     if(['waitUntil','if','ifThen','while','until'].includes(b.type)){
       if(b.predicate)return `<p class="sp-distance-condition">${t('Condició: {0}', predicateText(b.predicate))}</p>`;
       const oldComparison=legacyComparisons.filter(([,key])=>key===b.compare);
-      return `<div class="sp-distance-condition">${select('distancePort',b.distancePort??'D',[['D','D'],['B','B']],t('Port'))}${select('compare',b.compare,[...comparisons,...oldComparison],'Sensor D')}${numeric('threshold',b.threshold,0,1000000,.0001,t('Llindar'))}${select('unit',b.unit,units,t('Unitat'))}</div>`;
+      return `<div class="sp-distance-condition">${select('distancePort',b.distancePort??'D',distancePort.options,t('Port'))}${select('compare',b.compare,[...comparisons,...oldComparison],'Sensor D')}${numeric('threshold',b.threshold,0,1000000,.0001,t('Llindar'))}${select('unit',b.unit,units,t('Unitat'))}</div>`;
     }
     return '';
   }

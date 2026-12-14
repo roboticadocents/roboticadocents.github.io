@@ -227,18 +227,18 @@ console.log('SPIKE Prime: cicle de barrera, dos llindars, motor gradual, aturada
  assert.equal(kiki.running,false);
 }
 
-// El carretó ha de poder fer girar dos motors mentre espera el sensor B.
+// La base motriu ha de poder fer girar els motors C i D mentre espera el sensor F.
 {
  const projects=require('../../sim/spike-projects');
  const cart=new Engine(cleanProgram(projects.cart.program()));
- Object.assign(cart,{project:'cart',extraMotors:['E','C'],distancePort:'B'});
+ Object.assign(cart,{project:'cart',motorPort:'D',extraMotors:['C'],distancePort:'F'});
  Object.assign(cart.environment,projects.cart.environment);
  cart.start();run(cart,12);
  assert.equal(cart.running,false);
  assert.ok(cart.distance()>=5&&cart.distance()<15);
- assert.notEqual(cart.motorAt('A').angle,cart.motorAt('E').angle);
- assert.equal(cart.motorAt('E').spin,0);
- assert.equal(cart.motorAt('A').spin,0);
+ assert.notEqual(cart.motorAt('C').angle,cart.motorAt('D').angle);
+ assert.equal(cart.motorAt('C').spin,0);
+ assert.equal(cart.motorAt('D').spin,0);
  const sorter=new Engine(cleanProgram(projects.sorter.program()));
  Object.assign(sorter,{project:'sorter',motorPort:'E',colorPort:'A'});
  sorter.environment={present:false,distance:80,force:0,color:'none'};

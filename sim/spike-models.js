@@ -1,6 +1,6 @@
 import {LDrawLoader,LDrawConditionalLineMaterial,Vector3,Group,Mesh,BoxGeometry,PlaneGeometry,CylinderGeometry,
   MeshBasicMaterial,CanvasTexture,SRGBColorSpace} from './vendor/three/viewer-r177.js?v=3';
-import {buildSimulatorCables} from './spike-cables.js?v=1';
+import {buildSimulatorCables} from './spike-cables.js?v=2';
 
 const asset=name=>new URL('./models/'+name,import.meta.url).href;
 let packedModels;
@@ -48,7 +48,7 @@ function hubDisplay(hub){
 
 export async function loadMechanism(project){
   const name=project||'bench';
-  packedModels??=fetch(asset('spike-muntatges.mpd?v=17')).then(response=>{
+  packedModels??=fetch(asset('spike-muntatges.mpd?v=18')).then(response=>{
     if(!response.ok)throw new Error('No s’ha pogut llegir l’arxiu LDraw');
     return response.text();
   }).catch(error=>{packedModels=undefined;throw error;});
@@ -77,14 +77,13 @@ export async function loadMechanism(project){
       break;
     }
     case 'cart':{
-      const left=part('cart-wheel-e'),right=part('cart-wheel-a');
-      const destination=part('cart-destination'),caster=part('cart-caster');
+      const left=part('cart-wheel-c'),right=part('cart-wheel-d');
+      const destination=part('cart-destination');
       update=engine=>{
         platform.position.x=-166+engine.travel*1.48;
-        left.rotation.z=rotation(engine.motorAt('E')?.angle??0);
-        right.rotation.z=rotation(engine.motorAt('A')?.angle??0);
-        caster.rotation.y=rotation(engine.motorAt('C')?.angle??0);
-        destination.position.x=-50+engine.environment.distance*1.48;
+        left.rotation.z=-rotation(engine.motorAt('C')?.angle??0);
+        right.rotation.z=rotation(engine.motorAt('D')?.angle??0);
+        destination.position.x=-86+engine.environment.distance*1.48;
         destination.visible=engine.environment.present;
       };
       break;
@@ -131,7 +130,7 @@ export async function loadMechanism(project){
   const maxX=name==='bench'?290:wide?260:name==='centrifuge'||name==='sorter'?145:100;
   const minZ=name==='centrifuge'?-145:name==='sorter'?-95:name==='airlock'?-125:-90;
   const maxZ=name==='centrifuge'?145:name==='sorter'?85:name==='airlock'?95:90;
-  const maxY=name==='airlock'?145:name==='sorter'?185:name==='centrifuge'?145:name==='cart'?90:70;
+  const maxY=name==='airlock'||name==='cart'||name==='centrifuge'?145:name==='sorter'?185:70;
   for(const x of [minX,maxX])for(const z of [minZ,maxZ])for(const y of [0,maxY]){
     bounds.push({center:new Vector3(x,y,z),radius:0});
   }
@@ -149,7 +148,7 @@ export async function loadMechanism(project){
   sceneModel.add(model);
   let lastFrame,lastLights;
   return {
-    model:sceneModel,bounds,target:new Vector3((maxX+minX)/2,name==='airlock'||name==='centrifuge'?60:name==='sorter'?74:name==='cart'?36:24,-(minZ+maxZ)/2),
+    model:sceneModel,bounds,target:new Vector3((maxX+minX)/2,name==='airlock'||name==='centrifuge'?60:name==='sorter'?74:name==='cart'?52:24,-(minZ+maxZ)/2),
     update(engine,color){
       const {environment}=engine;
       const lights=[engine.hubColor,...engine.pixels].join('/');

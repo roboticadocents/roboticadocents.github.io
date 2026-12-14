@@ -3,7 +3,7 @@ import {
   WebGLRenderer, Spherical, Vector3, Group, Mesh, BoxGeometry, MeshBasicMaterial,
   GridHelper, CanvasTexture, Sprite, SpriteMaterial, LDrawLoader, LDrawConditionalLineMaterial
 } from './vendor/three/viewer-r177.js?v=3';
-import { buildGuideCables } from './spike-cables.js?v=1';
+import { buildGuideCables } from './spike-cables.js?v=2';
 
 const isEs = document.documentElement.lang === 'es';
 const T = (ca, es) => (isEs ? es : ca);
@@ -11,7 +11,7 @@ const T = (ca, es) => (isEs ? es : ca);
 const MODELS = [
   { key: 'centrifuge', anchor: 'entrenament-astronautes', project: 'centrifuge', source: 'main', root: 'centrifuge.ldr', label: T('Entrenament d’astronautes', 'Entrenamiento de astronautas') },
   { key: 'wheel', anchor: 'sinia', project: 'wheel', source: 'wheel', root: 'sinia.ldr', label: T('Sínia de sis cabines', 'Noria de seis cabinas') },
-  { key: 'cart', anchor: 'carreto', project: 'cart', source: 'main', root: 'cart.ldr', label: T('Carretó de repartiment', 'Carrito de reparto') },
+  { key: 'cart', anchor: 'carreto', project: 'cart', source: 'main', root: 'cart.ldr', label: T('Base motriu SPIKE Prime', 'Base motriz SPIKE Prime') },
   { key: 'sorter', anchor: 'classificador', project: 'sorter', source: 'main', root: 'sorter.ldr', label: T('El guardià del magatzem de peces', 'El guardián del almacén de piezas') },
   { key: 'airlock', anchor: 'comporta-espacial', project: 'airlock', source: 'main', root: 'airlock.ldr', label: T('Comporta espacial', 'Compuerta espacial') },
   { key: 'bench', anchor: 'banc', project: '', source: 'main', root: 'bench.ldr', label: T('Banc de proves', 'Banco de pruebas') },
@@ -41,15 +41,14 @@ const GUIDE_STEPS = {
     { kind: 'wheel-cabins', cam: 'wheel-front', drop: [0, 0, 26], attachSub: { refs: ['cabina-1.ldr', 'cabina-2.ldr', 'cabina-3.ldr', 'cabina-4.ldr', 'cabina-5.ldr', 'cabina-6.ldr'], qty: 6, ca: 'Sis cabines penjades', es: 'Seis cabinas colgadas' } },
   ],
   cart: [
-    { kind: 'main', idx: 0, cam: 'front-right', drop: [0, 24, 0], ports: ['Port E', 'Port A'] },
-    { kind: 'main', idx: 1, cam: 'front-right', drop: [0, 0, 24] },
-    { kind: 'main', idx: 2, cam: 'top-angle', drop: [0, 34, 0] },
-    { kind: 'main', idx: 3, cam: 'top-angle', drop: [0, 34, 0] },
-    { kind: 'sub', subs: ['cart-caster.ldr'], subQty: 1, cam: 'sub-iso', ca: 'Submuntatge · Doble roda boja posterior', es: 'Submontaje · Doble rueda loca trasera' },
-    { kind: 'main', idx: 4, cam: 'rear-low', drop: [0, -24, 0], attachSub: { refs: ['cart-caster.ldr'], qty: 1, ca: 'Doble roda boja posterior muntada', es: 'Doble rueda loca trasera montada' } },
-    { kind: 'main', idx: 5, cam: 'top-front', drop: [0, 34, 0], ports: ['Port E', 'Port A'] },
-    { kind: 'main', idx: 6, cam: 'front-close', drop: [24, 0, 0], ports: ['Port B'] },
-    { kind: 'sub', subs: ['cart-destination.ldr'], subQty: 1, standalone: true, cam: 'front-right', ca: 'Element independent · Barrera de descàrrega', es: 'Elemento independiente · Barrera de descarga' },
+    { kind: 'main', idx: 0, cam: 'front-right', drop: [0, 24, 0], ports: ['Port C', 'Port D'] },
+    { kind: 'main', idx: 1, cam: 'top-front', drop: [0, 34, 0], ports: ['Port C', 'Port D'] },
+    { kind: 'sub', subs: ['cart-caster.ldr'], subQty: 1, cam: 'sub-iso', ca: 'Submuntatge · Roda boja esfèrica posterior', es: 'Submontaje · Rueda loca esférica trasera' },
+    { kind: 'main', idx: 2, cam: 'rear-low', drop: [0, -24, 0], attachSub: { refs: ['cart-caster.ldr'], qty: 1, ca: 'Roda boja esfèrica muntada', es: 'Rueda loca esférica montada' } },
+    { kind: 'main', idx: 3, cam: 'front-right', drop: [0, 0, 24] },
+    { kind: 'main', idx: 4, cam: 'front-right', drop: [0, 0, 24] },
+    { kind: 'main', idx: 5, cam: 'front-close', drop: [0, 34, 0], ports: ['Port F'] },
+    { kind: 'sub', subs: ['cart-destination.ldr'], subQty: 1, standalone: true, cam: 'front-right', ca: 'Element independent · Suport d’obstacle', es: 'Elemento independiente · Soporte de obstáculo' },
   ],
   sorter: [
     { kind: 'main', idx: 0, cam: 'top-angle', drop: [0, 34, 0] },
@@ -125,6 +124,8 @@ const PART_SPECS = {
   '6589.dat': { name: T('Engranatge cònic', 'Engranaje cónico'), dim: '12T' },
   '4716.dat': { name: T('Vis sense fi', 'Tornillo sin fin'), dim: 'Worm' },
   '39367p01.dat': { name: T('Roda gran', 'Rueda grande'), dim: '56 mm' },
+  '39370.dat': { name: T('Suport de roda boja esfèrica', 'Soporte de rueda loca esférica'), dim: '5×3' },
+  '52629.dat': { name: T('Bola de roda boja', 'Bola de rueda loca'), dim: '19 mm' },
   '4185a.dat': { name: T('Polia petita', 'Polea pequeña'), dim: '22 mm' },
   '2815.dat': { name: T('Pneumàtic petit', 'Neumático pequeño'), dim: '24 mm' },
   '44375b.dat': { name: T('Disc giratori transparent', 'Disco giratorio transparente'), dim: '6×6' },
@@ -706,7 +707,7 @@ function initGuide() {
   }
   requestAnimationFrame(renderLoop);
 
-  const mainUrl = new URL('./models/spike-muntatges.mpd?v=17', import.meta.url).href;
+  const mainUrl = new URL('./models/spike-muntatges.mpd?v=18', import.meta.url).href;
   const wheelUrl = new URL('./models/sinia-spike.mpd?v=12', import.meta.url).href;
   const colorsUrl = new URL('./models/spike-colors.ldr?v=3', import.meta.url).href;
 

@@ -1,5 +1,5 @@
 import {LDrawLoader,LDrawConditionalLineMaterial,Vector3,Group,Mesh,BoxGeometry,MeshStandardMaterial,MeshBasicMaterial} from './vendor/three/viewer-r177.js?v=3';
-import {buildSimulatorCables} from './spike-cables.js?v=1';
+import {buildSimulatorCables} from './spike-cables.js?v=2';
 
 export async function loadWheelModel(){
   const loader=new LDrawLoader();

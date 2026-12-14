@@ -52,7 +52,7 @@ const guideStudio=`
    </aside>
   </div>
  </section>
- <script type="module" src="../spike-guide.js?v=17"></script>`;
+ <script type="module" src="../spike-guide.js?v=18"></script>`;
 
 const modelGuides=`
  <section id="entrenament-astronautes">
@@ -91,21 +91,20 @@ const modelGuides=`
  </section>
 
  <section id="carreto">
-  <h2>Carretó de repartiment</h2>
-  <p>Vehicle de tracció diferencial amb dos motors als ports E i A, roda boja posterior (eix C) i sensor de distància frontal al port B.</p>
-  <p class="sp-guide-ports"><span>Ports: Port E · Port A · Port B</span><span>9 passos</span></p>
+  <h2>Base motriu SPIKE Prime</h2>
+  <p>Base motriu oficial de LEGO Education SPIKE Prime (<em>Driving Base 1</em>, kit 45678) amb dos motors mitjans de tracció als ports C (esquerre) i D (dret), roda boja esfèrica posterior i sensor de distància frontal al port F davant del suport d’obstacle.</p>
+  <p class="sp-guide-ports"><span>Ports: Port C · Port D · Port F</span><span>8 passos</span></p>
   <ol class="sp-build-steps">
-   <li data-step="1"><span class="sp-step-head">Motors de tracció ports E i A</span><p class="sp-step-body">Col·loca els dos motors mitjans cara a cara (esquerre al port E i dret al port A) amb les sortides d’eix alineades lateralment cap a l’exterior.</p><p class="sp-step-check">Comprova: tots dos motors estan a la mateixa alçada i orientats en direcció d’avanç.</p></li>
-   <li data-step="2"><span class="sp-step-head">Eixos curts i rodes motrius</span><p class="sp-step-body">Inserix un eix groc de 3M a cada motor i fixa les dues rodes grans de 56 mm a banda i banda separades del bastidor.</p><p class="sp-step-check">Comprova: les rodes giren lliurement i tenen exactament el mateix diàmetre exterior.</p></li>
-   <li data-step="3"><span class="sp-step-head">Placa base superior 11×19</span><p class="sp-step-body">Fixa sis passadors negres dalt dels motors i assenta-hi la placa groga 11×19 centrada per formar el xassís pla.</p><p class="sp-step-check">Comprova: el pla queda horitzontal respecte a terra gràcies a l’alçada de les rodes.</p></li>
-   <li data-step="4"><span class="sp-step-head">Baranes laterals de 15M</span><p class="sp-step-body">Fixa una biga negra de 15M al llarg de cada vora lateral amb tres passadors negres per costat per protegir la càrrega.</p><p class="sp-step-check">Comprova: les dues baranes paral·leles deixen un corredor central net sobre la placa.</p></li>
-   <li data-step="5"><span class="sp-step-head">Submuntatge: doble roda boja posterior</span><p class="sp-step-body">Construeix a part la forquilla giratòria muntant dues politges negres i dos pneumàtics petits als extrems d’un eix negre de 4M separat mitjançant un connector perpendicular gris clar 3M.</p><p class="sp-step-check">Comprova: totes dues rodes giren lliures damunt el mateix eix horitzontal.</p></li>
-   <li data-step="6"><span class="sp-step-head">Acoblament sota la part posterior</span><p class="sp-step-body">Subjecta el connector negre 3×3 sota la part posterior de la placa amb dos passadors negres i passa l’eix groc vertical de 3M fins al forat vertical lliure de la forquilla.</p><p class="sp-step-check">Comprova: les rodes posteriors toquen el terra al mateix nivell que les rodes motrius del davant.</p></li>
-   <li data-step="7"><span class="sp-step-head">Hub gran i bloc groc de càrrega</span><p class="sp-step-body">Fixa el Hub gran damunt la part posterior amb quatre passadors negres i situa la càrrega groga (maó Technic 2×4) davant entre les baranes.</p><p class="sp-step-check">Comprova: els botons del Hub queden accessibles i la càrrega no bloqueja el moviment.</p></li>
-   <li data-step="8"><span class="sp-step-head">Sensor de distància al port B</span><p class="sp-step-body">Subjecta dos connectors negres 3×3 sota la vora davantera de la placa amb quatre passadors negres i connecta-hi al davant el sensor de distància (port B) amb dos passadors més.</p><p class="sp-step-check">Comprova: la cara frontal del sensor apunta al front sense obstacle cap davant.</p></li>
-   <li data-step="9"><span class="sp-step-head">Element a part: barrera de descàrrega</span><p class="sp-step-body">Munta a banda, sobre la línia d’arribada, el pont horitzontal acoblant dues plaques magenta de 2×16 planes damunt els dos pilars de maons verds i blaus 2×4.</p><p class="sp-step-check">Comprova: la barrera queda dreta i estable a una distància clara davant del carretó.</p></li>
+   <li data-step="1"><span class="sp-step-head">Bastidor magenta 7×11, motors C/D i eixos 3M</span><p class="sp-step-body">Fixa els sis passadors negres damunt del marc magenta 7×11 i acobla els dos motors mitjans enfrontats (port C a l’esquerra i port D a la dreta), inserint un eix groc de 3M a cada rotor.</p><p class="sp-step-check">Comprova: les dues sortides d’eix queden alineades i paral·leles al davant del bastidor.</p></li>
+   <li data-step="2"><span class="sp-step-head">Hub gran sobre els motors</span><p class="sp-step-body">Inserix vuit passadors negres damunt les carcasses dels motors i assenta-hi el Hub gran centrat amb els cables C i D connectats als laterals.</p><p class="sp-step-check">Comprova: el Hub reposa pla damunt dels motors i deixa els ports lliures pels dos costats.</p></li>
+   <li data-step="3"><span class="sp-step-head">Submuntatge: roda boja esfèrica posterior</span><p class="sp-step-body">Encaixa a pressió la bola blanca de 19 mm dins del cossiol del suport blau cel 5×3 fins que gire lliurement sense caure.</p><p class="sp-step-check">Comprova: la bola roda suaument en totes les direccions.</p></li>
+   <li data-step="4"><span class="sp-step-head">Acoblament de la roda boja sota el Hub</span><p class="sp-step-body">Subjecta el connector magenta 3×3 sota la part posterior del Hub i travessa’l fins al suport de la roda boja amb dos passadors blaus llargs de 3M.</p><p class="sp-step-check">Comprova: la bola posterior queda alineada a la part posterior sense fregar el bastidor magenta.</p></li>
+   <li data-step="5"><span class="sp-step-head">Dues bigues laterals negres de 15M</span><p class="sp-step-body">Fixa quatre passadors negres a cada vora lateral del Hub i acobla-hi les dues bigues negres de 15M sobresortint cap endavant.</p><p class="sp-step-check">Comprova: totes dues bigues queden simètriques i sense obstruir els ports laterals ni els cables.</p></li>
+   <li data-step="6"><span class="sp-step-head">Rodes motrius grans de 56 mm</span><p class="sp-step-body">Introdueix les dues rodes de 56 mm amb pneumàtic blau cel sobre els eixos grocs dels motors C i D.</p><p class="sp-step-check">Comprova: el robot recolza estable sobre les dues rodes motrius i la bola posterior al mateix nivell.</p></li>
+   <li data-step="7"><span class="sp-step-head">Sensor de distància frontal al port F</span><p class="sp-step-body">Fixa la biga blau cel de 7M transversalment sobre el front del Hub amb dos passadors negres i acobla-hi al damunt el sensor de distància (port F) mirant cap endavant.</p><p class="sp-step-check">Comprova: les dues finestres del sensor apunten al front per damunt del bastidor sense obstacles al davant.</p></li>
+   <li data-step="8"><span class="sp-step-head">Element a part: suport d’obstacle</span><p class="sp-step-body">Construeix el suport vertical unint la base magenta d’11M, dues L-bigues blau cel 3×5, el masteler negre de 15M, el reforç groc de 3M i els dos panells negres 3×11 davant de la trajectòria.</p><p class="sp-step-check">Comprova: el panell vertical s’alça ferm damunt la taula a l’alçada del sensor frontal.</p></li>
   </ol>
-  <p class="sp-build-actions"><button type="button" class="sp-step-btn" data-sp-select-guide="#carreto">Mostra en 3D</button> · <a href="../?robot=spike&amp;project=cart">Obri el carretó al simulador</a></p>
+  <p class="sp-build-actions"><button type="button" class="sp-step-btn" data-sp-select-guide="#carreto">Mostra en 3D</button> · <a href="../?robot=spike&amp;project=cart">Obri la base motriu al simulador</a></p>
  </section>
 
  <section id="classificador">
@@ -213,12 +212,12 @@ function SpikeBuildPage({legacy=false,document=Document}={}){
  const title=legacy?'Barrera de taula · Guia de muntatge':'Guies de muntatge 3D · SPIKE Prime';
  return document({
   title,root:'../../',description:'Guies de muntatge interactives en 3D pas a pas i llista de peces per als projectes de SPIKE Prime.',
-  extraHead:'<link rel="stylesheet" href="../../_css/spike-build.css?v=3">',
+  extraHead:'<link rel="stylesheet" href="../../_css/spike-build.css?v=4">',
   body:`<article class="sp-build${legacy?'':' sp-build-wide'}"><a href="../?robot=spike">← Torna al simulador de SPIKE Prime</a>
   <header><h1>${title}</h1></header>
   ${legacy
    ?'<nav aria-label="Guies" class="sp-build-index"><a href="#barrera">Peces i muntatge de la barrera</a><a href="../muntatges-spike/">Muntatges de SPIKE Prime</a></nav>'+barrierGuide
-   :'<nav aria-label="Muntatges" class="sp-build-index"><a href="#entrenament-astronautes">Entrenament d’astronautes</a><a href="#sinia">Sínia</a><a href="#carreto">Carretó</a><a href="#classificador">Guardià del magatzem</a><a href="#comporta-espacial">Comporta espacial</a><a href="#banc">Banc de proves</a></nav>'+guideStudio+modelGuides}
+   :'<nav aria-label="Muntatges" class="sp-build-index"><a href="#entrenament-astronautes">Entrenament d’astronautes</a><a href="#sinia">Sínia</a><a href="#carreto">Base motriu</a><a href="#classificador">Guardià del magatzem</a><a href="#comporta-espacial">Comporta espacial</a><a href="#banc">Banc de proves</a></nav>'+guideStudio+modelGuides}
   </article>`
  });
 }

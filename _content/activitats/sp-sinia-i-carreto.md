@@ -23,13 +23,13 @@ Controlar la velocitat i la parada de mecanismes motoritzats amb el sensor de di
 - [Solucionari separat del professorat (PDF, 8 pàgines A4)](_assets/activitats/kits/sp-solucions-tres-entorns.pdf).
 - **Paper:** llapis, goma i fitxa. No cal robot ni dispositiu; les lectures donades són dades de la prova.
 - **Simulador:** navegador amb el [simulador de SPIKE Prime](/sim/index.html?robot=spike&activity=sp-sinia-i-carreto&exercise=1). Cada enllaç carrega les peces inicials i l’escenari de l’exercici.
-- **Robot:** kit LEGO Education SPIKE Prime 45678, hub carregat, app SPIKE i connexió USB o Bluetooth. Muntatges associats: [Sínia de sis cabines](../../sim/muntatges-spike/index.html#sinia), [Carretó de repartiment](../../sim/muntatges-spike/index.html#carreto).
+- **Robot:** kit LEGO Education SPIKE Prime 45678, hub carregat, app SPIKE i connexió USB o Bluetooth. Muntatges associats: [Sínia de sis cabines](../../sim/muntatges-spike/index.html#sinia), [Base motriu SPIKE Prime](../../sim/muntatges-spike/index.html#carreto).
 
 ### Preparació amb el robot
 
 Si cal, segueix [Primeres passes amb SPIKE Prime](../../tutorial/sp-primeres-passes/index.html). Connecta el hub, comprova els ports abans d’executar i mantén accessible el botó central del hub per aturar el programa.
 
-Treballeu primer amb la sínia (motor F, sensor D) i després amb el carretó (motors E i A, sensor B). Mesureu la distància real de frenada amb una capsa o paret de cartó davant del sensor.
+Treballeu primer amb la sínia (motor F, sensor D) i després amb la base motriu (motors C i D, sensor F). Mesureu la distància real de frenada amb el suport d’obstacle davant del sensor.
 
 Els valors del paper i del simulador són casos controlats. Al robot físic, mesureu els angles i distàncies reals (superfície, bateria i fricció influeixen en el moviment) i justifiqueu cada ajust.
 
@@ -49,9 +49,9 @@ Hi ha un visitant a 20 cm de la sínia, però continua al 100%. Canvia el llinda
 
 **Amb el robot:** reconstrueix aquests blocs a l’app SPIKE i fes la mateixa prova; anota les lectures reals abans d’ajustar el programa.
 
-### 2. Parada amb més marge al carretó
+### 2. Parada amb més marge a la base motriu
 
-Ajusta el llindar del sensor B perquè el carretó s’ature més lluny de la barrera (a menys de 25 cm) i encenga la llum verda en parar.
+Ajusta el llindar del sensor F perquè la base motriu s’ature més lluny de l’obstacle (a menys de 25 cm) i encenga la llum verda en parar.
 
 ![Programa inicial de l’exercici 2; les peces corresponen als blocs de SPIKE Prime.](_assets/activitats/spike/sp-sinia-i-carreto-2-inici.svg)
 
@@ -59,13 +59,13 @@ Ajusta el llindar del sensor B perquè el carretó s’ature més lluny de la ba
 
 **En paper:** escriu la predicció o dibuixa les peces que falten abans de comprovar.
 
-**Al simulador:** tria muntatge **Carretó de repartiment**, comprova els ports i prem Executa; compara amb la consigna i canvia una sola dada.
+**Al simulador:** tria muntatge **Base motriu SPIKE Prime**, comprova els ports i prem Executa; compara amb la consigna i canvia una sola dada.
 
 **Amb el robot:** reconstrueix aquests blocs a l’app SPIKE i fes la mateixa prova; anota les lectures reals abans d’ajustar el programa.
 
-### 3. Descarrega i retrocedeix
+### 3. Frena i retrocedeix
 
-Completa el programa perquè, després d’aturar-se davant la zona de descàrrega, espere 1 segon i retrocedisca durant 1,5 segons invertint el sentit dels motors E i A.
+Completa el programa perquè, després d’aturar-se davant de l’obstacle, espere 1 segon i retrocedisca durant 1,5 segons invertint el sentit dels motors C i D.
 
 ![Programa inicial de l’exercici 3; les peces corresponen als blocs de SPIKE Prime.](_assets/activitats/spike/sp-sinia-i-carreto-3-inici.svg)
 
@@ -73,7 +73,7 @@ Completa el programa perquè, després d’aturar-se davant la zona de descàrre
 
 **En paper:** escriu la predicció o dibuixa les peces que falten abans de comprovar.
 
-**Al simulador:** tria muntatge **Carretó de repartiment**, comprova els ports i prem Executa; compara amb la consigna i canvia una sola dada.
+**Al simulador:** tria muntatge **Base motriu SPIKE Prime**, comprova els ports i prem Executa; compara amb la consigna i canvia una sola dada.
 
 **Amb el robot:** reconstrueix aquests blocs a l’app SPIKE i fes la mateixa prova; anota les lectures reals abans d’ajustar el programa.
 

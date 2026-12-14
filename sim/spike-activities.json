@@ -1236,7 +1236,7 @@
       "topic": "Algorismes",
       "objective": "Controlar la velocitat i la parada de mecanismes motoritzats amb el sensor de distància.",
       "sda": "sp-laberint-mart",
-      "robot": "Treballeu primer amb la sínia (motor F, sensor D) i després amb el carretó (motors E i A, sensor B). Mesureu la distància real de frenada amb una capsa o paret de cartó davant del sensor.",
+      "robot": "Treballeu primer amb la sínia (motor F, sensor D) i després amb la base motriu (motors C i D, sensor F). Mesureu la distància real de frenada amb el suport d’obstacle davant del sensor.",
       "duration": "45 min",
       "cycle": "Tercer cicle",
       "exercises": [
@@ -1347,41 +1347,41 @@
         },
         {
           "id": "sp-sinia-i-carreto-2",
-          "title": "Parada amb més marge al carretó",
-          "prompt": "Ajusta el llindar del sensor B perquè el carretó s’ature més lluny de la barrera (a menys de 25 cm) i encenga la llum verda en parar.",
+          "title": "Parada amb més marge a la base motriu",
+          "prompt": "Ajusta el llindar del sensor F perquè la base motriu s’ature més lluny de l’obstacle (a menys de 25 cm) i encenga la llum verda en parar.",
           "project": "cart",
           "ports": {
-            "motor": "A",
+            "motor": "D",
             "color": "C",
-            "distance": "B"
+            "distance": "F"
           },
           "drawProgram": false,
           "starter": [
             {
               "type": "setSpeed",
-              "port": "E",
+              "port": "C",
               "speed": 60
             },
             {
               "type": "setSpeed",
-              "port": "A",
+              "port": "D",
               "speed": 60
             },
             {
               "type": "motorStart",
-              "port": "E",
-              "direction": "clockwise"
+              "port": "C",
+              "direction": "counterclockwise"
             },
             {
               "type": "motorStart",
-              "port": "A",
-              "direction": "counterclockwise"
+              "port": "D",
+              "direction": "clockwise"
             },
             {
               "type": "waitUntil",
               "predicate": {
                 "type": "distance",
-                "port": "B",
+                "port": "F",
                 "compare": "<",
                 "threshold": 15,
                 "unit": "cm"
@@ -1389,39 +1389,39 @@
             },
             {
               "type": "motorStop",
-              "port": "E"
+              "port": "C"
             },
             {
               "type": "motorStop",
-              "port": "A"
+              "port": "D"
             }
           ],
           "solution": [
             {
               "type": "setSpeed",
-              "port": "E",
+              "port": "C",
               "speed": 60
             },
             {
               "type": "setSpeed",
-              "port": "A",
+              "port": "D",
               "speed": 60
             },
             {
               "type": "motorStart",
-              "port": "E",
-              "direction": "clockwise"
+              "port": "C",
+              "direction": "counterclockwise"
             },
             {
               "type": "motorStart",
-              "port": "A",
-              "direction": "counterclockwise"
+              "port": "D",
+              "direction": "clockwise"
             },
             {
               "type": "waitUntil",
               "predicate": {
                 "type": "distance",
-                "port": "B",
+                "port": "F",
                 "compare": "<",
                 "threshold": 25,
                 "unit": "cm"
@@ -1429,11 +1429,11 @@
             },
             {
               "type": "motorStop",
-              "port": "E"
+              "port": "C"
             },
             {
               "type": "motorStop",
-              "port": "A"
+              "port": "D"
             },
             {
               "type": "hubLight",
@@ -1457,45 +1457,45 @@
               25
             ]
           },
-          "answer": "Canviant el llindar a 25 cm, el carretó deixa més espai fins a la zona de descàrrega i mostra llum verda en parar."
+          "answer": "Canviant el llindar del sensor F a 25 cm, la base motriu deixa més espai fins a l’obstacle i mostra llum verda en parar."
         },
         {
           "id": "sp-sinia-i-carreto-3",
-          "title": "Descarrega i retrocedeix",
-          "prompt": "Completa el programa perquè, després d’aturar-se davant la zona de descàrrega, espere 1 segon i retrocedisca durant 1,5 segons invertint el sentit dels motors E i A.",
+          "title": "Frena i retrocedeix",
+          "prompt": "Completa el programa perquè, després d’aturar-se davant de l’obstacle, espere 1 segon i retrocedisca durant 1,5 segons invertint el sentit dels motors C i D.",
           "project": "cart",
           "ports": {
-            "motor": "A",
+            "motor": "D",
             "color": "C",
-            "distance": "B"
+            "distance": "F"
           },
           "drawProgram": true,
           "starter": [
             {
               "type": "setSpeed",
-              "port": "E",
+              "port": "C",
               "speed": 60
             },
             {
               "type": "setSpeed",
-              "port": "A",
+              "port": "D",
               "speed": 60
             },
             {
               "type": "motorStart",
-              "port": "E",
-              "direction": "clockwise"
+              "port": "C",
+              "direction": "counterclockwise"
             },
             {
               "type": "motorStart",
-              "port": "A",
-              "direction": "counterclockwise"
+              "port": "D",
+              "direction": "clockwise"
             },
             {
               "type": "waitUntil",
               "predicate": {
                 "type": "distance",
-                "port": "B",
+                "port": "F",
                 "compare": "<",
                 "threshold": 15,
                 "unit": "cm"
@@ -1503,39 +1503,39 @@
             },
             {
               "type": "motorStop",
-              "port": "E"
+              "port": "C"
             },
             {
               "type": "motorStop",
-              "port": "A"
+              "port": "D"
             }
           ],
           "solution": [
             {
               "type": "setSpeed",
-              "port": "E",
+              "port": "C",
               "speed": 60
             },
             {
               "type": "setSpeed",
-              "port": "A",
+              "port": "D",
               "speed": 60
             },
             {
               "type": "motorStart",
-              "port": "E",
-              "direction": "clockwise"
+              "port": "C",
+              "direction": "counterclockwise"
             },
             {
               "type": "motorStart",
-              "port": "A",
-              "direction": "counterclockwise"
+              "port": "D",
+              "direction": "clockwise"
             },
             {
               "type": "waitUntil",
               "predicate": {
                 "type": "distance",
-                "port": "B",
+                "port": "F",
                 "compare": "<",
                 "threshold": 15,
                 "unit": "cm"
@@ -1543,11 +1543,11 @@
             },
             {
               "type": "motorStop",
-              "port": "E"
+              "port": "C"
             },
             {
               "type": "motorStop",
-              "port": "A"
+              "port": "D"
             },
             {
               "type": "wait",
@@ -1555,13 +1555,13 @@
             },
             {
               "type": "motorStart",
-              "port": "E",
-              "direction": "counterclockwise"
+              "port": "C",
+              "direction": "clockwise"
             },
             {
               "type": "motorStart",
-              "port": "A",
-              "direction": "clockwise"
+              "port": "D",
+              "direction": "counterclockwise"
             },
             {
               "type": "wait",
@@ -1569,11 +1569,11 @@
             },
             {
               "type": "motorStop",
-              "port": "E"
+              "port": "C"
             },
             {
               "type": "motorStop",
-              "port": "A"
+              "port": "D"
             }
           ],
           "environment": {
@@ -1589,7 +1589,7 @@
             "running": false,
             "distanceMin": 20
           },
-          "answer": "Cal esperar 1 s, engegar E en antihorari i A en horari durant 1,5 s, i tornar a aturar tots dos motors."
+          "answer": "Cal esperar 1 s, engegar C en horari i D en antihorari durant 1,5 s, i tornar a aturar tots dos motors."
         }
       ]
     },

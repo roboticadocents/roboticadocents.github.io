@@ -19,7 +19,7 @@
   const motorDirection=menuField('direction',directions.slice(1));
   const motorPort=menuField('port',Array.from('ABCDEF',port=>[port,port]));
   const colorPort=menuField('port',[['C','C'],['A','A'],['B','B'],['D','D']]);
-  const distancePort=menuField('port',[['D','D'],['B','B']]);
+  const distancePort=menuField('port',[['D','D'],['B','B'],['F','F']]);
   const colors=[[t('roig'),'red'],[t('verd'),'green'],[t('blau'),'blue'],[t('groc'),'yellow'],[t('blanc'),'white'],
     [t('negre'),'black'],[t('blau cel'),'azure'],['violeta','violet'],['rosa','magenta'],[t('apagat'),'none']];
   const barColors=[[t('verd'),'green'],[t('roig'),'red'],[t('blau'),'blue'],[t('groc'),'yellow'],['violeta','violet'],[t('blau cel'),'azure']];
@@ -150,7 +150,7 @@
       this.travel=0;this.wheelAngle=0;this.delivery='';this.deliveryColor='';
       this.bars={green:0,red:0,blue:0,yellow:0,violet:0,azure:0};this.showGraph=false;this.guardianTarget='';
       this.stop();this.clock=0;this.timerStart=0;this.active=null;this.lastCondition='';
-      this.trace='Preparat.';this.budget=0;this.accumulator=0;this.started=false;this.hubColor='none';this.volume=100;this.setMatrix(dark);
+      this.trace=t('Preparat.');this.budget=0;this.accumulator=0;this.started=false;this.hubColor='none';this.volume=100;this.setMatrix(dark);
     }
     stop(){this.running=false;this.started=false;this.frames=[];this.pending=null;for(const motor of Object.values(this.motors))motor.spin=0;this.note=null;}
     start(){this.reset();this.started=true;this.frames=[{blocks:this.program,index:0,remaining:1}];this.running=true;this.trace=t('Programa iniciat.');}
@@ -316,8 +316,8 @@
         this.wheelAngle=normalizeAngle(this.wheelAngle+(wheelDelta[this.motorPort]??0)/9);
       }
       if(this.project==='cart'){
-        // Els motors miren en sentits oposats. El corredor restringeix el moviment a un eix.
-        const delta=((wheelDelta.E??0)-(wheelDelta.A??0))*.055;
+        // Base motriu: motor esquerre C (antihorari = avant) i motor dret D (horari = avant).
+        const delta=((wheelDelta.D??0)-(wheelDelta.C??0))*.055;
         const limit=this.environment.present?this.environment.distance-5:200;
         this.travel=Math.max(0,Math.min(Math.max(0,limit),this.travel+delta));
       }
