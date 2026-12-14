@@ -14,12 +14,14 @@ assert.match(spanish, /Programa nuevo/);
 assert.match(spanish, /Noria de seis cabinas/);
 assert.match(spanish, /messages-es\.js/);
 for (const html of [valencian, spanish]) {
-  assert.equal(html.includes('data-sp-bench'), false, 'No hi ha d’haver selector separat d’exemples al banc');
+  assert.equal(/data-sp-bench(?![-\w])/.test(html), false, 'No hi ha d’haver selector separat d’exemples al banc');
   assert.equal(html.includes('data-sp-load-bench'), false, 'No hi ha d’haver botó separat d’exemples al banc');
   assert.ok(html.includes('data-sp-activity'), 'Ha d’incloure selector unificat d’activitats');
   assert.ok(html.includes('data-sp-load-example'), 'Ha d’incloure botó unificat d’exemple');
 }
 assert.ok(spanish.includes('Actividades y ejemplos'), 'Traducció de Activitats i exemples');
+assert.ok(spanish.includes('Ejemplos interactivos'), 'Traducció de Exemples interactius');
+assert.ok(spanish.includes('Botón B · Barrera manual (motor y luz)'), 'Traducció de exemple amb botó B');
 for (const robot of ['tale-bot', 'coding-set', 'codey-rocky', 'spike']) {
   assert.ok(spanish.includes(`data-robot-tab="${robot}"`));
 }
@@ -52,7 +54,19 @@ for (const [id, expected] of Object.entries(expectedGuideSteps)) {
     assert.equal(count, expected, `${label} #${id}: ${count} passos != ${expected}`);
   }
 }
-for (const leaked of ['Comprova:', 'Submuntatge', 'Ressalta peces noves', '>Vista del pas<', '"Vista del pas"', 'Guies de muntatge 3D']) {
+for (const leaked of ['Comprova:', 'Submuntatge', 'Ressalta peces noves', '>Vista del pas<', '"Vista del pas"', 'Guies de muntatge 3D', 'Guia original (', 'Inventari de peces (PDF']) {
   assert.equal(guides.includes(leaked), false, `Cadena catalana sense traduir a ES: ${leaked}`);
+}
+for (const [label, html] of [['VA', guidesVa], ['ES', guides]]) {
+  assert.ok(html.includes('data-sp-guide-pdf-link'), `${label}: enllaç PDF al visor 3D`);
+  for (const url of [
+    '0072_E40_SPIKE_PRI_Entrenamiento_de_astronautas.pdf',
+    'driving-base-bi-pdf-book1of1.pdf',
+    '0124_E40_SPIKE_El_guardian_del_almacen_de_piezas.pdf',
+    '0079_E40_SPIKE_PRI_Compuertas_espaciales.pdf',
+    'subeen40/223212140282',
+  ]) {
+    assert.ok(html.includes(url), `${label}: falta enllaç original ${url}`);
+  }
 }
 console.log('Simulador compartit, traduccions i enllaços d’activitat i muntatge verificats.');

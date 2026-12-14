@@ -18,7 +18,8 @@
   const iconPlay='0100001100011100110001000';
   const iconExcl='0010000100001000000000100';
 
-  return {
+  const force=state=>({type:'force',state});
+  const projects={
     centrifuge:{
       title:t('Entrenament d’astronautes'),guide:'entrenament-astronautes',motor:'D',
       sensors:{distance:false,force:false,color:false,buttons:false,capsule:true},
@@ -117,4 +118,109 @@
       },
     },
   };
+  Object.defineProperty(projects,'benchExamples',{value:[
+    {
+      id:'bench-button-barrier',
+      title:t('Botó B · Barrera manual (motor i llum)'),
+      prompt:t('Prem el sensor de força B (a l’escenari o al botó Prem B) per obrir el motor A a 90° amb llum verda i so. En soltar-lo, torna a 0°.'),
+      note:t('Usa un bucle per sempre amb el sensor de força B: premut → 90° i verd; alliberat → 0° i roig.'),
+      environment:{present:false,distance:80,force:0,color:'none',left:false,right:false},
+      program:()=>[
+        speed(50,'A'),
+        forever(
+          block('if',{
+            predicate:force('pressed'),
+            then:[light('green'),matrix(iconCheck),beep(67,.2),position(90,'A'),when(force('released'))],
+            else:[light('red'),block('matrixOff'),position(0,'A')],
+          }),
+          wait(.08),
+        ),
+      ],
+    },
+    {
+      id:'bench-hub-buttons',
+      title:t('Botons del hub · Avança 90° i reinicia'),
+      prompt:t('Prem el botó esquerre ◀ del hub per fer avançar el motor A 90° cada vegada. Prem el botó dret ▶ per tornar a 0°.'),
+      note:t('Comprova com cada polsació espera l’alliberament del botó perquè un sol clic no repetisca el gir.'),
+      environment:{present:false,distance:80,force:0,color:'none',left:false,right:false},
+      program:()=>[
+        speed(60,'A'),
+        forever(
+          block('ifThen',{
+            predicate:button('left','pressed'),
+            then:[light('blue'),beep(64,.15),block('motorFor',{port:'A',direction:'clockwise',amount:90,motionUnit:'degrees'}),when(button('left','released'))],
+          }),
+          block('ifThen',{
+            predicate:button('right','pressed'),
+            then:[light('green'),beep(72,.2),position(0,'A'),light('none'),when(button('right','released'))],
+          }),
+          wait(.08),
+        ),
+      ],
+    },
+    {
+      id:'bench-button-counter',
+      title:t('Botó B · Comptador al gràfic de barres'),
+      prompt:t('Prem el sensor de força B per sumar peces al gràfic de barres blau i girar el motor A 45°. Prem el botó dret ▶ del hub per posar el comptador a zero.'),
+      note:t('Combina el polsador B, el gràfic de barres i el botó dret del hub com a botó de reinici.'),
+      environment:{present:false,distance:80,force:0,color:'none',left:false,right:false},
+      program:()=>[
+        speed(65,'A'),
+        forever(
+          block('ifThen',{
+            predicate:force('pressed'),
+            then:[block('barChange',{color:'blue',delta:1}),light('azure'),beep(72,.15),block('motorFor',{port:'A',direction:'clockwise',amount:45,motionUnit:'degrees'}),light('none'),when(force('released'))],
+          }),
+          block('ifThen',{
+            predicate:button('right','pressed'),
+            then:[block('barClear'),light('yellow'),beep(60,.2),position(0,'A'),light('none'),when(button('right','released'))],
+          }),
+          wait(.08),
+        ),
+      ],
+    },
+    {
+      id:'bench-button-or-distance',
+      title:t('Botó B o distància D · Obertura automàtica'),
+      prompt:t('Prem el botó B o acosta l’objecte a menys de 20 cm del sensor D per alçar el braç a 90° amb fletxa a la matriu 5×5.'),
+      note:t('Condició composta amb «o»: qualsevol dels dos sensors activa l’obertura del motor A.'),
+      environment:{present:true,distance:35,force:0,color:'none',left:false,right:false},
+      program:()=>[
+        speed(60,'A'),
+        forever(
+          block('if',{
+            predicate:{type:'or',left:force('pressed'),right:{type:'distance',port:'D',compare:'<',threshold:20,unit:'cm'}},
+            then:[light('green'),matrix(iconPlay),position(90,'A')],
+            else:[light('none'),block('matrixOff'),position(0,'A')],
+          }),
+          wait(.08),
+        ),
+      ],
+    },
+    {
+      id:'bench-color-traffic',
+      title:t('Color C · Semàfor amb motor i so'),
+      prompt:t('Tria verd, groc o roig al sensor de color C i observa com el motor A gira a 90°, 45° o 0° amb la llum i el to corresponents.'),
+      note:t('Estructura condicional encadenada (si / si no) sobre el sensor de color al port C.'),
+      environment:{present:false,distance:80,force:0,color:'none',left:false,right:false},
+      program:()=>[
+        speed(55,'A'),
+        forever(
+          block('if',{
+            predicate:colour('green','C'),
+            then:[light('green'),position(90,'A'),beep(72,.15)],
+            else:[
+              block('if',{
+                predicate:colour('yellow','C'),
+                then:[light('yellow'),position(45,'A'),beep(64,.15)],
+                else:[block('ifThen',{predicate:colour('red','C'),then:[light('red'),position(0,'A'),beep(55,.2)]})],
+              }),
+            ],
+          }),
+          wait(.15),
+        ),
+      ],
+    },
+  ]});
+  return projects;
 });

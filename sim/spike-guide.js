@@ -9,12 +9,42 @@ const isEs = document.documentElement.lang === 'es';
 const T = (ca, es) => (isEs ? es : ca);
 
 const MODELS = [
-  { key: 'centrifuge', anchor: 'entrenament-astronautes', project: 'centrifuge', source: 'main', root: 'centrifuge.ldr', label: T('Entrenament d’astronautes', 'Entrenamiento de astronautas') },
-  { key: 'wheel', anchor: 'sinia', project: 'wheel', source: 'wheel', root: 'sinia.ldr', label: T('Sínia de sis cabines', 'Noria de seis cabinas') },
-  { key: 'cart', anchor: 'carreto', project: 'cart', source: 'main', root: 'cart.ldr', label: T('Base motriu SPIKE Prime', 'Base motriz SPIKE Prime') },
-  { key: 'sorter', anchor: 'classificador', project: 'sorter', source: 'main', root: 'sorter.ldr', label: T('El guardià del magatzem de peces', 'El guardián del almacén de piezas') },
-  { key: 'airlock', anchor: 'comporta-espacial', project: 'airlock', source: 'main', root: 'airlock.ldr', label: T('Comporta espacial', 'Compuerta espacial') },
-  { key: 'bench', anchor: 'banc', project: '', source: 'main', root: 'bench.ldr', label: T('Banc de proves', 'Banco de pruebas') },
+  {
+    key: 'centrifuge', anchor: 'entrenament-astronautes', project: 'centrifuge', source: 'main', root: 'centrifuge.ldr',
+    label: T('Entrenament d’astronautes', 'Entrenamiento de astronautas'),
+    pdfUrl: 'https://portal.edu.gva.es/escola40/wp-content/uploads/sites/2024/2026/12/0072_E40_SPIKE_PRI_Entrenamiento_de_astronautas.pdf',
+    pdfLabel: T('Guia original (PDF · Escola 4.0)', 'Guía original (PDF · Escola 4.0)'),
+  },
+  {
+    key: 'wheel', anchor: 'sinia', project: 'wheel', source: 'wheel', root: 'sinia.ldr',
+    label: T('Sínia de sis cabines', 'Noria de seis cabinas'),
+    pdfUrl: 'https://blog.naver.com/subeen40/223212140282',
+    pdfLabel: T('Guia original (subeen40)', 'Guía original (subeen40)'),
+  },
+  {
+    key: 'cart', anchor: 'carreto', project: 'cart', source: 'main', root: 'cart.ldr',
+    label: T('Base motriu SPIKE Prime', 'Base motriz SPIKE Prime'),
+    pdfUrl: 'https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt06873e1b438a0d7e/5ec8e66f033ad5045f4c79a6/driving-base-bi-pdf-book1of1.pdf',
+    pdfLabel: T('Guia original (PDF · LEGO Education)', 'Guía original (PDF · LEGO Education)'),
+  },
+  {
+    key: 'sorter', anchor: 'classificador', project: 'sorter', source: 'main', root: 'sorter.ldr',
+    label: T('El guardià del magatzem de peces', 'El guardián del almacén de piezas'),
+    pdfUrl: 'https://portal.edu.gva.es/escola40/wp-content/uploads/sites/2024/2026/12/0124_E40_SPIKE_El_guardian_del_almacen_de_piezas.pdf',
+    pdfLabel: T('Guia original (PDF · Escola 4.0)', 'Guía original (PDF · Escola 4.0)'),
+  },
+  {
+    key: 'airlock', anchor: 'comporta-espacial', project: 'airlock', source: 'main', root: 'airlock.ldr',
+    label: T('Comporta espacial', 'Compuerta espacial'),
+    pdfUrl: 'https://portal.edu.gva.es/escola40/wp-content/uploads/sites/2024/2026/12/0079_E40_SPIKE_PRI_Compuertas_espaciales.pdf',
+    pdfLabel: T('Guia original (PDF · Escola 4.0)', 'Guía original (PDF · Escola 4.0)'),
+  },
+  {
+    key: 'bench', anchor: 'banc', project: '', source: 'main', root: 'bench.ldr',
+    label: T('Banc de proves', 'Banco de pruebas'),
+    pdfUrl: 'https://education.lego.com/v3/assets/blt293eea581807678a/blt28cad37f1f002fd3/5f8801b982eaa522ca601c89/le_spike_prime_element_overview.pdf',
+    pdfLabel: T('Inventari de peces (PDF · LEGO)', 'Inventario de piezas (PDF · LEGO)'),
+  },
 ];
 
 // Passos 1 a 1 amb les llistes HTML de _templates/pages/spike-build-page.js
@@ -904,6 +934,14 @@ function initGuide() {
 
       simLink.href = spec.project ? `../?robot=spike&project=${spec.project}` : '../?robot=spike';
       simLink.textContent = T(`Obri «${spec.label}» al simulador`, `Abre «${spec.label}» en el simulador`);
+      const pdfLink = root.querySelector('[data-sp-guide-pdf-link]');
+      if (pdfLink) {
+        pdfLink.hidden = !spec.pdfUrl;
+        if (spec.pdfUrl) {
+          pdfLink.href = spec.pdfUrl;
+          pdfLink.textContent = spec.pdfLabel;
+        }
+      }
 
       const serial = ++loadSerial;
       statusEl.hidden = false;

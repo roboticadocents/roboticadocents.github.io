@@ -391,6 +391,47 @@ console.log('SPIKE Prime: cicle de barrera, dos llindars, motor gradual, aturada
  assert.equal(invalidPair.trace,'Tria dos ports diferents amb motor per al moviment.');
 }
 
+// Els 5 exemples interactius del banc de proves (amb botó de força B, botons del hub i color C) funcionen correctament.
+{
+ const projects=require('../../sim/spike-projects');
+ assert.equal(Object.keys(projects).length,5,'projects enumerats han de continuar sent 5');
+ assert.equal(projects.benchExamples.length,5,'5 exemples interactius al banc de proves');
+ const byId=Object.fromEntries(projects.benchExamples.map(item=>[item.id,item]));
+
+ const barrier=new Engine(cleanProgram(byId['bench-button-barrier'].program()));
+ barrier.start();
+ run(barrier,1);assert.equal(barrier.angle,0);assert.equal(barrier.hubColor,'red');
+ barrier.environment.force=5;run(barrier,3);assert.equal(barrier.angle,90);assert.equal(barrier.hubColor,'green');
+ barrier.environment.force=0;run(barrier,2.5);assert.equal(barrier.angle,0);assert.equal(barrier.hubColor,'red');
+
+ const hubBtns=new Engine(cleanProgram(byId['bench-hub-buttons'].program()));
+ hubBtns.start();
+ hubBtns.environment.left=true;run(hubBtns,2.5);assert.equal(hubBtns.angle,90);
+ hubBtns.environment.left=false;run(hubBtns,.5);
+ hubBtns.environment.right=true;run(hubBtns,2.5);assert.equal(hubBtns.angle,0);
+
+ const counter=new Engine(cleanProgram(byId['bench-button-counter'].program()));
+ counter.start();
+ counter.environment.force=5;run(counter,2);counter.environment.force=0;run(counter,.5);
+ counter.environment.force=5;run(counter,2);counter.environment.force=0;run(counter,.5);
+ assert.equal(counter.bars.blue,2);assert.equal(counter.angle,90);
+ counter.environment.right=true;run(counter,2.5);assert.equal(counter.bars.blue,0);assert.equal(counter.angle,0);
+
+ const orGate=new Engine(cleanProgram(byId['bench-button-or-distance'].program()));
+ Object.assign(orGate.environment,byId['bench-button-or-distance'].environment);
+ orGate.start();
+ run(orGate,1);assert.equal(orGate.angle,0);
+ orGate.environment.force=5;run(orGate,2.5);assert.equal(orGate.angle,90);
+ orGate.environment.force=0;run(orGate,2.5);assert.equal(orGate.angle,0);
+ orGate.environment.distance=10;run(orGate,2.5);assert.equal(orGate.angle,90);
+
+ const traffic=new Engine(cleanProgram(byId['bench-color-traffic'].program()));
+ traffic.start();
+ traffic.environment.color='green';run(traffic,2.5);assert.equal(traffic.angle,90);assert.equal(traffic.hubColor,'green');
+ traffic.environment.color='yellow';run(traffic,2.5);assert.equal(traffic.angle,45);assert.equal(traffic.hubColor,'yellow');
+ traffic.environment.color='red';run(traffic,2.5);assert.equal(traffic.angle,0);assert.equal(traffic.hubColor,'red');
+}
+
 // Obrir un esborrany antic conserva els blocs i l’original, amb els ports de l’antic muntatge.
 {
  const {readFileSync}=require('node:fs');

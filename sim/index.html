@@ -26,9 +26,9 @@
   <script defer src="../sim/codey.js?v=25"></script>
   <link rel="stylesheet" href="../sim/spike.css?v=21">
   <script defer src="../sim/spike-engine.js?v=21"></script>
-  <script defer src="../sim/spike-projects.js?v=15"></script>
+  <script defer src="../sim/spike-projects.js?v=16"></script>
   <script defer src="../sim/spike-native-blocks.js?v=12"></script>
-  <script defer src="../sim/spike.js?v=37"></script>
+  <script defer src="../sim/spike.js?v=38"></script>
 </head>
 <body class="sim-app-body">
   <header class="sim-topbar" data-sim-hero data-active-robot="tale-bot">
@@ -665,8 +665,13 @@
   </div>
   <p class="sim-view-help" data-view-status role="status" hidden></p>
       <div class="sp-scene" data-sp-panel="" data-view-planar><svg viewBox="0 0 720 300" role="img" aria-labelledby="sp-scene-title">
-        <title id="sp-scene-title">Vista superior del banc de proves amb un motor i un sensor de distància</title>
+        <title id="sp-scene-title">Vista superior del banc de proves amb motor, sensor de força B i sensor de distància</title>
         <rect x="1" y="1" width="718" height="298" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+        <g data-sp-force-press role="button" tabindex="0" aria-label="Prem el sensor de força B" style="cursor:pointer">
+          <rect x="28" y="108" width="44" height="38" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+          <circle cx="50" cy="127" r="10" fill="#dc2626" data-sp-bench-force/>
+        </g>
+        <text x="50" y="164" text-anchor="middle" class="sp-svg-label">Força B</text>
         <circle cx="170" cy="135" r="74" fill="#ebf5fd" stroke="#94a3b8" stroke-dasharray="4 5"/>
         <g data-sp-rotor><path d="M170 135v-55" stroke="#2563eb" stroke-width="10" stroke-linecap="round"/><circle cx="170" cy="135" r="14" fill="#155e75"/></g>
         <text x="170" y="248" text-anchor="middle" class="sp-svg-label" data-sp-motor-label>Motor A</text>

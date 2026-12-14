@@ -48,11 +48,14 @@ const guideStudio=`
      <summary data-sp-bom-summary>Inventari complet de peces</summary>
      <ul class="sp-parts-list" data-sp-bom-list></ul>
     </details>
-    <p class="sp-guide-sim-action"><a class="btn-primary" href="../?robot=spike" data-sp-guide-sim-link>Obri al simulador</a></p>
+    <p class="sp-guide-sim-action">
+     <a class="btn-primary" href="../?robot=spike" data-sp-guide-sim-link>Obri al simulador</a>
+     <a class="sp-guide-pdf-btn" href="https://portal.edu.gva.es/escola40/wp-content/uploads/sites/2024/2026/12/0072_E40_SPIKE_PRI_Entrenamiento_de_astronautas.pdf" target="_blank" rel="noopener" data-sp-guide-pdf-link>Guia original (PDF · Escola 4.0)</a>
+    </p>
    </aside>
   </div>
  </section>
- <script type="module" src="../spike-guide.js?v=18"></script>`;
+ <script type="module" src="../spike-guide.js?v=19"></script>`;
 
 const modelGuides=`
  <section id="indicador-torns">
@@ -65,7 +68,7 @@ const modelGuides=`
  </section>
  <section id="entrenament-astronautes">
   <h2>Entrenament d’astronautes</h2>
-  <p>Centrifugadora d’entrenament espacial adaptada d’Escola 4.0 (Generalitat Valenciana, CC BY-SA 4.0) 100 % amb peces del kit SPIKE Prime 45678: base estable amb quatre rodes i marc 11×15, motor angular gran al port D, braç doble de 15M i càpsula desplaçable amb minifigura astronauta.</p>
+  <p>Centrifugadora d’entrenament espacial adaptada 100 % al kit SPIKE Prime 45678 del recurs <a href="https://portal.edu.gva.es/escola40/wp-content/uploads/sites/2024/2026/12/0072_E40_SPIKE_PRI_Entrenamiento_de_astronautas.pdf" target="_blank" rel="noopener">Entrenamiento de astronautas</a> d’Escola 4.0 (Generalitat Valenciana, CC BY-SA 4.0): base estable amb quatre rodes i marc 11×15, motor angular gran al port D, braç doble de 15M i càpsula desplaçable amb minifigura astronauta.</p>
   <p class="sp-guide-ports"><span>Ports: Port D</span><span>7 passos</span></p>
    <ol class="sp-build-steps">
     <li data-step="1"><span class="sp-step-head">Base estable amb quatre rodes i marc 11×15</span><p class="sp-step-body">Col·loca les quatre rodes cian i negres planes damunt la taula i acobla-les als cantons del marc blau cel 11×15 amb quatre passadors-eix beix apuntant cap amunt.</p><p class="sp-step-check">Comprova: les quatre rodes recolzen planes i el marc queda anivellat i molt estable.</p></li>
@@ -76,7 +79,7 @@ const modelGuides=`
     <li data-step="6"><span class="sp-step-head">Submuntatge: càpsula de l’astronauta</span><p class="sp-step-body">Munta la base magenta de 5M, els quatre connectors perpendiculars gris clar, els pilars grocs de 3M amb el respatller groc 2×4, la barra frontal amb l’eix 4M i dos casquets gris clar, i col·loca la minifigura astronauta dreta mirant cap al centre.</p><p class="sp-step-check">Comprova: l’astronauta queda subjectat dins la càpsula i els dos passadors inferiors apunten cap avall.</p></li>
     <li data-step="7"><span class="sp-step-head">Acoblament del braç i la càpsula al motor D</span><p class="sp-step-body">Encaixa l’eix vertical del braç doble al centre del rotor blau del motor D i fixa la càpsula a l’extrem exterior del braç (o més prop del centre al repte 4 per comparar el recorregut).</p><p class="sp-step-check">Comprova: el braç gira els 360° sense col·lisionar amb el Hub ni amb la base.</p></li>
    </ol>
-  <p class="sp-build-actions"><button type="button" class="sp-step-btn" data-sp-select-guide="#entrenament-astronautes">Mostra en 3D</button> · <a href="../?robot=spike&amp;project=centrifuge">Obri la centrifugadora al simulador</a></p>
+  <p class="sp-build-actions"><button type="button" class="sp-step-btn" data-sp-select-guide="#entrenament-astronautes">Mostra en 3D</button> · <a href="../?robot=spike&amp;project=centrifuge">Obri la centrifugadora al simulador</a> · <a href="https://portal.edu.gva.es/escola40/wp-content/uploads/sites/2024/2026/12/0072_E40_SPIKE_PRI_Entrenamiento_de_astronautas.pdf" target="_blank" rel="noopener">Guia original (PDF · Escola 4.0)</a></p>
  </section>
 
  <section id="sinia">
@@ -95,7 +98,7 @@ const modelGuides=`
    <li data-step="9"><span class="sp-step-head">Submuntatge: cabina (×6)</span><p class="sp-step-body">Construeix sis cabines unint un connector perpendicular gris clar 3M i dos passadors-eix beix a dos maons Technic 2×4 apilats (verd, roig, groc, magenta, blau i magenta-groc).</p><p class="sp-step-check">Comprova: el forat central del connector gris 3M queda lliure per bascular sobre l’eix de la roda.</p></li>
    <li data-step="10"><span class="sp-step-head">Col·locació de les sis cabines</span><p class="sp-step-body">Penja cada cabina sobre el seu eix-passador negre a l’extrem dels braços blau cel i trava-la pel davant amb un casquet gris clar 1M perquè no isca en girar.</p><p class="sp-step-check">Comprova: fes girar la roda i verifica que totes sis cabines es mantenen verticals per gravetat sense fregar el Hub ni els radis.</p></li>
   </ol>
-  <p class="sp-build-actions"><button type="button" class="sp-step-btn" data-sp-select-guide="#sinia">Mostra en 3D</button> · <a href="../?robot=spike&amp;project=wheel">Obri la sínia al simulador</a></p>
+  <p class="sp-build-actions"><button type="button" class="sp-step-btn" data-sp-select-guide="#sinia">Mostra en 3D</button> · <a href="../?robot=spike&amp;project=wheel">Obri la sínia al simulador</a> · <a href="https://blog.naver.com/subeen40/223212140282" target="_blank" rel="noopener">Guia original (subeen40)</a> · <a href="https://education.lego.com/v3/assets/blt293eea581807678a/blt28cad37f1f002fd3/5f8801b982eaa522ca601c89/le_spike_prime_element_overview.pdf" target="_blank" rel="noopener">Inventari de peces (PDF · LEGO)</a></p>
  </section>
 
  <section id="carreto">
@@ -112,7 +115,7 @@ const modelGuides=`
    <li data-step="7"><span class="sp-step-head">Sensor de distància frontal al port F</span><p class="sp-step-body">Fixa la biga blau cel de 7M transversalment sobre el front del Hub amb dos passadors negres i acobla-hi al damunt el sensor de distància (port F) mirant cap endavant.</p><p class="sp-step-check">Comprova: les dues finestres del sensor apunten al front per damunt del bastidor sense obstacles al davant.</p></li>
    <li data-step="8"><span class="sp-step-head">Element a part: suport d’obstacle</span><p class="sp-step-body">Construeix el suport vertical unint la base magenta d’11M, dues L-bigues blau cel 3×5, el masteler negre de 15M, el reforç groc de 3M i els dos panells negres 3×11 davant de la trajectòria.</p><p class="sp-step-check">Comprova: el panell vertical s’alça ferm damunt la taula a l’alçada del sensor frontal.</p></li>
   </ol>
-  <p class="sp-build-actions"><button type="button" class="sp-step-btn" data-sp-select-guide="#carreto">Mostra en 3D</button> · <a href="../?robot=spike&amp;project=cart">Obri la base motriu al simulador</a></p>
+  <p class="sp-build-actions"><button type="button" class="sp-step-btn" data-sp-select-guide="#carreto">Mostra en 3D</button> · <a href="../?robot=spike&amp;project=cart">Obri la base motriu al simulador</a> · <a href="https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt06873e1b438a0d7e/5ec8e66f033ad5045f4c79a6/driving-base-bi-pdf-book1of1.pdf" target="_blank" rel="noopener">Guia original (PDF · LEGO Education)</a></p>
  </section>
 
  <section id="classificador">
@@ -127,7 +130,7 @@ const modelGuides=`
    <li data-step="5"><span class="sp-step-head">Acoblament del guardià a la base</span><p class="sp-step-body">Encaixa el cos del guardià damunt la corona 36T del motor E amb la cara orientada cap endavant (0°).</p><p class="sp-step-check">Comprova: en girar el motor E, tot el guardià rota a esquerra (90°) i dreta (270°) sense topar amb els contenidors.</p></li>
    <li data-step="6"><span class="sp-step-head">Sensor de força al port B</span><p class="sp-step-body">Fixa el sensor de força (port B) davant del guardià sobre la placa groga amb dos passadors negres i remata el polsador amb l’eix roig 2M, la placa rodona blau cel 2×2 i la rajola blanca d’espiral.</p><p class="sp-step-check">Comprova: el botó frontal queda accessible per buidar l’inventari sense destorbar el gir del guardià.</p></li>
   </ol>
-  <p class="sp-build-actions"><button type="button" class="sp-step-btn" data-sp-select-guide="#classificador">Mostra en 3D</button> · <a href="../?robot=spike&amp;project=sorter">Obri el guardià al simulador</a></p>
+  <p class="sp-build-actions"><button type="button" class="sp-step-btn" data-sp-select-guide="#classificador">Mostra en 3D</button> · <a href="../?robot=spike&amp;project=sorter">Obri el guardià al simulador</a> · <a href="https://portal.edu.gva.es/escola40/wp-content/uploads/sites/2024/2026/12/0124_E40_SPIKE_El_guardian_del_almacen_de_piezas.pdf" target="_blank" rel="noopener">Guia original (PDF · Escola 4.0)</a></p>
  </section>
 
  <section id="comporta-espacial">
@@ -144,7 +147,7 @@ const modelGuides=`
    <li data-step="7"><span class="sp-step-head">Sensor de força al port B</span><p class="sp-step-body">Acobla el sensor de força (port B) al lateral frontal esquerre amb passadors blaus llargs i remata el polsador amb l’eix roig 2M, la placa rodona 2×2 blau cel i la rajola blanca d’espiral.</p><p class="sp-step-check">Comprova: el polsador frontal sobresurt net al costat esquerre sense interferir amb la fulla.</p></li>
    <li data-step="8"><span class="sp-step-head">Sensor de color al port C</span><p class="sp-step-body">Fixa el sensor de color (port C) al lateral frontal dret mirant cap endavant amb dos passadors blaus llargs.</p><p class="sp-step-check">Comprova: el sensor de color apunta net al davant i el pas inferior queda completament lliure quan la comporta puja.</p></li>
   </ol>
-  <p class="sp-build-actions"><button type="button" class="sp-step-btn" data-sp-select-guide="#comporta-espacial">Mostra en 3D</button> · <a href="../?robot=spike&amp;project=airlock">Obri la comporta al simulador</a></p>
+  <p class="sp-build-actions"><button type="button" class="sp-step-btn" data-sp-select-guide="#comporta-espacial">Mostra en 3D</button> · <a href="../?robot=spike&amp;project=airlock">Obri la comporta al simulador</a> · <a href="https://portal.edu.gva.es/escola40/wp-content/uploads/sites/2024/2026/12/0079_E40_SPIKE_PRI_Compuertas_espaciales.pdf" target="_blank" rel="noopener">Guia original (PDF · Escola 4.0)</a></p>
  </section>
 
  <section id="banc">
@@ -159,7 +162,7 @@ const modelGuides=`
    <li data-step="5"><span class="sp-step-head">Acoblament del braç sobre el motor A</span><p class="sp-step-body">Inserix l’eix del braç indicador al disc central del motor A en posició frontal de referència.</p><p class="sp-step-check">Comprova: el braç pot girar completament sense col·lisionar amb el Hub ni amb la placa.</p></li>
    <li data-step="6"><span class="sp-step-head">Sensor D i objecte de prova</span><p class="sp-step-body">Fixa dos connectors negres 3×3 a la vora dreta amb quatre passadors, acobla-hi el sensor de distància (port D) amb dos passadors més i posa la torre blava de maons 2×4 davant.</p><p class="sp-step-check">Comprova: en desplaçar l’objecte davant del sensor, varia la lectura sense interferència del braç.</p></li>
   </ol>
-  <p class="sp-build-actions"><button type="button" class="sp-step-btn" data-sp-select-guide="#banc">Mostra en 3D</button> · <a href="../?robot=spike">Obri el banc de proves al simulador</a></p>
+  <p class="sp-build-actions"><button type="button" class="sp-step-btn" data-sp-select-guide="#banc">Mostra en 3D</button> · <a href="../?robot=spike">Obri el banc de proves al simulador</a> · <a href="https://education.lego.com/v3/assets/blt293eea581807678a/blt28cad37f1f002fd3/5f8801b982eaa522ca601c89/le_spike_prime_element_overview.pdf" target="_blank" rel="noopener">Inventari de peces (PDF · LEGO)</a></p>
  </section>`;
 
 const barrierGuide=` <section id="barrera"><h2>Barrera de taula</h2>
@@ -220,7 +223,7 @@ function SpikeBuildPage({legacy=false,document=Document}={}){
  const title=legacy?'Barrera de taula · Guia de muntatge':'Guies de muntatge 3D · SPIKE Prime';
  return document({
   title,root:'../../',description:'Guies de muntatge interactives en 3D pas a pas i llista de peces per als projectes de SPIKE Prime.',
-  extraHead:'<link rel="stylesheet" href="../../_css/spike-build.css?v=4">',
+  extraHead:'<link rel="stylesheet" href="../../_css/spike-build.css?v=5">',
   body:`<article class="sp-build${legacy?'':' sp-build-wide'}"><a href="../?robot=spike">← Torna al simulador de SPIKE Prime</a>
   <header><h1>${title}</h1></header>
   ${legacy

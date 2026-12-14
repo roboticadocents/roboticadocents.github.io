@@ -40,8 +40,26 @@
   const previousCopy=previous?.type==='robotica-spike-prime'&&previous.program?.length?readText(previousKey):null;
   let program=[];
   let activities=[];
+  const benchExamplesSlug='sp-exemples-banc';
+  const benchExamplesGroup=projects.benchExamples?.length?{
+    slug:benchExamplesSlug,
+    title:t('Exemples amb botó, motor i sensors'),
+    isExampleGroup:true,
+    exercises:projects.benchExamples.map(item=>({
+      id:item.id,
+      title:item.title,
+      prompt:item.prompt,
+      note:item.note,
+      project:'',
+      ports:item.ports||{motor:'A',color:'C',distance:'D'},
+      environment:item.environment,
+      starter:item.program(),
+      solution:item.program(),
+    })),
+  }:null;
+  const allActivities=()=>benchExamplesGroup?[benchExamplesGroup,...activities]:activities;
   const matchingExercises=(activity,proj=engine.project)=>activity.exercises.map((exercise,index)=>({exercise,index})).filter(({exercise})=>projectKey(exercise.project||'')===proj);
-  const matchingActivities=(proj=engine.project)=>activities.filter(a=>matchingExercises(a,proj).length>0);
+  const matchingActivities=(proj=engine.project)=>allActivities().filter(a=>matchingExercises(a,proj).length>0);
   const stripBlockIds=list=>JSON.stringify(list,(key,value)=>key==='id'?undefined:value);
   const programDiffers=(a,b)=>stripBlockIds(a)!==stripBlockIds(b);
   let activeActivity=null;
@@ -204,7 +222,7 @@
     backup.setAttribute('aria-label',label);
   }
   function halt(){engine.stop();engine.started=false;engine.active=null;if(gain)gain.gain.value=0;}
-  function selectedActivity(){return activities.find(a=>a.slug===$('[data-sp-activity]').value);}
+  function selectedActivity(){return allActivities().find(a=>a.slug===$('[data-sp-activity]').value);}
   function activityLink(slug){
     const isEs=document.documentElement.lang==='es';
     return new URL((isEs?'../../activitat/':'../activitat/')+slug+'/',activitiesURL).href;
@@ -212,30 +230,32 @@
   function syncBrief(){
     const selected=selectedActivity();
     const selIndex=Number($('[data-sp-exercise]').value);
-    const activeObj=activeActivity?activities.find(a=>a.slug===activeActivity.slug):null;
+    const activeObj=activeActivity?allActivities().find(a=>a.slug===activeActivity.slug):null;
     const activeEx=activeObj?.exercises[activeActivity.exercise-1];
     const previewEx=selected&&projectKey(selected.exercises[selIndex]?.project||'')===engine.project?selected.exercises[selIndex]:null;
     const setup=projects[engine.project];
     const brief=$('[data-sp-brief]'),briefTitle=$('[data-sp-brief-title]'),briefPrompt=$('[data-sp-brief-prompt]'),briefNote=$('[data-sp-brief-note]'),briefLink=$('[data-sp-brief-link]');
     if(selected&&previewEx){
       const proj=projects[previewEx.project];
+      const noteText=selected.isExampleGroup?(previewEx.note||''):(proj?.note||'');
       brief.hidden=false;
       briefTitle.textContent=`${selected.title} · ${selIndex+1}. ${previewEx.title}`;
       briefPrompt.textContent=previewEx.prompt;
-      briefNote.hidden=!proj?.note;
-      briefNote.textContent=proj?.note||'';
+      briefNote.hidden=!noteText;
+      briefNote.textContent=noteText;
       briefLink.hidden=false;
-      briefLink.textContent=t('Guia i fitxa');
-      briefLink.href=activityLink(selected.slug);
+      briefLink.textContent=selected.isExampleGroup?t('Guia de muntatge'):t('Guia i fitxa');
+      briefLink.href=selected.isExampleGroup?(guidePath+'#banc'):activityLink(selected.slug);
     }else if(activeObj&&activeEx){
+      const noteText=activeObj.isExampleGroup?(activeEx.note||''):(setup?.note||'');
       brief.hidden=false;
       briefTitle.textContent=`${activeObj.title} · ${activeActivity.exercise}. ${activeEx.title}`;
       briefPrompt.textContent=activeEx.prompt;
-      briefNote.hidden=!setup?.note;
-      briefNote.textContent=setup?.note||'';
+      briefNote.hidden=!noteText;
+      briefNote.textContent=noteText;
       briefLink.hidden=false;
-      briefLink.textContent=t('Guia i fitxa');
-      briefLink.href=activityLink(activeObj.slug);
+      briefLink.textContent=activeObj.isExampleGroup?t('Guia de muntatge'):t('Guia i fitxa');
+      briefLink.href=activeObj.isExampleGroup?(guidePath+'#banc'):activityLink(activeObj.slug);
     }else if(setup){
       brief.hidden=false;
       briefTitle.textContent=setup.title;
@@ -253,16 +273,33 @@
     const select=$('[data-sp-activity]');
     const prev=preserveValue?select.value:'';
     const list=matchingActivities(engine.project);
+    const appendOptions=(container,items)=>{
+      for(const activity of items){
+        const option=document.createElement('option');
+        option.value=activity.slug;
+        option.textContent=activity.title;
+        container.append(option);
+      }
+    };
     select.replaceChildren();
     const empty=document.createElement('option');
     empty.value='';
     empty.textContent=engine.project?t('Tria una activitat'):t('Activitats i exemples');
     select.append(empty);
-    for(const activity of list){
-      const option=document.createElement('option');
-      option.value=activity.slug;
-      option.textContent=activity.title;
-      select.append(option);
+    if(!engine.project&&benchExamplesGroup){
+      const exGroup=document.createElement('optgroup');
+      exGroup.label=t('Exemples interactius');
+      appendOptions(exGroup,[benchExamplesGroup]);
+      select.append(exGroup);
+      const guided=list.filter(a=>!a.isExampleGroup);
+      if(guided.length){
+        const actGroup=document.createElement('optgroup');
+        actGroup.label=t('Activitats guiades');
+        appendOptions(actGroup,guided);
+        select.append(actGroup);
+      }
+    }else{
+      appendOptions(select,list);
     }
     select.value=prev&&list.some(a=>a.slug===prev)?prev:'';
     updateActivitySelect();
@@ -314,7 +351,7 @@
     $('[data-sp-exercise]').value=String(index);
     updateExerciseSelect();
     syncEnvironment();save();render();
-    engine.trace=t('Exercici carregat. Prediu el resultat abans d’executar.');
+    engine.trace=activity.isExampleGroup?t('Programa d’exemple carregat.'):t('Exercici carregat. Prediu el resultat abans d’executar.');
   }
   function loadActivity(){
     const activity=selectedActivity(),index=Number($('[data-sp-exercise]').value);
@@ -541,7 +578,7 @@
       }
       target=program;targetIndex=null;movingId=null;
       syncProject();
-      const restoredObj=activeActivity?activities.find(a=>a.slug===activeActivity.slug):null;
+      const restoredObj=activeActivity?allActivities().find(a=>a.slug===activeActivity.slug):null;
       const restoredEx=restoredObj?.exercises[(activeActivity?.exercise||1)-1];
       if(restoredEx&&projectKey(restoredEx.project||'')===engine.project){
         $('[data-sp-activity]').value=restoredObj.slug;
@@ -739,6 +776,7 @@
         }
       }
     }
+    $('[data-sp-bench-force]')?.setAttribute('fill',engine.environment.force>0?'#16a34a':'#dc2626');
     $('[data-sp-rotor]').setAttribute('transform',`rotate(${engine.angle} 170 135)`);
     $('[data-sp-angle]').textContent=Math.round(engine.angle)+'°';
     $('[data-sp-distance-value]').textContent=engine.distance()===null?t('Sense objecte'):Math.round(engine.distance())+' cm';
@@ -779,7 +817,7 @@
     activities=data.activities||[];
     const select=$('[data-sp-activity]');
     const params=new URLSearchParams(location.search),slug=params.get('activity');
-    const requestedActivity=activities.find(activity=>activity.slug===slug);
+    const requestedActivity=allActivities().find(activity=>activity.slug===slug);
     const exercise=Number(params.get('exercise')??1);
     const reqEx=requestedActivity&&Number.isInteger(exercise)&&exercise>=1?requestedActivity.exercises[exercise-1]:null;
     if(reqEx){
@@ -795,7 +833,7 @@
       }
     }else{
       populateActivitySelect(false);
-      const activeObj=activeActivity?activities.find(a=>a.slug===activeActivity.slug):null;
+      const activeObj=activeActivity?allActivities().find(a=>a.slug===activeActivity.slug):null;
       const activeEx=activeObj?.exercises[(activeActivity?.exercise||1)-1];
       if(activeObj&&activeEx&&projectKey(activeEx.project||'')===engine.project){
         select.value=activeObj.slug;
