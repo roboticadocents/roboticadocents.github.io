@@ -15,6 +15,35 @@ function floor(width,depth){
   return platform;
 }
 
+export function createSpikeHubButtons(hub,scale=1,layout={}){
+  const buttons=[];
+  const {axis='x',centerX=0,centerY=-33,centerZ=-32,spread=21}=layout;
+  for(const [index,button,label] of [[0,'left','◀'],[1,'right','▶']]){
+    const x=centerX+(axis==='x'?(index===0?-spread:spread):0);
+    const z=centerZ+(axis==='z'?(index===0?-spread:spread):0);
+    const body=new Mesh(new CylinderGeometry(6.5*scale,6.5*scale,1.4*scale,28),new MeshBasicMaterial({color:'#dbeafe',depthTest:false}));
+    body.position.set(x*scale,centerY*scale,z*scale);
+    body.renderOrder=10;
+    body.userData.spikeButton=button;
+    body.userData.spikeButtonBase='#dbeafe';
+    hub.add(body);
+    const face=document.createElement('canvas');face.width=face.height=64;
+    const faceContext=face.getContext('2d');
+    faceContext.fillStyle='#dbeafe';faceContext.fillRect(0,0,64,64);
+    faceContext.fillStyle='#155e75';faceContext.font='bold 40px sans-serif';faceContext.textAlign='center';faceContext.textBaseline='middle';
+    faceContext.fillText(label,32,34);
+    const faceTexture=new CanvasTexture(face);faceTexture.colorSpace=SRGBColorSpace;
+    const faceMesh=new Mesh(new PlaneGeometry(9*scale,9*scale),new MeshBasicMaterial({map:faceTexture,transparent:true,side:2,depthTest:false,depthWrite:false}));
+    faceMesh.rotation.x=Math.PI/2;faceMesh.position.set(x*scale,(centerY-.8)*scale,z*scale);faceMesh.userData.spikeButton=button;faceMesh.renderOrder=11;hub.add(faceMesh);
+    buttons.push(body,faceMesh);
+  }
+  return buttons;
+}
+export function updateSpikeHubButtons(buttons,environment){
+  for(const button of buttons)if(button.geometry.type==='CylinderGeometry'){
+    button.material.color.set(environment[button.userData.spikeButton]?'#22c55e':button.userData.hovered?'#bae6fd':button.userData.spikeButtonBase);
+  }
+}
 function hubDisplay(hub){
   const canvas=document.createElement('canvas');
   canvas.width=canvas.height=120;
@@ -30,7 +59,8 @@ function hubDisplay(hub){
   const light=new Mesh(new CylinderGeometry(6.6,6.6,.3,24),new MeshBasicMaterial({transparent:true,opacity:.9,depthWrite:false}));
   light.position.set(0,-31.8,-32);
   hub.add(light);
-  return engine=>{
+  const buttons=createSpikeHubButtons(hub);
+  const update=engine=>{
     ctx.clearRect(0,0,120,120);
     for(let index=0;index<25;index++){
       const intensity=engine.pixels[index];
@@ -43,7 +73,9 @@ function hubDisplay(hub){
     texture.needsUpdate=true;
     light.visible=Boolean(spikeColors[engine.hubColor]);
     if(light.visible)light.material.color.set(spikeColors[engine.hubColor]);
+    updateSpikeHubButtons(buttons,engine.environment);
   };
+  return {update,buttons};
 }
 
 export async function loadMechanism(project){
@@ -149,16 +181,17 @@ export async function loadMechanism(project){
   sceneModel.add(model);
   let lastFrame,lastLights;
   return {
-    model:sceneModel,bounds,target:new Vector3((maxX+minX)/2,name==='airlock'||name==='centrifuge'?60:name==='sorter'?74:name==='cart'?52:24,-(minZ+maxZ)/2),
+    model:sceneModel,bounds,interactive:display.buttons,target:new Vector3((maxX+minX)/2,name==='airlock'||name==='centrifuge'?60:name==='sorter'?74:name==='cart'?52:24,-(minZ+maxZ)/2),
     update(engine,color){
       const {environment}=engine;
       const lights=[engine.hubColor,...engine.pixels].join('/');
       const frame=[engine.angle,engine.airlockAngle,engine.travel,engine.guardianTarget,engine.motorAt('E')?.angle,
-        engine.motorAt('F')?.angle,engine.motorAt('C')?.angle,environment.present,environment.distance,environment.force,environment.color,environment.capsulePos,lights].join('/');
+        engine.motorAt('F')?.angle,engine.motorAt('C')?.angle,environment.present,environment.distance,environment.force,environment.color,
+        environment.left,environment.right,environment.capsulePos,lights,...display.buttons.map(button=>button.userData.hovered)].join('/');
       if(frame===lastFrame)return false;
       lastFrame=frame;
       if(lights!==lastLights){
-        display(engine);
+        display.update(engine);
         lastLights=lights;
       }
       update(engine,color);

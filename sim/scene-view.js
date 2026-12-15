@@ -1,8 +1,8 @@
 import {Scene,Color,AmbientLight,DirectionalLight,OrthographicCamera,OrbitControls,
   WebGLRenderer,Spherical,Vector3} from './vendor/three/viewer-r177.js?v=3';
-import {loadMechanism} from './spike-models.js?v=22';
+import {loadMechanism} from './spike-models.js?v=23';
 import {createCodeyModel} from './codey-model.js';
-import {loadWheelModel} from './wheel-view.js?v=18';
+import {loadWheelModel} from './wheel-view.js?v=19';
 
 export function createSceneView(original){
   const canvas=original.cloneNode(false);
@@ -48,6 +48,7 @@ export function createSceneView(original){
     camera.updateProjectionMatrix();
   }
   let dirty=true;
+  let pressedPointer=null,hoveredButton=null;
   orbit.addEventListener('change',()=>{frameModel();dirty=true;});
   function rotate(yaw,pitch){
     const offset=camera.position.clone().sub(orbit.target);
@@ -61,6 +62,54 @@ export function createSceneView(original){
   canvas.addEventListener('keydown',event=>{
     const turns={ArrowLeft:[-.25,0],ArrowRight:[.25,0],ArrowUp:[0,-.15],ArrowDown:[0,.15]};
     if(turns[event.key]){event.preventDefault();rotate(...turns[event.key]);}
+  });
+  function buttonAt(event){
+    if(!active?.interactive?.length)return null;
+    const rect=canvas.getBoundingClientRect();
+    if(!rect.width||!rect.height)return null;
+    const x=(event.clientX-rect.left)/rect.width*2-1,y=-((event.clientY-rect.top)/rect.height)*2+1;
+    camera.updateMatrixWorld();
+    const origin=new Vector3(x,y,-1).unproject(camera);
+    const direction=new Vector3(x,y,1).unproject(camera).sub(origin).normalize();
+    let nearest=Infinity,selected=null;
+    for(const mesh of active.interactive){
+      if(mesh.geometry.type!=='CylinderGeometry')continue;
+      mesh.updateWorldMatrix(true,false);
+      const localUp=new Vector3(0,1,0).transformDirection(mesh.matrixWorld);
+      const denominator=localUp.dot(direction);
+      const face=denominator>0?-1:1;
+      const center=mesh.localToWorld(new Vector3(0,face*mesh.geometry.parameters.height/2,0));
+      const normal=localUp.multiplyScalar(face);
+      const surfaceDenominator=normal.dot(direction);
+      if(Math.abs(surfaceDenominator)<1e-5)continue;
+      const distance=center.clone().sub(origin).dot(normal)/surfaceDenominator;
+      if(distance<0||distance>=nearest)continue;
+      const local=mesh.worldToLocal(origin.clone().addScaledVector(direction,distance));
+      const radius=mesh.geometry.parameters.radiusTop;
+      if(local.x*local.x+local.z*local.z>radius*radius)continue;
+      nearest=distance;selected=mesh.userData.spikeButton;
+    }
+    return selected;
+  }
+  canvas.addEventListener('pointermove',event=>{
+    const next=buttonAt(event);
+    if(next===hoveredButton)return;
+    for(const mesh of active?.interactive||[])mesh.userData.hovered=mesh.userData.spikeButton===next;
+    hoveredButton=next;canvas.style.cursor=next?'pointer':'';dirty=true;
+  });
+  canvas.addEventListener('pointerleave',()=>{
+    if(!hoveredButton)return;
+    for(const mesh of active?.interactive||[])mesh.userData.hovered=false;
+    hoveredButton=null;canvas.style.cursor='';dirty=true;
+  });
+  canvas.addEventListener('pointerdown',event=>{
+    if(event.button===0&&event.isPrimary)pressedPointer={id:event.pointerId,x:event.clientX,y:event.clientY};
+  });
+  canvas.addEventListener('pointerup',event=>{
+    const down=pressedPointer;pressedPointer=null;
+    if(!down||down.id!==event.pointerId||Math.hypot(event.clientX-down.x,event.clientY-down.y)>7)return;
+    const button=buttonAt(event);
+    if(button)canvas.dispatchEvent(new CustomEvent('spikehubbutton',{bubbles:true,detail:{button}}));
   });
   return {
     canvas,

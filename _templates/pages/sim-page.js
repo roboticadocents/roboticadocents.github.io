@@ -35,9 +35,9 @@ ${messages ? `  <script id="sim-locale" type="application/json">${JSON.stringify
   <script defer src="${r}sim/vendor/scratch-blocks/messages.js"></script>
   <script defer src="${r}sim/vendor/scratch-blocks/messages-${language}.js"></script>
   <script defer src="${r}sim/codey-native-blocks.js?v=6"></script>
-  <script defer src="${r}sim/scene-3d.js?v=38"></script>
+  <script defer src="${r}sim/scene-3d.js?v=39"></script>
   <script defer src="${r}sim/codey.js?v=25"></script>
-  <link rel="stylesheet" href="${r}sim/spike.css?v=21">
+  <link rel="stylesheet" href="${r}sim/spike.css?v=22">
   <script defer src="${r}sim/spike-engine.js?v=22"></script>
   <script defer src="${r}sim/spike-projects.js?v=17"></script>
   <script defer src="${r}sim/spike-native-blocks.js?v=13"></script>

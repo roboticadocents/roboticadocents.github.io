@@ -547,8 +547,15 @@
   });
   root.addEventListener('keydown',event=>{if(event.key!=='Escape')return;const menu=event.target.closest('.cr-block-menu[open]');if(menu){menu.open=false;menu.querySelector('summary').focus();}if(movingId){event.preventDefault();cancelMove();}});
   let forceTimer=0,forcePressAt=0;
+  let hubButtonTimer=0;
   function pressForce(){clearTimeout(forceTimer);forcePressAt=performance.now();if(engine.environment.force<5)engine.environment.force=5;syncEnvironment();save();}
   function releaseForce(){if(!forcePressAt)return;const wait=Math.max(0,350-(performance.now()-forcePressAt));forcePressAt=0;clearTimeout(forceTimer);forceTimer=setTimeout(()=>{engine.environment.force=0;syncEnvironment();save();},wait);}
+  function pressHubButton(button){
+    if(!['left','right'].includes(button))return;
+    clearTimeout(hubButtonTimer);engine.environment[button]=true;syncEnvironment();save();
+    hubButtonTimer=setTimeout(()=>{engine.environment[button]=false;syncEnvironment();save();},180);
+  }
+  root.addEventListener('spikehubbutton',event=>pressHubButton(event.detail?.button));
   root.addEventListener('pointerdown',event=>{if(event.target.closest('[data-sp-force-press]'))pressForce();});
   window.addEventListener('pointerup',releaseForce);
   window.addEventListener('pointercancel',releaseForce);

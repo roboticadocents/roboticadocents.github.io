@@ -1,5 +1,6 @@
 import {LDrawLoader,LDrawConditionalLineMaterial,Vector3,Group,Mesh,BoxGeometry,MeshStandardMaterial,MeshBasicMaterial} from './vendor/three/viewer-r177.js?v=3';
 import {buildSimulatorCables} from './spike-cables.js?v=2';
+import {createSpikeHubButtons,updateSpikeHubButtons} from './spike-models.js?v=23';
 
 export async function loadWheelModel(){
   const loader=new LDrawLoader();
@@ -7,6 +8,9 @@ export async function loadWheelModel(){
   await loader.preloadMaterials(new URL('./models/spike-colors.ldr?v=3',import.meta.url).href);
   const model=await loader.loadAsync(new URL('./models/sinia-spike.mpd?v=13',import.meta.url).href);
   buildSimulatorCables('wheel',{model});
+  const hub=model.getObjectByName('45601c01.dat');
+  if(!hub)throw new Error('Falta el Hub SPIKE de la sínia');
+  const interactive=createSpikeHubButtons(hub,2.5,{axis:'z',centerX:22,centerZ:32,spread:16});
   const disc=model.getObjectByName('disc.ldr');
   const cabins=Array.from({length:6},(_,i)=>model.getObjectByName('cabina-'+(i+1)+'.ldr'));
   const offsets=cabins.map(cabin=>cabin.position.clone().sub(disc.position));
@@ -46,12 +50,14 @@ export async function loadWheelModel(){
   const axis=new Vector3(0,0,1);
   let lastFrame;
   return {
-    model:sceneModel,bounds,target:new Vector3(-12,148,-8),
+    model:sceneModel,bounds,interactive,target:new Vector3(-12,148,-8),
     update(engine){
       const angle=engine.wheelAngle;
       const {present,distance}=engine.environment;
-      const frame=`${angle}/${present}/${distance}`;
+      const {left,right}=engine.environment;
+      const frame=`${angle}/${present}/${distance}/${left}/${right}/${interactive.map(button=>button.userData.hovered).join('/')}`;
       if(frame===lastFrame)return false;
+      updateSpikeHubButtons(interactive,engine.environment);
       disc.rotation.z=angle*Math.PI/180;
       cabins.forEach((cabin,i)=>cabin.position.copy(offsets[i]).applyAxisAngle(axis,disc.rotation.z).add(disc.position));
       testObject.visible=present;

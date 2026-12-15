@@ -17,7 +17,6 @@ function SpikeWorkspace({ guide = 'muntatges-spike/' } = {}){
           <label title="Botó esquerre"><input type="checkbox" data-sp-button="left" aria-label="Botó esquerre"><span aria-hidden="true">◀</span></label>
           <label title="Botó dret"><input type="checkbox" data-sp-button="right" aria-label="Botó dret"><span aria-hidden="true">▶</span></label>
         </div>
-        <label class="sp-port-reading sp-tilt-control">Inclinació del hub <select aria-label="Inclinació del hub" data-sp-tilt><option value="faceup">Cap amunt</option><option value="facedown">Cap avall</option><option value="up">Amunt</option><option value="down">Avall</option><option value="left">Esquerra</option><option value="right">Dreta</option></select></label>
         <div class="sp-instruments">
       <div class="sp-readings">
         <div class="sp-port-reading">Motor <select aria-label="Port del motor" data-sp-motor-port>${motorPort.options.map(([label,key])=>`<option value="${key}">${label}</option>`).join('')}</select> <strong data-sp-angle>0°</strong></div>
@@ -27,6 +26,7 @@ function SpikeWorkspace({ guide = 'muntatges-spike/' } = {}){
         <div data-sp-sorter-reading hidden>Inventari <strong data-sp-sorter-total>0 peces</strong></div>
         <div data-sp-airlock-reading hidden>Comporta <strong data-sp-airlock-state>Tancada</strong></div>
         <div data-sp-distance-reading><span data-sp-distance-title>Distància D</span> <strong data-sp-distance-value>Sense objecte</strong></div>
+        <label class="sp-port-reading sp-tilt-control">Inclinació del hub <select aria-label="Inclinació del hub" data-sp-tilt><option value="faceup">Cap amunt</option><option value="facedown">Cap avall</option><option value="up">Amunt</option><option value="down">Avall</option><option value="left">Esquerra</option><option value="right">Dreta</option></select></label>
       </div>
           <div class="sp-sensor-inputs" data-sp-sensor-inputs>
             <div class="sp-force-control" data-sp-force-control><button type="button" class="sp-force-btn" data-sp-force-press>Prem B</button><label>Força B <input type="range" min="0" max="10" step="1" value="0" data-sp-force><output data-sp-force-label>0 N</output></label></div>
