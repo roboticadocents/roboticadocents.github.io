@@ -16,11 +16,12 @@
   const choice=(options,value,fallback)=>options.some(([,key])=>key===value)?value:fallback;
   const numberField=(name,value,min,max,precision=1)=>({name,value,min,max,precision,type:'field_number'});
   const menuField=(name,options)=>({name,options,value:options[0][1],type:'field_dropdown'});
+  const textField=(name,value)=>({name,value,type:'field_input'});
   const motorDirection=menuField('direction',directions.slice(1));
   const motorPort=menuField('port',Array.from('ABCDEF',port=>[port,port]));
   const motionUnits=[[t('voltes'),'rotations'],[t('graus'),'degrees'],[t('segons'),'seconds']];
-  const colorPort=menuField('port',[['C','C'],['A','A'],['B','B'],['D','D']]);
-  const distancePort=menuField('port',[['D','D'],['B','B'],['F','F']]);
+  const colorPort={...menuField('port',Array.from('ABCDEF',port=>[port,port])),value:'C'};
+  const distancePort={...menuField('port',Array.from('ABCDEF',port=>[port,port])),value:'D'};
   const colors=[[t('roig'),'red'],[t('verd'),'green'],[t('blau'),'blue'],[t('groc'),'yellow'],[t('blanc'),'white'],
     [t('negre'),'black'],[t('blau cel'),'azure'],['violeta','violet'],['rosa','magenta'],[t('apagat'),'none']];
   const barColors=[[t('verd'),'green'],[t('roig'),'red'],[t('blau'),'blue'],[t('groc'),'yellow'],['violeta','violet'],[t('blau cel'),'azure']];
@@ -52,6 +53,8 @@
     barSet:[t('fixa la barra %1 a %2'),[menuField('color',barColors),numberField('value',0,0,99,1)],'graph','event'],
     barClear:[t('esborra el gràfic de barres'),[],'graph','event'],
     resetTimer:[t('reinicia el cronòmetre'),[],'sensor','wait'],
+    broadcast:[t('emet el missatge %1'),[textField('message',t('missatge1'))],'event','event'],
+    broadcastWait:[t('emet el missatge %1 i espera'),[textField('message',t('missatge1'))],'event','event'],
   };
   const booleanInput=name=>({type:'input_value',name,check:'Boolean'});
   const numericInput=name=>({type:'input_value',name,check:'Number'});
@@ -86,6 +89,7 @@
   function readField(arg,value){
     if(arg.type==='field_dropdown')return choice(arg.options,value,arg.value);
     if(arg.type==='field_matrix')return typeof value==='string'&&/^[01]{25}$/.test(value)?value:arg.value;
+    if(arg.type==='field_input')return String(value??arg.value).slice(0,40);
     return number(value??arg.value,arg.min,arg.max,arg.value);
   }
   function cleanPredicate(predicate,depth=0){
@@ -116,15 +120,29 @@
   }
   function cleanProgram(program){
     let count=0;
-    function clean(list,depth=0){
+    const cleanTrigger=trigger=>{
+      if(!trigger||!['start','button','color','tilt','receive','condition'].includes(trigger.type))throw new Error(t('Esdeveniment SPIKE no vàlid.'));
+      if(trigger.type==='button')return {type:'button',button:choice(buttons,trigger.button,'left')};
+      if(trigger.type==='color')return {type:'color',port:readField(colorPort,trigger.port),color:choice(colors.filter(([,key])=>key!=='none'),trigger.color,'red')};
+      if(trigger.type==='tilt')return {type:'tilt',direction:choice([[t('amunt'),'up'],[t('avall'),'down'],[t('esquerra'),'left'],[t('dreta'),'right'],[t('cap amunt'),'faceup'],[t('cap avall'),'facedown']],trigger.direction,'up')};
+      if(trigger.type==='receive')return {type:'receive',message:String(trigger.message||t('missatge1')).slice(0,40)};
+      if(trigger.type==='condition')return {type:'condition',predicate:cleanPredicate(trigger.predicate)};
+      return {type:'start'};
+    };
+    function clean(list,depth=0,rootList=false){
       if(!Array.isArray(list)||list.length>150)throw new Error(t('Llista de blocs no vàlida.'));
       return list.map(b=>{
+        if(rootList&&b?.type==='script'){
+          if(++count>150||depth!==0||!Array.isArray(b.body))throw new Error(t('Programa no vàlid: màxim 150 blocs i 8 nivells.'));
+          return {type:'script',id:String(b.id||`sp-script-${count}`).slice(0,80),trigger:cleanTrigger(b.trigger),body:clean(b.body,depth,false)};
+        }
         if(!b||!Object.hasOwn(definitions,b.type)||++count>150||depth>8)throw new Error(t('Programa no vàlid: màxim 150 blocs i 8 nivells.'));
         const parameters=Object.fromEntries((extraCommands[b.type]?.[1]??[]).map(arg=>[arg.name,readField(arg,b[arg.name])]));
-        return block(b.type,{port:readField(motorPort,b.port),angle:number(b.angle,0,359,90),direction:choice(directions,b.direction,'shortest'),speed:b.type==='motor'&&b.speed==null?null:number(b.speed,1,100,30),seconds:number(b.seconds,.1,30,1),count:Math.round(number(b.count,1,100,3)),compare:choice([...comparisons,...legacyComparisons],b.compare,'<'),threshold:number(b.threshold,0,1000000,30),distancePort:readField(distancePort,b.distancePort),unit:choice(units,b.unit,'cm'),body:clean(b.body||[],depth+1),then:clean(b.then||[],depth+1),else:clean(b.else||[],depth+1),...parameters,...(b.predicate?{predicate:cleanPredicate(b.predicate)}:{})});
+        return block(b.type,{port:readField(motorPort,b.port),angle:number(b.angle,0,359,90),direction:choice(directions,b.direction,'shortest'),speed:b.type==='motor'&&b.speed==null?null:number(b.speed,1,100,30),seconds:number(b.seconds,.1,30,1),count:Math.round(number(b.count,1,100,3)),compare:choice([...comparisons,...legacyComparisons],b.compare,'<'),threshold:number(b.threshold,0,1000000,30),distancePort:readField(distancePort,b.distancePort),unit:choice(units,b.unit,'cm'),body:clean(b.body||[],depth+1,false),then:clean(b.then||[],depth+1,false),else:clean(b.else||[],depth+1,false),...parameters,...(b.predicate?{predicate:cleanPredicate(b.predicate)}:{})});
       });
     }
-    return clean(program);
+    const scripts=Array.isArray(program)&&program.length>0&&program.every(item=>item?.type==='script');
+    return clean(program,0,scripts);
   }
   class Engine{
     constructor(program=[]){
@@ -157,9 +175,56 @@
       this.bars={green:0,red:0,blue:0,yellow:0,violet:0,azure:0};this.showGraph=false;this.guardianTarget='';
       this.stop();this.clock=0;this.timerStart=0;this.active=null;this.lastCondition='';
       this.trace=t('Preparat.');this.budget=0;this.accumulator=0;this.started=false;this.hubColor='none';this.volume=100;this.setMatrix(dark);
+      this._lastConditions=new Map();
+      this._threadCounter=0;
     }
-    stop(){this.running=false;this.started=false;this.frames=[];this.pending=null;for(const motor of Object.values(this.motors))motor.spin=0;this.note=null;}
-    start(){this.reset();this.started=true;this.frames=[{blocks:this.program,index:0,remaining:1}];this.running=true;this.trace=t('Programa iniciat.');}
+    stop(){this.running=false;this.started=false;this.frames=[];this.pending=null;this._threads=[];this._activeThread=null;for(const motor of Object.values(this.motors))motor.spin=0;this.note=null;}
+    _launch(blocks,eventName=''){
+      this._threads=this._threads.filter(thread=>!thread.finished);
+      if(this._threads.length>=64){this.trace=t('S’ha pausat un esdeveniment perquè hi ha massa piles actives.');return null;}
+      const thread={id:`sp-thread-${++this._threadCounter}`,eventName,frames:[{blocks,index:0,remaining:1}],pending:null,budget:0,finished:false};
+      this._threads.push(thread);return thread;
+    }
+    _activate(thread){this._activeThread=thread;this.frames=thread.frames;this.pending=thread.pending;this.budget=thread.budget;}
+    _saveThread(thread){thread.frames=this.frames;thread.pending=this.pending;thread.budget=this.budget;}
+    _matchesTrigger(trigger,event){
+      if(trigger.type!==event.type)return false;
+      if(trigger.type==='button')return trigger.button===event.button;
+      if(trigger.type==='color')return trigger.port===event.port&&trigger.color===event.color;
+      if(trigger.type==='tilt')return trigger.direction===event.direction;
+      if(trigger.type==='receive')return trigger.message===event.message;
+      return trigger.type==='start';
+    }
+    dispatch(event){
+      for(const script of this._eventScripts||[])if(this._matchesTrigger(script.trigger,event))this._launch(script.body,event.type);
+      this.running=Boolean(this._threads.some(thread=>!thread.finished)||(this._eventScripts?.length));
+    }
+    _refreshEvents(){
+      if(!this._eventScripts?.length)return;
+      const current={left:Boolean(this.environment.left),right:Boolean(this.environment.right),color:this.environment.color||'none',tilt:this.environment.tilt||'faceup'};
+      const previous=this._lastEventState||current;this._lastEventState=current;
+      for(const button of ['left','right'])if(current[button]&&!previous[button])this.dispatch({type:'button',button});
+      if(current.color!==previous.color&&current.color!=='none')this.dispatch({type:'color',port:this.colorPort,color:current.color});
+      if(current.tilt!==previous.tilt)this.dispatch({type:'tilt',direction:current.tilt});
+      this._lastConditions??=new Map();
+      for(const script of this._eventScripts){
+        if(script.trigger.type!=='condition')continue;
+        const now=Boolean(this.evaluate(script.trigger.predicate)),was=this._lastConditions.get(script.id)??false;
+        this._lastConditions.set(script.id,now);
+        if(now&&!was)this._launch(script.body,'condition');
+      }
+    }
+    start(){
+      this.reset();this.started=true;this._eventScripts=this.program.filter(item=>item.type==='script');
+      if(this._eventScripts.length){
+        this._lastEventState={left:Boolean(this.environment.left),right:Boolean(this.environment.right),color:this.environment.color||'none',tilt:this.environment.tilt||'faceup'};
+        for(const script of this._eventScripts)if(script.trigger.type==='condition')this._lastConditions.set(script.id,false);
+        this.running=true;
+        for(const script of this._eventScripts)if(script.trigger.type==='start')this._launch(script.body,'start');
+      }else this._launch(this.program,'start');
+      this.running=true;
+      this.trace=t('Programa iniciat.');
+    }
     distance(){
       if(!this.environment.present)return null;
       return Math.max(5,number(this.environment.distance,5,200,80)-(this.project==='cart'?this.travel:0));
@@ -229,6 +294,9 @@
       const motor=this.motorAt(port);motor.spin=0;
       const paired=this.motorAt(pairedPort);
       if(paired)paired.spin=0;
+      const commandedPorts=new Set([port,pairedPort].filter(Boolean));
+      for(const thread of this._threads||[])if(thread.pending?.type==='motor'&&
+        [thread.pending.port,thread.pending.pairedPort].some(value=>value&&commandedPorts.has(value)))thread.pending=null;
       if(travel&&speed)this.pending={type:'motor',port,remaining:travel,target:normalizeAngle(motor.angle+travel),speed,
         pairedPort,pairedTarget:paired?normalizeAngle(paired.angle-travel):null};
     }
@@ -246,7 +314,12 @@
     executeOne(){
       if(this.pending){if(this.pending.type==='condition'){if(this.test(this.pending.block)){this.pending=null;this.trace=t('Condició complida; continuem.');}}return;}
       const b=this.next();
-      if(!b){this.stop();this.trace=t('Programa acabat.');return;}
+      if(!b){
+        if(this._activeThread){this._activeThread.finished=true;this._saveThread(this._activeThread);}
+        this.running=Boolean((this._threads||[]).some(thread=>!thread.finished)||this._eventScripts?.length);
+        if(!this._eventScripts?.length)this.running=false;
+        this.trace=t('Programa acabat.');return;
+      }
       if(++this.budget>10000){this.stop();this.trace=t('Pausa després de 10.000 blocs. Torna a executar per continuar.');return;}
       this.active=b.id;this.trace=definitions[b.type].label;
       const port=b.port??'A',motor=this.motorAt(port);
@@ -298,6 +371,13 @@
         case 'barSet':this.bars[b.color]=Math.max(0,b.value);this.showGraph=true;break;
         case 'barClear':for(const key of Object.keys(this.bars))this.bars[key]=0;this.showGraph=true;this.delivery='';this.deliveryColor='';break;
         case 'resetTimer':this.timerStart=this.clock;break;
+        case 'broadcast':case 'broadcastWait':{
+          const before=new Set(this._threads);
+          this.dispatch({type:'receive',message:b.message});
+          const launched=this._threads.filter(thread=>!before.has(thread));
+          if(b.type==='broadcastWait'&&launched.length)this.pending={type:'messageWait',threads:launched};
+          break;
+        }
         case 'wait':this.pending={type:'wait',remaining:number(b.seconds,.1,30,1)};break;
         case 'waitUntil':if(!this.test(b))this.pending={type:'condition',block:b};break;
         case 'ifThen':if(this.test(b))this.frames.push({blocks:b.then,index:0,remaining:1});break;
@@ -314,30 +394,33 @@
         const delta=motor.spin*motor.speed*1.8*dt;
         if(delta){motor.angle=normalizeAngle(motor.angle+delta);wheelDelta[port]=delta;}
       }
-      const p=this.pending;
-      if(p?.type==='motor'){
+      const threads=this._threads?.length?this._threads:[{pending:this.pending}];
+      for(const thread of threads){
+       const p=thread.pending;
+       if(p?.type==='motor'){
         const motor=this.motorAt(p.port),change=Math.min(Math.abs(p.remaining),p.speed*dt);
         const delta=Math.sign(p.remaining)*change;
-        wheelDelta[p.port]=delta;
+        wheelDelta[p.port]=(wheelDelta[p.port]||0)+delta;
         p.remaining-=delta;
         motor.angle=normalizeAngle(motor.angle+delta);
         const paired=this.motorAt(p.pairedPort);
         if(paired){
-          wheelDelta[p.pairedPort]=-delta;
+          wheelDelta[p.pairedPort]=(wheelDelta[p.pairedPort]||0)-delta;
           paired.angle=normalizeAngle(paired.angle-delta);
         }
         if(Math.abs(p.remaining)<=1e-8){
           motor.angle=p.target;
           if(paired)paired.angle=p.pairedTarget;
-          this.pending=null;
+          thread.pending=null;
         }
       }else if(p?.type==='wait'){
         p.remaining-=dt;
         if(p.remaining<=1e-8){
           if(p.after==='matrix')this.setMatrix(dark);
           if(p.after==='sound')this.note=null;
-          this.pending=null;
+          thread.pending=null;
         }
+       }else if(p?.type==='messageWait'&&p.threads.every(waiting=>waiting.finished))thread.pending=null;
       }
       if(this.project==='airlock'){
         // Els rotors estan encarats en sentits oposats. La fulla seguix l'angle que correspon als dos.
@@ -361,17 +444,34 @@
         const limit=this.environment.present?this.environment.distance-5:200;
         this.travel=Math.max(0,Math.min(Math.max(0,limit),this.travel+delta));
       }
+      if(this._activeThread)this.pending=this._activeThread.pending;
     }
     tick(dt){
       if(!this.running)return;let remaining=number(dt,0,.25,0);
-      while(remaining>1e-8&&this.running){const slice=Math.min(.02,remaining);remaining-=slice;this.elapse(slice);this.accumulator+=slice;if(this.accumulator>=.08){this.accumulator=0;this.executeOne();}}
+      while(remaining>1e-8&&this.running){
+        const slice=Math.min(.02,remaining);remaining-=slice;this.elapse(slice);this._refreshEvents();this.accumulator+=slice;
+        if(this.accumulator>=.08){
+          this.accumulator=0;
+          for(const thread of [...(this._threads||[])])if(!thread.finished){this._activate(thread);this.executeOne();this._saveThread(thread);}
+          this.running=Boolean((this._threads||[]).some(thread=>!thread.finished)||this._eventScripts?.length);
+        }
+      }
     }
     step(){
-      if(!this.started){this.start();}this.running=false;
-      if(this.pending&&this.pending.type!=='condition')this.finishPending();
-      this.executeOne();this.finishPending();
+      if(!this.started)this.start();
+      this._refreshEvents();
+      const threads=this._threads?.filter(item=>!item.finished)||[];if(!threads.length)return;
+      this.running=false;
+      for(const thread of threads){
+        this._activate(thread);
+        if(this.pending&&this.pending.type!=='condition'&&this.pending.type!=='messageWait')this.finishPending();
+        this.executeOne();this._saveThread(thread);
+        if(this.pending&&this.pending.type!=='condition'&&this.pending.type!=='messageWait')this.finishPending();
+        this._activate(thread);this._saveThread(thread);
+      }
+      this.running=Boolean(this._eventScripts?.length);
     }
     finishPending(){const p=this.pending;if(p?.type==='motor')this.elapse(Math.abs(p.remaining)/p.speed);else if(p?.type==='wait')this.elapse(p.remaining);}
   }
-  return {Engine,definitions,block,cleanProgram,directions,comparisons,legacyComparisons,units,extraCommands,predicates,reporters,colors,barColors,motorPort,distancePort};
+  return {Engine,definitions,block,cleanProgram,directions,comparisons,legacyComparisons,units,extraCommands,predicates,reporters,colors,barColors,colorPort,motorPort,distancePort};
 });

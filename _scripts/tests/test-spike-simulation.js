@@ -84,7 +84,39 @@ const cycle=()=>[b('forever',{body:[b('waitUntil'),b('motor'),b('waitUntil',{com
  assert.equal(clockwise,3);
  assert.equal(counterclockwise,1);
 }
-console.log('SPIKE Prime: cicle de barrera, dos llindars, motor gradual, aturada, pas a pas, bucles, sensors i validació de projectes correctes.');
+console.log('SPIKE Prime: motors, sensors, 9 exemples, esdeveniments concurrents, missatges, compatibilitat de projectes i validació.');
+
+// Les piles d'esdeveniment s'executen en paral·lel i conserven la compatibilitat amb programes antics.
+{
+ const programs=cleanProgram([
+  {type:'script',id:'start-a',trigger:{type:'start'},body:[b('motorFor',{port:'A',amount:90,motionUnit:'degrees'})]},
+  {type:'script',id:'start-b',trigger:{type:'start'},body:[b('motorFor',{port:'B',amount:180,motionUnit:'degrees'})]},
+  {type:'script',id:'button-left',trigger:{type:'button',button:'left'},body:[b('hubLight',{color:'blue'}),b('barChange',{color:'red',delta:1})]},
+  {type:'script',id:'color-green',trigger:{type:'color',port:'C',color:'green'},body:[b('barChange',{color:'yellow',delta:1}),b('hubLight',{color:'green'})]},
+  {type:'script',id:'tilt-right',trigger:{type:'tilt',direction:'right'},body:[b('barChange',{color:'green',delta:1}),b('hubLight',{color:'yellow'})]},
+  {type:'script',id:'force-rising-edge',trigger:{type:'condition',predicate:{type:'force',state:'pressed'}},body:[b('barChange',{color:'blue',delta:1})]},
+  {type:'script',id:'receive-check',trigger:{type:'receive',message:'rebut'},body:[b('wait',{seconds:.2}),b('hubLight',{color:'red'})]},
+  {type:'script',id:'receive-check-2',trigger:{type:'receive',message:'rebut'},body:[b('barChange',{color:'violet',delta:1})]},
+  {type:'script',id:'send-check',trigger:{type:'start'},body:[b('broadcastWait',{message:'rebut'}),b('hubLight',{color:'blue'})]},
+ ]);
+ const engine=new Engine(programs);engine.extraMotors=['B'];engine.reset();engine.start();run(engine,4.5);
+ assert.equal(engine.motorAt('A').angle,90);assert.equal(engine.motorAt('B').angle,180);
+ // The message wait resumes only after the receiving stack finishes.
+ assert.equal(engine.hubColor,'blue');
+ engine.environment.left=true;run(engine,.2);assert.equal(engine.hubColor,'blue');assert.equal(engine.bars.red,1);
+ run(engine,.2);assert.equal(engine.bars.red,1);
+ engine.environment.color='green';run(engine,.2);assert.equal(engine.hubColor,'green');assert.equal(engine.bars.yellow,1);
+ run(engine,.2);assert.equal(engine.bars.yellow,1,'un color mantingut no ha de tornar a disparar el bloc');
+ engine.environment.color='none';run(engine,.2);engine.environment.color='green';run(engine,.2);assert.equal(engine.bars.yellow,2,'el canvi fora i de nou al color ha de disparar una vegada més');
+ engine.environment.tilt='right';run(engine,.2);assert.equal(engine.hubColor,'yellow');assert.equal(engine.bars.green,1);
+ run(engine,.2);assert.equal(engine.bars.green,1,'una inclinació mantinguda no ha de tornar a disparar el bloc');
+ engine.environment.force=2;run(engine,.4);assert.equal(engine.bars.blue,1);
+ engine.environment.force=0;run(engine,.2);engine.environment.force=2;run(engine,.2);assert.equal(engine.bars.blue,2);
+ engine.environment.left=false;run(engine,.2);engine.environment.left=true;run(engine,.2);assert.equal(engine.hubColor,'blue');assert.equal(engine.bars.red,2);
+ assert.equal(engine.bars.violet,1,'un missatge ha d’activar tots els receptors coincidents');
+ engine.stop();assert.equal(engine.running,false);
+ const legacy=new Engine(cleanProgram([b('hubLight',{color:'red'})]));legacy.start();run(legacy,.2);assert.equal(legacy.hubColor,'red');
+}
 
 // Les dues peces noves han de conservar les seues branques quan es reobri el projecte.
 {
@@ -391,11 +423,11 @@ console.log('SPIKE Prime: cicle de barrera, dos llindars, motor gradual, aturada
  assert.equal(invalidPair.trace,'Tria dos ports diferents amb motor per al moviment.');
 }
 
-// Els 5 exemples interactius del banc de proves (amb botó de força B, botons del hub i color C) funcionen correctament.
+// Els exemples interactius del banc de proves cobreixen botons, motor i sensors.
 {
  const projects=require('../../sim/spike-projects');
  assert.equal(Object.keys(projects).length,5,'projects enumerats han de continuar sent 5');
- assert.equal(projects.benchExamples.length,5,'5 exemples interactius al banc de proves');
+ assert.equal(projects.benchExamples.length,9,'9 exemples interactius al banc de proves');
  const byId=Object.fromEntries(projects.benchExamples.map(item=>[item.id,item]));
 
  const barrier=new Engine(cleanProgram(byId['bench-button-barrier'].program()));
@@ -430,6 +462,18 @@ console.log('SPIKE Prime: cicle de barrera, dos llindars, motor gradual, aturada
  traffic.environment.color='green';run(traffic,2.5);assert.equal(traffic.angle,90);assert.equal(traffic.hubColor,'green');
  traffic.environment.color='yellow';run(traffic,2.5);assert.equal(traffic.angle,45);assert.equal(traffic.hubColor,'yellow');
  traffic.environment.color='red';run(traffic,2.5);assert.equal(traffic.angle,0);assert.equal(traffic.hubColor,'red');
+
+ const positions=new Engine(cleanProgram(byId['bench-motor-positions'].program()));
+ positions.start();run(positions,10);assert.equal(positions.angle,0);assert.equal(positions.running,false);
+ const continuous=new Engine(cleanProgram(byId['bench-motor-continuous'].program()));
+ continuous.start();run(continuous,3.8);assert.equal(continuous.running,false);assert.equal(continuous.motorAt('A').spin,0);assert.ok(continuous.angle>0);
+ const distance=new Engine(cleanProgram(byId['bench-distance-stop'].program()));
+ distance.environment.present=true;distance.environment.distance=45;distance.start();run(distance,1);assert.equal(distance.motorAt('A').spin,1);
+ distance.environment.distance=15;run(distance,2);assert.equal(distance.motorAt('A').spin,0);assert.equal(distance.hubColor,'green');
+ const forceLight=new Engine(cleanProgram(byId['bench-force-light'].program()));
+ forceLight.start();run(forceLight,.5);assert.equal(forceLight.pending.type,'condition');
+ forceLight.environment.force=3;run(forceLight,1.5);assert.equal(forceLight.angle,45);assert.equal(forceLight.hubColor,'blue');
+ forceLight.environment.force=0;run(forceLight,1);assert.equal(forceLight.hubColor,'none');
 }
 
 // Obrir un esborrany antic conserva els blocs i l’original, amb els ports de l’antic muntatge.

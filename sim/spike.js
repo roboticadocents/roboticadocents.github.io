@@ -4,7 +4,7 @@
   const root=document.querySelector('[data-spike-workspace]');if(!root||!window.SpikeSimulation)return;
   const scriptSrc=document.currentScript?.src||location.href;
   const activitiesURL=new URL('spike-activities.json?v=7',scriptSrc);
-  const {Engine,definitions,block,cleanProgram,directions,comparisons,legacyComparisons,units,extraCommands,predicates,reporters,colors,motorPort,distancePort}=window.SpikeSimulation;
+  const {Engine,definitions,block,cleanProgram,directions,comparisons,legacyComparisons,units,extraCommands,predicates,reporters,colors,colorPort,motorPort,distancePort}=window.SpikeSimulation;
   const {icon}=window.CodeyBlocks;
   const projects=window.SpikeProjects;
   const projectKey=value=>Object.hasOwn(projects,value)?value:'';
@@ -89,7 +89,7 @@
     const distance=data.ports?.distance;
     return {program:cleanProgram(data.program),environment:data.environment,scenario:legacy?'':projectKey(data.scenario),
       motor:motorPort.options.some(([,key])=>key===motor)?motor:setup?.motor,
-      color:['A','B','C','D'].includes(color)?color:setup?.color,
+      color:colorPort.options.some(([,key])=>key===color)?color:setup?.color,
       distance:distancePort.options.some(([,key])=>key===distance)?distance:setup?.distance,
       recovery:legacy?{scenario:legacy,original,slot}:null,
       activity:data.activity||null};
@@ -178,7 +178,8 @@
   function restoreEnvironment(data){
     engine.environment={present:data?.present===true,distance:Math.max(5,Math.min(200,Number(data?.distance)||80)),
       force:Math.max(0,Math.min(10,Number(data?.force)||0)),color:colors.some(([,key])=>key===data?.color)?data.color:'none',
-      left:data?.left===true,right:data?.right===true,capsulePos:data?.capsulePos==='near'?'near':'far'};
+      left:data?.left===true,right:data?.right===true,capsulePos:data?.capsulePos==='near'?'near':'far',
+      tilt:['faceup','facedown','up','down','left','right'].includes(data?.tilt)?data.tilt:'faceup'};
   }
   let nativeEditor=null;
   let audioContext,oscillator,gain;
@@ -371,7 +372,7 @@
     $('[data-sp-color-control]').hidden=!sensors.color;
     $('[data-sp-capsule-control]').hidden=!sensors.capsule;
     $('[data-sp-sensor-inputs]').hidden=!sensors.force&&!sensors.color&&!sensors.capsule;
-    $('[data-sp-buttons-group]').hidden=!sensors.buttons;
+    $('[data-sp-buttons-group]').hidden=false;
     $('[data-sp-wheel-reading]').hidden=key!=='wheel';
     $('[data-sp-centrifuge-reading]').hidden=key!=='centrifuge';
     $('[data-sp-cart-reading]').hidden=key!=='cart';
@@ -388,7 +389,7 @@
     $('[data-sp-motor-port]').value=engine.motorPort;
     $('[data-sp-color-port]').value=engine.colorPort;
     $('[data-sp-motor-label]').textContent='Motor '+engine.motorPort;
-    const {present,distance,force,color,left,right}=engine.environment;
+    const {present,distance,force,color,left,right,tilt}=engine.environment;
     $('[data-sp-present]').checked=present;
     $('[data-sp-distance]').value=distance;
     $('[data-sp-distance-label]').textContent=distance+' cm';
@@ -400,11 +401,12 @@
     $('[data-sp-capsule-pos]').value=engine.environment.capsulePos||'far';
     $('[data-sp-button="left"]').checked=left;
     $('[data-sp-button="right"]').checked=right;
+    $('[data-sp-tilt]').value=tilt||'faceup';
   }
-  function find(id,list=program){for(let index=0;index<list.length;index++){const b=list[index];if(b.id===id)return {block:b,list,index};for(const key of ['body','then','else']){const found=find(id,b[key]);if(found)return found;}}return null;}
-  function contains(b,list){return ['body','then','else'].some(key=>b[key]===list||b[key].some(child=>contains(child,list)));}
-  function fits(){let total=0;function visit(list,depth=0){return list.every(b=>++total<=150&&depth<=8&&['body','then','else'].every(key=>visit(b[key],depth+1)));}return visit(program);}
-  function copy(b){return block(b.type,{...b,body:b.body.map(copy),then:b.then.map(copy),else:b.else.map(copy)});}
+  function find(id,list=program){if(!Array.isArray(list))return null;for(let index=0;index<list.length;index++){const b=list[index];if(b.id===id)return {block:b,list,index};for(const key of ['body','then','else'])if(Array.isArray(b[key])){const found=find(id,b[key]);if(found)return found;}}return null;}
+  function contains(b,list){return ['body','then','else'].some(key=>Array.isArray(b[key])&&(b[key]===list||b[key].some(child=>contains(child,list))));}
+  function fits(){let total=0;function visit(list,depth=0){return Array.isArray(list)&&list.every(b=>{if(++total>150||depth>8)return false;return ['body','then','else'].every(key=>!Array.isArray(b[key])||visit(b[key],depth+1));});}return visit(program);}
+  function copy(b){return block(b.type,{...b,body:(b.body||[]).map(copy),then:(b.then||[]).map(copy),else:(b.else||[]).map(copy)});}
   function numeric(field,value,min,max,step,label){return `<label>${label} <input type="number" data-sp-field="${field}" value="${value}" min="${min}" max="${max}" step="${step}"></label>`;}
   function select(field,value,options,label){
     return `<label>${label} <select data-sp-field="${field}">${options.map(([text,key])=>`<option value="${key}"${key===value?' selected':''}>${text}</option>`).join('')}</select></label>`;
@@ -449,6 +451,11 @@
   function render(){
     syncRecoveryNotice();
     if(nativeEditor){nativeEditor.setProgram(program);return;}
+    if(program.some(item=>item.type==='script')){
+      $('[data-sp-program]').innerHTML=`<p class="sp-event-required">${t('Aquest programa conté diverses piles d’esdeveniment. Obri l’editor de blocs SPIKE per editar-les.')}</p>`;
+      $('[data-sp-cancel-move]').hidden=true;
+      return;
+    }
     lists=new Map();$('[data-sp-program]').innerHTML=renderList(program);
     $('[data-sp-cancel-move]').hidden=!movingId;
     $('[data-sp-edit-status]').textContent=movingId?t('Tria «Mou ací» a la posició de destí.'):'';
@@ -560,6 +567,7 @@
     if(input.hasAttribute('data-sp-color')){engine.environment.color=input.value;$('.sp-color-sample').style.background=cssColors[input.value];if(input.value!=='none'){engine.delivery='';engine.deliveryColor='';}save();}
     if(input.hasAttribute('data-sp-capsule-pos')){engine.environment.capsulePos=input.value==='near'?'near':'far';save();}
     if(input.hasAttribute('data-sp-button')){engine.environment[input.dataset.spButton]=input.checked;save();}
+    if(input.hasAttribute('data-sp-tilt')){engine.environment.tilt=input.value;save();}
     if(input.hasAttribute('data-sp-field')){
       const b=find(input.closest('[data-sp-block]').dataset.spBlock).block,key=input.dataset.spField;
       if(key==='matrix'&&!/^[01]{25}$/.test(input.value)){input.value=b.matrix;return;}

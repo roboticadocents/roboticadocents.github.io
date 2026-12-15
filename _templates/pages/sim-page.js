@@ -38,10 +38,10 @@ ${messages ? `  <script id="sim-locale" type="application/json">${JSON.stringify
   <script defer src="${r}sim/scene-3d.js?v=38"></script>
   <script defer src="${r}sim/codey.js?v=25"></script>
   <link rel="stylesheet" href="${r}sim/spike.css?v=21">
-  <script defer src="${r}sim/spike-engine.js?v=21"></script>
-  <script defer src="${r}sim/spike-projects.js?v=16"></script>
-  <script defer src="${r}sim/spike-native-blocks.js?v=12"></script>
-  <script defer src="${r}sim/spike.js?v=39"></script>
+  <script defer src="${r}sim/spike-engine.js?v=22"></script>
+  <script defer src="${r}sim/spike-projects.js?v=17"></script>
+  <script defer src="${r}sim/spike-native-blocks.js?v=13"></script>
+  <script defer src="${r}sim/spike.js?v=40"></script>
 </head>
 <body class="sim-app-body">
   <header class="sim-topbar" data-sim-hero data-active-robot="tale-bot">

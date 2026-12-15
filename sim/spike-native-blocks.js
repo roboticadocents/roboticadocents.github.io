@@ -4,7 +4,7 @@
   const t = globalThis.RoboticsTranslate;
   const B=window.Blockly;
   if(!B)return;
-  const {directions,comparisons,legacyComparisons,units,extraCommands,predicates,reporters,motorPort,distancePort}=window.SpikeSimulation;
+  const {directions,comparisons,legacyComparisons,units,extraCommands,predicates,reporters,colorPort,motorPort,distancePort,colors}=window.SpikeSimulation;
   const media=new URL('./vendor/scratch-blocks/media/',document.currentScript.src).href;
   const fields=(name,value,min,max,precision=1)=>({type:'field_number',name,value,min,max,precision});
   const menuField=(name,options)=>({type:'field_dropdown',name,options});
@@ -55,6 +55,14 @@
   B.Blocks.sp_start={init(){
     this.jsonInit({message0:t('quan s’inicia el programa'),...colours.event,extensions:['shape_hat']});
   }};
+  const hats={
+    sp_when_button:{message0:t('quan es prem el botó %1'),args0:[menuField('button',[[t('esquerre'),'left'],[t('dret'),'right']])]},
+    sp_when_color:{message0:t('quan el color del port %1 és %2'),args0:[colorPort,menuField('color',colors.filter(([,key])=>key!=='none'))]},
+    sp_when_tilt:{message0:t('quan s’inclina %1'),args0:[menuField('direction',[[t('amunt'),'up'],[t('avall'),'down'],[t('esquerra'),'left'],[t('dreta'),'right'],[t('cap amunt'),'faceup'],[t('cap avall'),'facedown']])]},
+    sp_when_receive:{message0:t('quan rebe el missatge %1'),args0:[{type:'field_input',name:'message',text:t('missatge1')}]},
+    sp_when_condition:{message0:t('quan %1'),args0:[condition]},
+  };
+  for(const [type,layout] of Object.entries(hats))B.Blocks[type]={init(){this.jsonInit({...layout,...colours.event,extensions:['shape_hat']});}};
   for(const [type,options] of [['sp_distance',comparisons],['sp_legacy_distance',legacyComparisons]]){
     B.Blocks[type]={init(){
       this.jsonInit({message0:t('%1 · està %2 %3 %4?'),args0:[distancePort,
@@ -118,7 +126,9 @@
     const values=Object.entries(expressions).filter(([,config])=>config[2]===category)
       .map(([type,[,args]])=>`<block type="${Object.hasOwn(predicates,type)?'sp_pred_':'sp_report_'}${type}">${args
         .filter(a=>a.check==='Number').map(a=>value(a.name,numericShadow(0))).join('')}</block>`).join('');
-    const entries=category==='event'?'<block type="sp_start"></block>':(category==='sensor'?distanceXml():'')+statements+values;
+    const eventHats=category==='event'?['sp_start','sp_when_button','sp_when_color','sp_when_tilt','sp_when_receive'].map(type=>`<block type="${type}"></block>`).join('')+
+      `<block type="sp_when_condition">${value('CONDITION',distanceXml())}</block>`:'';
+    const entries=category==='event'?eventHats+statements:(category==='sensor'?distanceXml():'')+statements+values;
     return `<category name="${label}" id="sp-${category}" colour="${colours[category].colour}" secondaryColour="${colours[category].colourSecondary}">${entries}</category>`;
   }).join('');
 
@@ -157,6 +167,21 @@
     }
     return list;
   }
+  const hatType={sp_start:'start',sp_when_button:'button',sp_when_color:'color',sp_when_tilt:'tilt',sp_when_receive:'receive',sp_when_condition:'condition'};
+  function readScript(hat,budget){
+    const type=hatType[hat.type];
+    const trigger={type};
+    if(type==='button')trigger.button=hat.getFieldValue('button');
+    if(type==='color'){trigger.port=hat.getFieldValue('port');trigger.color=hat.getFieldValue('color');}
+    if(type==='tilt')trigger.direction=hat.getFieldValue('direction');
+    if(type==='receive')trigger.message=hat.getFieldValue('message');
+    if(type==='condition')trigger.predicate=decodeExpression(hat.getInputTargetBlock('CONDITION'));
+    return {type:'script',id:hat.id,trigger,body:decodeList(hat.getNextBlock(),0,budget)};
+  }
+  function asScripts(program){
+    if(program.length&&program.every(item=>item.type==='script'))return program;
+    return [{type:'script',id:'sp-program-start',trigger:{type:'start'},body:program}];
+  }
   function create(element,onChange,onError){
     const workspace=B.inject(element,{media,toolbox:`<xml>${toolbox}</xml>`,scrollbars:true,trashcan:true,sounds:false,
       zoom:{controls:true,wheel:true,startScale:.85,minScale:.45,maxScale:1.6}});
@@ -188,9 +213,9 @@
       clearTimeout(timer);
       if(loading||workspace.isDragging())return false;
       try{
-        const starts=workspace.getTopBlocks(false).filter(block=>block.type==='sp_start');
-        if(starts.length>1)throw new Error(t('Usa un sol bloc d’inici del programa.'));
-        const list=starts.length?decodeList(starts[0].getNextBlock()):[];
+        const hats=workspace.getTopBlocks(false).filter(block=>Object.hasOwn(hatType,block.type));
+        const budget={count:0};
+        const list=hats.map(hat=>readScript(hat,budget));
         const key=JSON.stringify(list);
         if(key!==last){last=key;onChange(list);}
         onError('');
@@ -209,10 +234,18 @@
       clearTimeout(timer);
       try{
         workspace.clear();
-        const chain=encodeList(list);
-        B.Xml.domToWorkspace(B.Xml.textToDom(`<xml><block type="sp_start" id="sp-program-start" x="24" y="24">${chain?`<next>${chain}</next>`:''}</block></xml>`),workspace);
-        hat=workspace.getBlockById('sp-program-start');
-        last=JSON.stringify(decodeList(hat.getNextBlock()));
+        const scripts=asScripts(list);
+        const xml=scripts.map((script,index)=>{
+          const type=Object.keys(hatType).find(key=>hatType[key]===script.trigger.type)||'sp_start';
+          const chain=encodeList(script.body);
+          const fields=type==='sp_when_button'?field('button',script.trigger.button):type==='sp_when_color'?field('port',script.trigger.port)+field('color',script.trigger.color):type==='sp_when_tilt'?field('direction',script.trigger.direction):type==='sp_when_receive'?field('message',script.trigger.message):'';
+          const conditionValue=type==='sp_when_condition'?value('CONDITION',encodeExpression(script.trigger.predicate)):'';
+          return `<block type="${type}" id="${xmlText(script.id||`sp-script-${index+1}`)}" x="24" y="${24+index*120}">${fields}${conditionValue}${chain?`<next>${chain}</next>`:''}</block>`;
+        }).join('');
+        B.Xml.domToWorkspace(B.Xml.textToDom(`<xml>${xml}</xml>`),workspace);
+        hat=workspace.getTopBlocks(false).find(item=>Object.hasOwn(hatType,item.type));
+        const budget={count:0};
+        last=JSON.stringify(workspace.getTopBlocks(false).filter(item=>Object.hasOwn(hatType,item.type)).map(item=>readScript(item,budget)));
         closePalette();
         highlighted=null;
         onError('');

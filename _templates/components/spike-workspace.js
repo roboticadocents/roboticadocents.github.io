@@ -4,7 +4,7 @@ const {definitions,colors,motorPort}=require('../../sim/spike-engine');
 const projects=require('../../sim/spike-projects');
 const {icon}=require('../../sim/codey-blocks');
 function SpikeWorkspace({ guide = 'muntatges-spike/' } = {}){
-  const categories={motion:'Motor',movement:'Moviment',lights:'Llums',sound:'So',graph:'Gràfic',control:'Control',sensor:'Sensors'};
+  const categories={event:'Esdeveniments',motion:'Motor',movement:'Moviment',lights:'Llums',sound:'So',graph:'Gràfic',control:'Control',sensor:'Sensors'};
   const palette=Object.entries(categories).map(([category,label])=>`<details class="cr-palette-family cr-category-${category}" name="sp-block-family"><summary><span class="cr-category-dot" aria-hidden="true"></span>${label}</summary><div class="cr-palette">${Object.entries(definitions).filter(([type,d])=>type!=='while'&&d.category===category).map(([type,d])=>`<button type="button" data-sp-add="${type}" class="cr-category-${category}">${icon(d.icon)}<span>${d.label}</span></button>`).join('')}</div></details>`).join('');
   return `<section class="cr-workspace sp-workspace" id="panel-controls-spike" role="tabpanel" aria-labelledby="tab-spike" data-spike-workspace hidden>
     <div class="cr-stage-panel">
@@ -17,6 +17,7 @@ function SpikeWorkspace({ guide = 'muntatges-spike/' } = {}){
           <label title="Botó esquerre"><input type="checkbox" data-sp-button="left" aria-label="Botó esquerre"><span aria-hidden="true">◀</span></label>
           <label title="Botó dret"><input type="checkbox" data-sp-button="right" aria-label="Botó dret"><span aria-hidden="true">▶</span></label>
         </div>
+        <label class="sp-port-reading sp-tilt-control">Inclinació del hub <select aria-label="Inclinació del hub" data-sp-tilt><option value="faceup">Cap amunt</option><option value="facedown">Cap avall</option><option value="up">Amunt</option><option value="down">Avall</option><option value="left">Esquerra</option><option value="right">Dreta</option></select></label>
         <div class="sp-instruments">
       <div class="sp-readings">
         <div class="sp-port-reading">Motor <select aria-label="Port del motor" data-sp-motor-port>${motorPort.options.map(([label,key])=>`<option value="${key}">${label}</option>`).join('')}</select> <strong data-sp-angle>0°</strong></div>
@@ -29,7 +30,7 @@ function SpikeWorkspace({ guide = 'muntatges-spike/' } = {}){
       </div>
           <div class="sp-sensor-inputs" data-sp-sensor-inputs>
             <div class="sp-force-control" data-sp-force-control><button type="button" class="sp-force-btn" data-sp-force-press>Prem B</button><label>Força B <input type="range" min="0" max="10" step="1" value="0" data-sp-force><output data-sp-force-label>0 N</output></label></div>
-            <div class="sp-port-reading" data-sp-color-control>Color <select aria-label="Port del sensor de color" data-sp-color-port><option value="C">C</option><option value="A">A</option><option value="B">B</option><option value="D">D</option></select><i class="sp-color-sample" aria-hidden="true"></i><select aria-label="Color de la peça" data-sp-color>${colors.map(([label,key])=>`<option value="${key}">${key==='none'?'Sense peça':label}</option>`).join('')}</select></div>
+            <div class="sp-port-reading" data-sp-color-control>Color <select aria-label="Port del sensor de color" data-sp-color-port>${Array.from('ABCDEF',port=>`<option value="${port}">${port}</option>`).join('')}</select><i class="sp-color-sample" aria-hidden="true"></i><select aria-label="Color de la peça" data-sp-color>${colors.map(([label,key])=>`<option value="${key}">${key==='none'?'Sense peça':label}</option>`).join('')}</select></div>
             <div class="sp-port-reading" data-sp-capsule-control hidden>Càpsula <select aria-label="Posició de la càpsula al braç" data-sp-capsule-pos><option value="far">Extrem (14 cm)</option><option value="near">Prop del centre (7 cm)</option></select></div>
           </div>
         </div>

@@ -221,6 +221,38 @@
         ),
       ],
     },
+    {
+      id:'bench-motor-positions',
+      title:t('Motor A · Posicions i pauses'),
+      prompt:t('Fes que el motor A visite 0°, 90° i 180° amb una pausa d’un segon en cada posició. Canvia l’ordre i comprova el recorregut.'),
+      note:t('Primer exemple de moviment discret. El motor arriba a una posició concreta i després continua amb el bloc següent.'),
+      environment:{present:false,distance:80,force:0,color:'none',left:false,right:false},
+      program:()=>[speed(40,'A'),position(0,'A'),wait(1),position(90,'A'),wait(1),position(180,'A'),wait(1),position(0,'A')],
+    },
+    {
+      id:'bench-motor-continuous',
+      title:t('Motor A · Gir continu i aturada'),
+      prompt:t('Engega el motor A durant tres segons i atura’l. Prova el sentit contrari i compara el moviment amb l’exemple de posicions.'),
+      note:t('El motor gira mentre l’execució avança. L’ordre d’aturada és necessària per acabar el moviment continu.'),
+      environment:{present:false,distance:80,force:0,color:'none',left:false,right:false},
+      program:()=>[speed(35,'A'),block('motorStart',{port:'A',direction:'clockwise'}),wait(3),block('motorStop',{port:'A'})],
+    },
+    {
+      id:'bench-distance-stop',
+      title:t('Distància D · Atura abans de l’objecte'),
+      prompt:t('Inicia el motor A i espera fins que l’objecte estiga a menys de 20 cm del sensor D. Aleshores, atura el motor i encén la llum verda.'),
+      note:t('L’espera del sensor bloqueja aquesta seqüència fins que la lectura compleix la condició.'),
+      environment:{present:true,distance:45,force:0,color:'none',left:false,right:false},
+      program:()=>[speed(45,'A'),block('motorStart',{port:'A',direction:'clockwise'}),block('waitUntil',{predicate:{type:'distance',port:'D',compare:'<',threshold:20,unit:'cm'}}),block('motorStop',{port:'A'}),light('green')],
+    },
+    {
+      id:'bench-force-light',
+      title:t('Força B · Premut i alliberat'),
+      prompt:t('Espera que es prema el sensor B, encén la llum blava i gira el motor A 45°. Després espera que s’allibere.'),
+      note:t('Compara l’estat premut amb l’estat alliberat. El simulador permet variar la pressió amb el control B.'),
+      environment:{present:false,distance:80,force:0,color:'none',left:false,right:false},
+      program:()=>[block('waitUntil',{predicate:force('pressed')}),light('blue'),block('motorFor',{port:'A',direction:'clockwise',amount:45,motionUnit:'degrees'}),block('waitUntil',{predicate:force('released')}),light('none')],
+    },
   ]});
   return projects;
 });
