@@ -27,6 +27,35 @@ function localizeHTML(html, dictionary = messages) {
   });
 }
 
+// Localitza només els textos editorials: els programes i les dades del simulador
+// sempre provenen de main. Si la branca castellana encara no té les dades,
+// es conserva el comportament anterior.
+function localizeSpikeActivities(source, target, spanishRoot) {
+  const localized = path.join(spanishRoot, '_scripts/imprimibles-es/spike-activities.json');
+  if (!fs.existsSync(localized)) return;
+  const original = JSON.parse(fs.readFileSync(path.join(source, 'spike-activities.json'), 'utf8'));
+  const translated = JSON.parse(fs.readFileSync(localized, 'utf8'));
+  const translatedActivities = new Map(translated.activities.map(activity => [activity.slug, activity]));
+  const activityFields = ['title', 'topic', 'objective', 'robot', 'cycle'];
+  const exerciseFields = ['title', 'prompt', 'answer'];
+  for (const activity of original.activities) {
+    const translation = translatedActivities.get(activity.slug);
+    if (!translation) continue;
+    for (const field of activityFields) {
+      if (typeof translation[field] === 'string') activity[field] = translation[field];
+    }
+    const exercises = new Map(translation.exercises.map(exercise => [exercise.id, exercise]));
+    for (const exercise of activity.exercises) {
+      const text = exercises.get(exercise.id);
+      if (!text) continue;
+      for (const field of exerciseFields) {
+        if (typeof text[field] === 'string') exercise[field] = text[field];
+      }
+    }
+  }
+  fs.writeFileSync(path.join(target, 'spike-activities.json'), JSON.stringify(original, null, 2) + '\n');
+}
+
 function publishMovementActivity(source, target, spanishDist, spanishRoot) {
   const filename = 'codey-activities.json';
   const { activities } = JSON.parse(fs.readFileSync(path.join(source, filename), 'utf8'));
@@ -79,7 +108,8 @@ function publishMovementActivity(source, target, spanishDist, spanishRoot) {
   });
   const directory = path.join(spanishDist, 'actividad', activity.slug);
   fs.mkdirSync(directory, { recursive: true });
-  fs.writeFileSync(path.join(directory, 'index.html'), html);
+  const movementPage = path.join(directory, 'index.html');
+  if (!fs.existsSync(movementPage)) fs.writeFileSync(movementPage, html);
 
   const { ActivityCard } = require(path.join(spanishRoot, '_templates/components/activity-card.js'));
   const robotPage = path.join(spanishDist, 'robot/codey-rocky/index.html');
@@ -104,6 +134,7 @@ function publishSpanishSimulator(dist, spanishDist, spanishRoot) {
       fs.cpSync(path.join(source, entry), path.join(target, entry), { recursive: true });
     }
   }
+  localizeSpikeActivities(source, target, spanishRoot);
   const html = SimPage({ language: 'es', messages });
   fs.writeFileSync(path.join(target, 'index.html'), localizeHTML(html));
   publishMovementActivity(source, target, spanishDist, spanishRoot);
@@ -116,4 +147,4 @@ function publishSpanishSimulator(dist, spanishDist, spanishRoot) {
     localizeHTML(SpikeBuildPage({ document: Document }), { ...messages, ...guideMessages }));
 }
 
-module.exports = { publishSpanishSimulator, movementSlugs: { [movementSlug]: movement.slug } };
+module.exports = { publishSpanishSimulator, localizeSpikeActivities, movementSlugs: { [movementSlug]: movement.slug } };

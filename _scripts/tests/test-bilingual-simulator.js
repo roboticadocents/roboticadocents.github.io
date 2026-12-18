@@ -36,9 +36,56 @@ const activity = read(`es/actividad/${movement}/index.html`);
 assert.match(activity, /hreflang="ca" href="\/activitat\/cr-moviment-discret-continu\//);
 assert.ok(read('es/robot/codey-rocky/index.html').includes(`/actividad/${movement}/index.html`));
 for (const [index, exercise] of exercises.entries()) {
-  assert.ok(activity.includes(`activity=${movement}&amp;exercise=${index + 1}`));
+  assert.ok(activity.replace(/&amp;/g, "&").includes(`activity=${movement}&exercise=${index + 1}`));
   const project = JSON.parse(read(`es/_assets/activitats/codey/projectes/${exercise.id}.json`));
   assert.deepEqual(project.program, exercise.starter);
+}
+// Prova amb dades mínimes també quan la branca castellana encara no ha
+// incorporat les fitxes: només els textos poden substituir-se.
+{
+  const os = require('node:os');
+  const { localizeSpikeActivities } = require('../lib/localize-simulator');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'robotica-spike-es-'));
+  try {
+    const source = path.join(tmp, 'source'), target = path.join(tmp, 'target'), spanishRoot = path.join(tmp, 'es');
+    for (const dir of [source, target, path.join(spanishRoot, '_scripts/imprimibles-es')]) fs.mkdirSync(dir, { recursive: true });
+    const original = { activities: [{ slug: 'sp-test', title: 'Original', exercises: [{ id: 'sp-test-1', prompt: 'Original', starter: [{ type: 'wait', seconds: 3 }], expected: { angle: 90 } }] }] };
+    const translation = { activities: [{ slug: 'sp-test', title: 'Traducción', exercises: [{ id: 'sp-test-1', prompt: 'Traducido', starter: [{ type: 'wait', seconds: 999 }], expected: { angle: 0 } }] }] };
+    fs.writeFileSync(path.join(source, 'spike-activities.json'), JSON.stringify(original));
+    localizeSpikeActivities(source, target, spanishRoot);
+    assert.equal(fs.existsSync(path.join(target, 'spike-activities.json')), false, 'Sense traducció no modifica el destí');
+    fs.writeFileSync(path.join(spanishRoot, '_scripts/imprimibles-es/spike-activities.json'), JSON.stringify(translation));
+    localizeSpikeActivities(source, target, spanishRoot);
+    const result = JSON.parse(fs.readFileSync(path.join(target, 'spike-activities.json')));
+    assert.equal(result.activities[0].title, 'Traducción');
+    assert.equal(result.activities[0].exercises[0].prompt, 'Traducido');
+    assert.deepEqual(result.activities[0].exercises[0].starter, original.activities[0].exercises[0].starter);
+    assert.deepEqual(result.activities[0].exercises[0].expected, original.activities[0].exercises[0].expected);
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+// Quan la branca castellana aporta les fitxes, el simulador ha d'usar-ne
+// els textos sense substituir els programes executables de la branca principal.
+const localizedFile = path.resolve(__dirname, '../../.es-src/_scripts/imprimibles-es/spike-activities.json');
+if (fs.existsSync(localizedFile)) {
+  const local = JSON.parse(fs.readFileSync(localizedFile, 'utf8'));
+  const original = JSON.parse(read('sim/spike-activities.json'));
+  const translated = JSON.parse(read('es/sim/spike-activities.json'));
+  for (const activity of original.activities) {
+    const result = translated.activities.find(item => item.slug === activity.slug);
+    const text = local.activities.find(item => item.slug === activity.slug);
+    assert.ok(result && text, `Falta activitat SPIKE ${activity.slug}`);
+    assert.equal(result.title, text.title);
+    for (const exercise of activity.exercises) {
+      const target = result.exercises.find(item => item.id === exercise.id);
+      const textExercise = text.exercises.find(item => item.id === exercise.id);
+      assert.equal(target.prompt, textExercise.prompt);
+      assert.equal(target.answer, textExercise.answer);
+      assert.deepEqual(target.starter, exercise.starter);
+      assert.deepEqual(target.solution, exercise.solution);
+      assert.deepEqual(target.expected, exercise.expected);
+    }
+  }
+  assert.ok(activity.includes('cr-moviment-discret-continu.pdf'), 'La pàgina castellana conserva la fitxa imprimible');
 }
 const guides = read('es/sim/montajes-spike/index.html');
 const guidesVa = read('sim/muntatges-spike/index.html');
