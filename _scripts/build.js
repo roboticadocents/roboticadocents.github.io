@@ -39,7 +39,8 @@ let includePDFs = false;
 const activityRobots = {
   tb: ['tale-bot', 'Tale-Bot'],
   cs: ['coding-set', 'Coding Set'],
-  cr: ['codey-rocky', 'Codey Rocky']
+  cr: ['codey-rocky', 'Codey Rocky'],
+  sp: ['spike', 'SPIKE Prime']
 };
 
 function buildContentRedirects(route) {
@@ -143,7 +144,7 @@ function buildActivities() {
   cleanSubdirectories('actividad');
   const dir = path.join(ROOT_DIR, '_content/activitats');
   const files = fs.readdirSync(dir)
-    .filter(f => /^(pc|tb|cs|cr)-.+\.md$/.test(f))
+    .filter(f => /^(pc|tb|cs|cr|sp)-.+\.md$/.test(f))
     .sort();
   const items = [];
 
@@ -221,8 +222,10 @@ function buildTutorials() {
   const robotDisplay = {
     ce: ['coding-express', 'Coding Express'],
     cr: ['codey-rocky', 'Codey Rocky'],
+  sp: ['spike', 'SPIKE Prime'],
     cs: ['coding-set', 'Coding Set'],
   cr: ['codey-rocky', 'Codey Rocky'],
+  sp: ['spike', 'SPIKE Prime'],
     mb: ['microbit', 'Micro:bit'],
     sp: ['spike', 'Spike'],
     tb: ['tale-bot', 'Tale-Bot']

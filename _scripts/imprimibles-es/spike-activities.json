@@ -1,0 +1,2458 @@
+{
+  "version": 1,
+  "activities": [
+    {
+      "slug": "sp-angles-i-sentits",
+      "title": "¿Hacia dónde gira el motor?",
+      "topic": "Algoritmos",
+      "objective": "Predecir la posición final de un motor angular y distinguir el sentido horario, el camino más corto y la velocidad.",
+      "sda": "sp-benvinguda",
+      "robot": "Conecta un motor angular al puerto A y apóyalo estable sobre la mesa con una marca visible en el eje (o una viga corta). Ejecuta cada prueba a velocidad moderada y compara el giro real con la predicción.",
+      "duration": "35–45 min",
+      "cycle": "Segundo ciclo",
+      "exercises": [
+        {
+          "id": "sp-angles-i-sentits-1",
+          "title": "Cuartos de vuelta seguidos",
+          "prompt": "El motor sale de 0°. ¿A qué ángulo se detiene después de girar 90° y después 180° en sentido horario?",
+          "project": "",
+          "ports": {
+            "motor": "A",
+            "color": "C",
+            "distance": "D"
+          },
+          "drawProgram": false,
+          "starter": [
+            {
+              "type": "setSpeed",
+              "port": "A",
+              "speed": 50
+            },
+            {
+              "type": "motorFor",
+              "port": "A",
+              "direction": "clockwise",
+              "amount": 90,
+              "motionUnit": "degrees"
+            },
+            {
+              "type": "wait",
+              "seconds": 0.5
+            },
+            {
+              "type": "motorFor",
+              "port": "A",
+              "direction": "clockwise",
+              "amount": 180,
+              "motionUnit": "degrees"
+            }
+          ],
+          "solution": [
+            {
+              "type": "setSpeed",
+              "port": "A",
+              "speed": 50
+            },
+            {
+              "type": "motorFor",
+              "port": "A",
+              "direction": "clockwise",
+              "amount": 90,
+              "motionUnit": "degrees"
+            },
+            {
+              "type": "wait",
+              "seconds": 0.5
+            },
+            {
+              "type": "motorFor",
+              "port": "A",
+              "direction": "clockwise",
+              "amount": 180,
+              "motionUnit": "degrees"
+            }
+          ],
+          "environment": {
+            "present": false,
+            "distance": 80,
+            "force": 0,
+            "color": "none",
+            "left": false,
+            "right": false
+          },
+          "seconds": 5,
+          "expected": {
+            "angle": 270,
+            "running": false
+          },
+          "answer": "Se detiene a 270° (tres cuartos de vuelta): 0° + 90° = 90°, y después 90° + 180° = 270°."
+        },
+        {
+          "id": "sp-angles-i-sentits-2",
+          "title": "El camino más corto hacia 270°",
+          "prompt": "El programa gira en sentido horario desde 0° hasta 270°. Cambia solo el sentido para que llegue por el camino más corto.",
+          "project": "",
+          "ports": {
+            "motor": "A",
+            "color": "C",
+            "distance": "D"
+          },
+          "drawProgram": false,
+          "starter": [
+            {
+              "type": "setSpeed",
+              "port": "A",
+              "speed": 50
+            },
+            {
+              "type": "motor",
+              "port": "A",
+              "direction": "clockwise",
+              "angle": 270
+            }
+          ],
+          "solution": [
+            {
+              "type": "setSpeed",
+              "port": "A",
+              "speed": 50
+            },
+            {
+              "type": "motor",
+              "port": "A",
+              "direction": "shortest",
+              "angle": 270
+            }
+          ],
+          "environment": {
+            "present": false,
+            "distance": 80,
+            "force": 0,
+            "color": "none",
+            "left": false,
+            "right": false
+          },
+          "seconds": 2,
+          "expected": {
+            "angle": 270,
+            "running": false
+          },
+          "answer": "Cambiando el sentido a \"por el camino más corto\", el motor gira 90° en sentido antihorario y llega a 270°. En el simulador tarda aproximadamente 1 segundo en lugar de 3; en el motor físico el tiempo puede variar."
+        },
+        {
+          "id": "sp-angles-i-sentits-3",
+          "title": "Velocidad no es ángulo",
+          "prompt": "Cambia la velocidad de 30% a 60% manteniendo el giro de 180°. ¿Cambia el ángulo final o solo la duración?",
+          "project": "",
+          "ports": {
+            "motor": "A",
+            "color": "C",
+            "distance": "D"
+          },
+          "drawProgram": false,
+          "starter": [
+            {
+              "type": "setSpeed",
+              "port": "A",
+              "speed": 30
+            },
+            {
+              "type": "motorFor",
+              "port": "A",
+              "direction": "clockwise",
+              "amount": 180,
+              "motionUnit": "degrees"
+            }
+          ],
+          "solution": [
+            {
+              "type": "setSpeed",
+              "port": "A",
+              "speed": 60
+            },
+            {
+              "type": "motorFor",
+              "port": "A",
+              "direction": "clockwise",
+              "amount": 180,
+              "motionUnit": "degrees"
+            }
+          ],
+          "environment": {
+            "present": false,
+            "distance": 80,
+            "force": 0,
+            "color": "none",
+            "left": false,
+            "right": false
+          },
+          "seconds": 3,
+          "expected": {
+            "angle": 180,
+            "motorSpeed": 60,
+            "running": false
+          },
+          "answer": "El ángulo final sigue siendo 180° (media vuelta). En el simulador, al 60% tarda la mitad que al 30%; el tiempo real depende de las condiciones del motor."
+        }
+      ]
+    },
+    {
+      "slug": "sp-llums-so-i-botons",
+      "title": "Señales del hub y botones",
+      "topic": "Descomposición",
+      "objective": "Combinar la matriz 5×5, la luz del botón central, el sonido y las esperas de los botones físicos del hub.",
+      "sda": "sp-benvinguda",
+      "robot": "Deja el Hub SPIKE Prime sobre la mesa sin motores conectados. Reconstruye las secuencias en la app SPIKE y pulsa los botones laterales del hub solo cuando el programa ya esté esperando.",
+      "duration": "35–45 min",
+      "cycle": "Segundo ciclo",
+      "exercises": [
+        {
+          "id": "sp-llums-so-i-botons-1",
+          "title": "¿La matriz se apaga sola?",
+          "prompt": "Al final de este programa, ¿qué queda encendido en el hub: la matriz 5 × 5, la luz central o ambas?",
+          "project": "",
+          "ports": {
+            "motor": "A",
+            "color": "C",
+            "distance": "D"
+          },
+          "drawProgram": false,
+          "starter": [
+            {
+              "type": "hubLight",
+              "color": "blue"
+            },
+            {
+              "type": "matrixFor",
+              "matrix": "0101011111111110111000100",
+              "seconds": 1
+            }
+          ],
+          "solution": [
+            {
+              "type": "hubLight",
+              "color": "blue"
+            },
+            {
+              "type": "matrixFor",
+              "matrix": "0101011111111110111000100",
+              "seconds": 1
+            }
+          ],
+          "environment": {
+            "present": false,
+            "distance": 80,
+            "force": 0,
+            "color": "none",
+            "left": false,
+            "right": false
+          },
+          "seconds": 2.5,
+          "expected": {
+            "hubColor": "blue",
+            "pixelsOn": 0,
+            "running": false
+          },
+          "answer": "La matriz se apaga al terminar el segundo del bloque \"enciende durante 1 segundo\", mientras que la luz azul del botón central se mantiene encendida."
+        },
+        {
+          "id": "sp-llums-so-i-botons-2",
+          "title": "Señal al pulsar el botón izquierdo",
+          "prompt": "Completa el programa para que el hub espere a que se pulse el botón izquierdo y entonces encienda la luz verde y toque la nota 72 durante 0,4 s.",
+          "project": "",
+          "ports": {
+            "motor": "A",
+            "color": "C",
+            "distance": "D"
+          },
+          "drawProgram": true,
+          "starter": [
+            {
+              "type": "hubLight",
+              "color": "yellow"
+            }
+          ],
+          "solution": [
+            {
+              "type": "hubLight",
+              "color": "yellow"
+            },
+            {
+              "type": "waitUntil",
+              "predicate": {
+                "type": "button",
+                "button": "left",
+                "state": "pressed"
+              }
+            },
+            {
+              "type": "hubLight",
+              "color": "green"
+            },
+            {
+              "type": "beepFor",
+              "note": 72,
+              "seconds": 0.4
+            }
+          ],
+          "environment": {
+            "present": false,
+            "distance": 80,
+            "force": 0,
+            "color": "none",
+            "left": false,
+            "right": false
+          },
+          "actions": [
+            {
+              "at": 0.5,
+              "set": {
+                "left": true
+              }
+            }
+          ],
+          "seconds": 2,
+          "expected": {
+            "hubColor": "green",
+            "running": false
+          },
+          "answer": "Añadiendo \"espera hasta que el botón izquierdo está pulsado\", \"fija la luz a verde\" y \"toca la nota 72 durante 0.4 segundos\", el programa pasa de amarillo a verde cuando se pulsa."
+        },
+        {
+          "id": "sp-llums-so-i-botons-3",
+          "title": "Enciende con izquierdo, apaga con derecho",
+          "prompt": "Completa el segundo tramo para que, después de pulsar el botón derecho, la luz pase a rojo y la matriz se apague.",
+          "project": "",
+          "ports": {
+            "motor": "A",
+            "color": "C",
+            "distance": "D"
+          },
+          "drawProgram": true,
+          "starter": [
+            {
+              "type": "waitUntil",
+              "predicate": {
+                "type": "button",
+                "button": "left",
+                "state": "pressed"
+              }
+            },
+            {
+              "type": "hubLight",
+              "color": "green"
+            },
+            {
+              "type": "matrixOn",
+              "matrix": "0000000001000101010001000"
+            }
+          ],
+          "solution": [
+            {
+              "type": "waitUntil",
+              "predicate": {
+                "type": "button",
+                "button": "left",
+                "state": "pressed"
+              }
+            },
+            {
+              "type": "hubLight",
+              "color": "green"
+            },
+            {
+              "type": "matrixOn",
+              "matrix": "0000000001000101010001000"
+            },
+            {
+              "type": "waitUntil",
+              "predicate": {
+                "type": "button",
+                "button": "right",
+                "state": "pressed"
+              }
+            },
+            {
+              "type": "hubLight",
+              "color": "red"
+            },
+            {
+              "type": "matrixOff"
+            }
+          ],
+          "environment": {
+            "present": false,
+            "distance": 80,
+            "force": 0,
+            "color": "none",
+            "left": false,
+            "right": false
+          },
+          "actions": [
+            {
+              "at": 0.4,
+              "set": {
+                "left": true
+              }
+            },
+            {
+              "at": 1,
+              "set": {
+                "right": true
+              }
+            }
+          ],
+          "seconds": 2.5,
+          "expected": {
+            "hubColor": "red",
+            "pixelsOn": 0,
+            "running": false
+          },
+          "answer": "Esperar el botón derecho con \"espera hasta que el botón derecho está pulsado\" y poner después \"fija la luz a rojo\" y \"apaga los píxeles\"."
+        }
+      ]
+    },
+    {
+      "slug": "sp-sensors-i-llindars",
+      "title": "¿Cuándo responde el sensor?",
+      "topic": "Abstracción",
+      "objective": "Relacionar una lectura de los sensores de distancia, fuerza y color con una condición y respuesta del motor.",
+      "sda": "sp-sensors-logistica",
+      "robot": "Conecta el motor al puerto A, el sensor de fuerza al B, el sensor de color al C y el de distancia al D. Comprueba primero las lecturas en directo en la app SPIKE antes de probar los programas.",
+      "duration": "40–45 min",
+      "cycle": "Segundo ciclo",
+      "exercises": [
+        {
+          "id": "sp-sensors-i-llindars-1",
+          "title": "¿Dónde queda el brazo a 25 cm?",
+          "prompt": "Existe un objeto a 25 cm del sensor D. ¿A qué ángulo quedará el motor A al ejecutar este programa?",
+          "project": "",
+          "ports": {
+            "motor": "A",
+            "color": "C",
+            "distance": "D"
+          },
+          "drawProgram": false,
+          "starter": [
+            {
+              "type": "setSpeed",
+              "port": "A",
+              "speed": 60
+            },
+            {
+              "type": "if",
+              "predicate": {
+                "type": "distance",
+                "port": "D",
+                "compare": "<",
+                "threshold": 20,
+                "unit": "cm"
+              },
+              "then": [
+                {
+                  "type": "motor",
+                  "port": "A",
+                  "direction": "shortest",
+                  "angle": 90
+                }
+              ],
+              "else": [
+                {
+                  "type": "motor",
+                  "port": "A",
+                  "direction": "shortest",
+                  "angle": 30
+                }
+              ]
+            }
+          ],
+          "solution": [
+            {
+              "type": "setSpeed",
+              "port": "A",
+              "speed": 60
+            },
+            {
+              "type": "if",
+              "predicate": {
+                "type": "distance",
+                "port": "D",
+                "compare": "<",
+                "threshold": 20,
+                "unit": "cm"
+              },
+              "then": [
+                {
+                  "type": "motor",
+                  "port": "A",
+                  "direction": "shortest",
+                  "angle": 90
+                }
+              ],
+              "else": [
+                {
+                  "type": "motor",
+                  "port": "A",
+                  "direction": "shortest",
+                  "angle": 30
+                }
+              ]
+            }
+          ],
+          "environment": {
+            "present": true,
+            "distance": 25,
+            "force": 0,
+            "color": "none",
+            "left": false,
+            "right": false
+          },
+          "seconds": 2,
+          "expected": {
+            "angle": 30,
+            "running": false
+          },
+          "answer": "Dado que 25 cm no es menor que 20 cm, la condición es falsa y se ejecuta la rama «si no»: el motor A va a 30°."
+        },
+        {
+          "id": "sp-sensors-i-llindars-2",
+          "title": "Pulsador con el sensor de fuerza",
+          "prompt": "Completa el programa para que el motor A gire a 90° al pulsar el sensor de fuerza B y vuelva a 0° cuando se libere.",
+          "project": "",
+          "ports": {
+            "motor": "A",
+            "color": "C",
+            "distance": "D"
+          },
+          "drawProgram": true,
+          "starter": [
+            {
+              "type": "setSpeed",
+              "port": "A",
+              "speed": 60
+            },
+            {
+              "type": "waitUntil",
+              "predicate": {
+                "type": "force",
+                "state": "pressed"
+              }
+            },
+            {
+              "type": "motor",
+              "port": "A",
+              "direction": "shortest",
+              "angle": 90
+            }
+          ],
+          "solution": [
+            {
+              "type": "setSpeed",
+              "port": "A",
+              "speed": 60
+            },
+            {
+              "type": "waitUntil",
+              "predicate": {
+                "type": "force",
+                "state": "pressed"
+              }
+            },
+            {
+              "type": "motor",
+              "port": "A",
+              "direction": "shortest",
+              "angle": 90
+            },
+            {
+              "type": "waitUntil",
+              "predicate": {
+                "type": "force",
+                "state": "released"
+              }
+            },
+            {
+              "type": "motor",
+              "port": "A",
+              "direction": "shortest",
+              "angle": 0
+            }
+          ],
+          "environment": {
+            "present": false,
+            "distance": 80,
+            "force": 0,
+            "color": "none",
+            "left": false,
+            "right": false
+          },
+          "actions": [
+            {
+              "at": 0.4,
+              "set": {
+                "force": 6
+              }
+            },
+            {
+              "at": 2,
+              "set": {
+                "force": 0
+              }
+            }
+          ],
+          "seconds": 4,
+          "expected": {
+            "angle": 0,
+            "running": false
+          },
+          "answer": "Hay que añadir \"espera hasta que B está liberado\" y después \"A ve a la posición 0°\"."
+        },
+        {
+          "id": "sp-sensors-i-llindars-3",
+          "title": "Paso solo con tarjeta verde",
+          "prompt": "Completa la decisión para que, si el sensor C detecta verde, el motor vaya a 90° con luz verde; si no, vuelva a 0° con luz roja.",
+          "project": "",
+          "ports": {
+            "motor": "A",
+            "color": "C",
+            "distance": "D"
+          },
+          "drawProgram": true,
+          "starter": [
+            {
+              "type": "setSpeed",
+              "port": "A",
+              "speed": 60
+            },
+            {
+              "type": "if",
+              "predicate": {
+                "type": "color",
+                "port": "C",
+                "color": "green"
+              },
+              "then": [
+                {
+                  "type": "hubLight",
+                  "color": "green"
+                }
+              ],
+              "else": []
+            }
+          ],
+          "solution": [
+            {
+              "type": "setSpeed",
+              "port": "A",
+              "speed": 60
+            },
+            {
+              "type": "if",
+              "predicate": {
+                "type": "color",
+                "port": "C",
+                "color": "green"
+              },
+              "then": [
+                {
+                  "type": "hubLight",
+                  "color": "green"
+                },
+                {
+                  "type": "motor",
+                  "port": "A",
+                  "direction": "shortest",
+                  "angle": 90
+                }
+              ],
+              "else": [
+                {
+                  "type": "hubLight",
+                  "color": "red"
+                },
+                {
+                  "type": "motor",
+                  "port": "A",
+                  "direction": "shortest",
+                  "angle": 0
+                }
+              ]
+            }
+          ],
+          "environment": {
+            "present": false,
+            "distance": 80,
+            "force": 0,
+            "color": "green",
+            "left": false,
+            "right": false
+          },
+          "seconds": 2.5,
+          "expected": {
+            "angle": 90,
+            "hubColor": "green",
+            "running": false
+          },
+          "answer": "Dentro de «entonces» se añade \"A ve a 90°\", y dentro de \"si no\" se añade \"luz roja\" y \"A ve a 0°\"."
+        }
+      ]
+    },
+    {
+      "slug": "sp-depura-el-mecanisme",
+      "title": "Encuentra y corrige el error",
+      "topic": "Algoritmos",
+      "objective": "Localizar errores de porte, comparación o temporización en un programa SPIKE y justificar la corrección.",
+      "sda": "sp-debug-rutes",
+      "robot": "Conecta el motor al puerto A y el sensor de distancia al puerto D. Antes de corregir un error, ejecuta el programa tal y como viene y anota exactamente qué falla.",
+      "duration": "40–45 min",
+      "cycle": "Tercer ciclo",
+      "exercises": [
+        {
+          "id": "sp-depura-el-mecanisme-1",
+          "title": "El motor no se mueve",
+          "prompt": "El motor físico está conectado al puerto A, pero el programa no le hace girar hasta 90°. ¿Qué bloque falla y cómo lo corriges?",
+          "project": "",
+          "ports": {
+            "motor": "A",
+            "color": "C",
+            "distance": "D"
+          },
+          "drawProgram": false,
+          "starter": [
+            {
+              "type": "setSpeed",
+              "port": "A",
+              "speed": 60
+            },
+            {
+              "type": "motor",
+              "port": "B",
+              "direction": "shortest",
+              "angle": 90
+            },
+            {
+              "type": "hubLight",
+              "color": "green"
+            }
+          ],
+          "solution": [
+            {
+              "type": "setSpeed",
+              "port": "A",
+              "speed": 60
+            },
+            {
+              "type": "motor",
+              "port": "A",
+              "direction": "shortest",
+              "angle": 90
+            },
+            {
+              "type": "hubLight",
+              "color": "green"
+            }
+          ],
+          "environment": {
+            "present": false,
+            "distance": 80,
+            "force": 0,
+            "color": "none",
+            "left": false,
+            "right": false
+          },
+          "seconds": 2.5,
+          "expected": {
+            "angle": 90,
+            "hubColor": "green",
+            "running": false
+          },
+          "answer": "El bloque de posición apunta al puerto B en lugar del puerto A. Al cambiar el puerto a A, el motor gira hasta 90° y enciende la luz verde."
+        },
+        {
+          "id": "sp-depura-el-mecanisme-2",
+          "title": "La barrera se abre cuando no toca",
+          "prompt": "Con el objeto a 20 cm la barrera debería abrirse a 90 °, pero se queda a 0 °. Corrige la condición.",
+          "project": "",
+          "ports": {
+            "motor": "A",
+            "color": "C",
+            "distance": "D"
+          },
+          "drawProgram": false,
+          "starter": [
+            {
+              "type": "setSpeed",
+              "port": "A",
+              "speed": 60
+            },
+            {
+              "type": "if",
+              "predicate": {
+                "type": "distance",
+                "port": "D",
+                "compare": ">",
+                "threshold": 30,
+                "unit": "cm"
+              },
+              "then": [
+                {
+                  "type": "motor",
+                  "port": "A",
+                  "direction": "shortest",
+                  "angle": 90
+                }
+              ],
+              "else": [
+                {
+                  "type": "motor",
+                  "port": "A",
+                  "direction": "shortest",
+                  "angle": 0
+                }
+              ]
+            }
+          ],
+          "solution": [
+            {
+              "type": "setSpeed",
+              "port": "A",
+              "speed": 60
+            },
+            {
+              "type": "if",
+              "predicate": {
+                "type": "distance",
+                "port": "D",
+                "compare": "<",
+                "threshold": 30,
+                "unit": "cm"
+              },
+              "then": [
+                {
+                  "type": "motor",
+                  "port": "A",
+                  "direction": "shortest",
+                  "angle": 90
+                }
+              ],
+              "else": [
+                {
+                  "type": "motor",
+                  "port": "A",
+                  "direction": "shortest",
+                  "angle": 0
+                }
+              ]
+            }
+          ],
+          "environment": {
+            "present": true,
+            "distance": 20,
+            "force": 0,
+            "color": "none",
+            "left": false,
+            "right": false
+          },
+          "seconds": 2,
+          "expected": {
+            "angle": 90,
+            "running": false
+          },
+          "answer": "El comparador estaba invertido («más lejos de 30 cm»). Cambiándolo a “más cerca de 30 cm”, la barrera sube a 90° cuando el objeto está a 20 cm."
+        },
+        {
+          "id": "sp-depura-el-mecanisme-3",
+          "title": "Se cierra antes de tiempo",
+          "prompt": "La barrera debía quedar abierta 2 segundos antes de volver a 0° y repetir el ciclo 2 veces. Añade la espera que falta y corrige las repeticiones.",
+          "project": "",
+          "ports": {
+            "motor": "A",
+            "color": "C",
+            "distance": "D"
+          },
+          "drawProgram": false,
+          "starter": [
+            {
+              "type": "setSpeed",
+              "port": "A",
+              "speed": 60
+            },
+            {
+              "type": "repeat",
+              "count": 1,
+              "body": [
+                {
+                  "type": "motor",
+                  "port": "A",
+                  "direction": "shortest",
+                  "angle": 90
+                },
+                {
+                  "type": "motor",
+                  "port": "A",
+                  "direction": "shortest",
+                  "angle": 0
+                }
+              ]
+            }
+          ],
+          "solution": [
+            {
+              "type": "setSpeed",
+              "port": "A",
+              "speed": 60
+            },
+            {
+              "type": "repeat",
+              "count": 2,
+              "body": [
+                {
+                  "type": "motor",
+                  "port": "A",
+                  "direction": "shortest",
+                  "angle": 90
+                },
+                {
+                  "type": "wait",
+                  "seconds": 2
+                },
+                {
+                  "type": "motor",
+                  "port": "A",
+                  "direction": "shortest",
+                  "angle": 0
+                },
+                {
+                  "type": "wait",
+                  "seconds": 0.5
+                }
+              ]
+            }
+          ],
+          "environment": {
+            "present": false,
+            "distance": 80,
+            "force": 0,
+            "color": "none",
+            "left": false,
+            "right": false
+          },
+          "seconds": 10,
+          "expected": {
+            "angle": 0,
+            "running": false
+          },
+          "answer": "Hay que poner repite 2 veces e intercalar espera 2 segundos después de ir a 90° para que se mantenga abierta antes de cerrar."
+        }
+      ]
+    },
+    {
+      "slug": "sp-entrenament-astronautes",
+      "title": "Entrenamiento de astronautas",
+      "topic": "Patrones",
+      "objective": "Programar velocidades progresivas y avisos sonoros en una centrifugadora espacial (adaptación de Escola 4.0, Generalitat Valenciana, CC BY-SA 4.0) y comprobar cómo influye el radio de giro.",
+      "sda": "sp-benvinguda",
+      "robot": "Para la prueba física, consulta la guía original de Escuela 4.0 y monta el modelo con el motor en el puerto D. La correspondencia con el montaje del simulador todavía no está validada pieza por pieza.",
+      "duration": "45 min",
+      "cycle": "Segundo ciclo",
+      "exercises": [
+        {
+          "id": "sp-entrenament-astronautes-1",
+          "title": "Prueba la centrifugadora a velocidad lenta",
+          "prompt": "La centrifugadora gira demasiado rápido (75%). Cambia la velocidad al 20% para que gire suave a velocidad «Baja» (Reto 1 de Escuela 4.0).",
+          "project": "centrifuge",
+          "ports": {
+            "motor": "D",
+            "color": "C",
+            "distance": "D"
+          },
+          "drawProgram": false,
+          "starter": [
+            {
+              "type": "setSpeed",
+              "port": "D",
+              "speed": 75
+            },
+            {
+              "type": "motorStart",
+              "port": "D",
+              "direction": "clockwise"
+            },
+            {
+              "type": "wait",
+              "seconds": 4
+            }
+          ],
+          "solution": [
+            {
+              "type": "setSpeed",
+              "port": "D",
+              "speed": 20
+            },
+            {
+              "type": "motorStart",
+              "port": "D",
+              "direction": "clockwise"
+            },
+            {
+              "type": "wait",
+              "seconds": 4
+            }
+          ],
+          "environment": {
+            "present": false,
+            "distance": 80,
+            "force": 0,
+            "color": "none",
+            "left": false,
+            "right": false,
+            "capsulePos": "far"
+          },
+          "seconds": 2,
+          "expected": {
+            "motorSpeed": 20,
+            "centrifugeState": "Baixa",
+            "running": true
+          },
+          "answer": "Es necesario reducir la velocidad inicial del bloque «D · fija la velocidad» de 75 % a 20 % antes de arrancar el motor."
+        },
+        {
+          "id": "sp-entrenament-astronautes-2",
+          "title": "Tres velocidades progresivas",
+          "prompt": "La secuencia solo alcanza velocidad media (50 %). Añade la tercera fase a velocidad alta (75%) durante 2 rotaciones (Reto 2 de Escuela 4.0).",
+          "project": "centrifuge",
+          "ports": {
+            "motor": "D",
+            "color": "C",
+            "distance": "D"
+          },
+          "drawProgram": true,
+          "starter": [
+            {
+              "type": "setSpeed",
+              "port": "D",
+              "speed": 20
+            },
+            {
+              "type": "motorFor",
+              "port": "D",
+              "direction": "clockwise",
+              "amount": 2,
+              "motionUnit": "rotations"
+            },
+            {
+              "type": "setSpeed",
+              "port": "D",
+              "speed": 50
+            },
+            {
+              "type": "motorFor",
+              "port": "D",
+              "direction": "clockwise",
+              "amount": 2,
+              "motionUnit": "rotations"
+            }
+          ],
+          "solution": [
+            {
+              "type": "setSpeed",
+              "port": "D",
+              "speed": 20
+            },
+            {
+              "type": "motorFor",
+              "port": "D",
+              "direction": "clockwise",
+              "amount": 2,
+              "motionUnit": "rotations"
+            },
+            {
+              "type": "setSpeed",
+              "port": "D",
+              "speed": 50
+            },
+            {
+              "type": "motorFor",
+              "port": "D",
+              "direction": "clockwise",
+              "amount": 2,
+              "motionUnit": "rotations"
+            },
+            {
+              "type": "setSpeed",
+              "port": "D",
+              "speed": 75
+            },
+            {
+              "type": "motorFor",
+              "port": "D",
+              "direction": "clockwise",
+              "amount": 2,
+              "motionUnit": "rotations"
+            }
+          ],
+          "environment": {
+            "present": false,
+            "distance": 80,
+            "force": 0,
+            "color": "none",
+            "left": false,
+            "right": false,
+            "capsulePos": "far"
+          },
+          "seconds": 30,
+          "expected": {
+            "motorSpeed": 75,
+            "centrifugeState": "Alta",
+            "running": true
+          },
+          "answer": "Añadimos «D·fija la velocidad al 75%» seguido de «D·gira en sentido horario durante 2 rotaciones» al final del programa."
+        },
+        {
+          "id": "sp-entrenament-astronautes-3",
+          "title": "Avisos sonoros y distancia de la cápsula",
+          "prompt": "Inserta una nota antes de cada cambio de velocidad (60, 67 y 72 durante 0,2 s). En el simulador, prueba la cápsula cerca del centro y en el extremo. Compara el recorrido y el indicador G (retos 3 y 4).",
+          "project": "centrifuge",
+          "ports": {
+            "motor": "D",
+            "color": "C",
+            "distance": "D"
+          },
+          "drawProgram": true,
+          "starter": [
+            {
+              "type": "setSpeed",
+              "port": "D",
+              "speed": 20
+            },
+            {
+              "type": "motorFor",
+              "port": "D",
+              "direction": "clockwise",
+              "amount": 2,
+              "motionUnit": "rotations"
+            },
+            {
+              "type": "setSpeed",
+              "port": "D",
+              "speed": 50
+            },
+            {
+              "type": "motorFor",
+              "port": "D",
+              "direction": "clockwise",
+              "amount": 2,
+              "motionUnit": "rotations"
+            },
+            {
+              "type": "setSpeed",
+              "port": "D",
+              "speed": 75
+            },
+            {
+              "type": "motorFor",
+              "port": "D",
+              "direction": "clockwise",
+              "amount": 2,
+              "motionUnit": "rotations"
+            }
+          ],
+          "solution": [
+            {
+              "type": "beepFor",
+              "note": 60,
+              "seconds": 0.2
+            },
+            {
+              "type": "setSpeed",
+              "port": "D",
+              "speed": 20
+            },
+            {
+              "type": "motorFor",
+              "port": "D",
+              "direction": "clockwise",
+              "amount": 2,
+              "motionUnit": "rotations"
+            },
+            {
+              "type": "beepFor",
+              "note": 67,
+              "seconds": 0.2
+            },
+            {
+              "type": "setSpeed",
+              "port": "D",
+              "speed": 50
+            },
+            {
+              "type": "motorFor",
+              "port": "D",
+              "direction": "clockwise",
+              "amount": 2,
+              "motionUnit": "rotations"
+            },
+            {
+              "type": "beepFor",
+              "note": 72,
+              "seconds": 0.2
+            },
+            {
+              "type": "setSpeed",
+              "port": "D",
+              "speed": 75
+            },
+            {
+              "type": "motorFor",
+              "port": "D",
+              "direction": "clockwise",
+              "amount": 2,
+              "motionUnit": "rotations"
+            }
+          ],
+          "environment": {
+            "present": false,
+            "distance": 80,
+            "force": 0,
+            "color": "none",
+            "left": false,
+            "right": false,
+            "capsulePos": "near"
+          },
+          "seconds": 31,
+          "expected": {
+            "motorSpeed": 75,
+            "centrifugeState": "Alta",
+            "centrifugeG": 2.5,
+            "running": true
+          },
+          "answer": "Intercalamos las notas 60, 67 y 72 durante 0,2 s antes de cada fase. A igual velocidad angular, cerca del centro el radio y velocidad lineal son menores. El indicador G del simulador es ilustrativo, no una medida física."
+        }
+      ]
+    },
+    {
+      "slug": "sp-sinia-i-carreto",
+      "title": "Velocidad, distancia y frenado",
+      "topic": "Algoritmos",
+      "objective": "Controlar la velocidad y parada de mecanismos motorizados con el sensor de distancia.",
+      "sda": "sp-laberint-mart",
+      "robot": "Trabaja primero con la noria (motor F, sensor D) y después con la base motriz (motores C y D, sensor F). Mide la distancia real de frenado con el soporte de obstáculo delante del sensor.",
+      "duration": "45 min",
+      "cycle": "Tercer ciclo",
+      "exercises": [
+        {
+          "id": "sp-sinia-i-carreto-1",
+          "title": "Frena antes en la noria",
+          "prompt": "Hay un visitante a 20 cm de la noria, pero sigue al 100%. Cambia el umbral de 15 cm a 25 cm para que reduzca la velocidad al 20%.",
+          "project": "wheel",
+          "ports": {
+            "motor": "F",
+            "color": "C",
+            "distance": "D"
+          },
+          "drawProgram": false,
+          "starter": [
+            {
+              "type": "motorStart",
+              "port": "F",
+              "direction": "clockwise"
+            },
+            {
+              "type": "forever",
+              "body": [
+                {
+                  "type": "if",
+                  "predicate": {
+                    "type": "distance",
+                    "port": "D",
+                    "compare": "<",
+                    "threshold": 15,
+                    "unit": "cm"
+                  },
+                  "then": [
+                    {
+                      "type": "setSpeed",
+                      "port": "F",
+                      "speed": 20
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "setSpeed",
+                      "port": "F",
+                      "speed": 100
+                    }
+                  ]
+                },
+                {
+                  "type": "wait",
+                  "seconds": 0.1
+                }
+              ]
+            }
+          ],
+          "solution": [
+            {
+              "type": "motorStart",
+              "port": "F",
+              "direction": "clockwise"
+            },
+            {
+              "type": "forever",
+              "body": [
+                {
+                  "type": "if",
+                  "predicate": {
+                    "type": "distance",
+                    "port": "D",
+                    "compare": "<",
+                    "threshold": 25,
+                    "unit": "cm"
+                  },
+                  "then": [
+                    {
+                      "type": "setSpeed",
+                      "port": "F",
+                      "speed": 20
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "setSpeed",
+                      "port": "F",
+                      "speed": 100
+                    }
+                  ]
+                },
+                {
+                  "type": "wait",
+                  "seconds": 0.1
+                }
+              ]
+            }
+          ],
+          "environment": {
+            "present": true,
+            "distance": 20,
+            "force": 0,
+            "color": "none",
+            "left": false,
+            "right": false
+          },
+          "seconds": 2,
+          "expected": {
+            "motorSpeed": 20
+          },
+          "answer": "Ampliando el umbral a 25 cm, la condición D < 25 cm se cumple a 20 cm y la noria baja al 20%."
+        },
+        {
+          "id": "sp-sinia-i-carreto-2",
+          "title": "Parada con mayor margen en la base motriz",
+          "prompt": "Ajusta el umbral del sensor F para que la base motriz se detenga más lejos del obstáculo (a menos de 25 cm) y encienda la luz verde al parar.",
+          "project": "cart",
+          "ports": {
+            "motor": "D",
+            "color": "C",
+            "distance": "F"
+          },
+          "drawProgram": false,
+          "starter": [
+            {
+              "type": "setSpeed",
+              "port": "C",
+              "speed": 60
+            },
+            {
+              "type": "setSpeed",
+              "port": "D",
+              "speed": 60
+            },
+            {
+              "type": "motorStart",
+              "port": "C",
+              "direction": "counterclockwise"
+            },
+            {
+              "type": "motorStart",
+              "port": "D",
+              "direction": "clockwise"
+            },
+            {
+              "type": "waitUntil",
+              "predicate": {
+                "type": "distance",
+                "port": "F",
+                "compare": "<",
+                "threshold": 15,
+                "unit": "cm"
+              }
+            },
+            {
+              "type": "motorStop",
+              "port": "C"
+            },
+            {
+              "type": "motorStop",
+              "port": "D"
+            }
+          ],
+          "solution": [
+            {
+              "type": "setSpeed",
+              "port": "C",
+              "speed": 60
+            },
+            {
+              "type": "setSpeed",
+              "port": "D",
+              "speed": 60
+            },
+            {
+              "type": "motorStart",
+              "port": "C",
+              "direction": "counterclockwise"
+            },
+            {
+              "type": "motorStart",
+              "port": "D",
+              "direction": "clockwise"
+            },
+            {
+              "type": "waitUntil",
+              "predicate": {
+                "type": "distance",
+                "port": "F",
+                "compare": "<",
+                "threshold": 25,
+                "unit": "cm"
+              }
+            },
+            {
+              "type": "motorStop",
+              "port": "C"
+            },
+            {
+              "type": "motorStop",
+              "port": "D"
+            },
+            {
+              "type": "hubLight",
+              "color": "green"
+            }
+          ],
+          "environment": {
+            "present": true,
+            "distance": 95,
+            "force": 0,
+            "color": "none",
+            "left": false,
+            "right": false
+          },
+          "seconds": 12,
+          "expected": {
+            "hubColor": "green",
+            "running": false,
+            "distanceBetween": [
+              20,
+              25
+            ]
+          },
+          "answer": "Cambiando el umbral del sensor F a 25 cm, la base motriz deja más espacio hasta el obstáculo y muestra luz verde al parar."
+        },
+        {
+          "id": "sp-sinia-i-carreto-3",
+          "title": "Frena y retrocede",
+          "prompt": "Completa el programa para que, después de detenerse ante el obstáculo, espere 1 segundo y retroceda durante 1,5 segundos invirtiendo el sentido de los motores C y D.",
+          "project": "cart",
+          "ports": {
+            "motor": "D",
+            "color": "C",
+            "distance": "F"
+          },
+          "drawProgram": true,
+          "starter": [
+            {
+              "type": "setSpeed",
+              "port": "C",
+              "speed": 60
+            },
+            {
+              "type": "setSpeed",
+              "port": "D",
+              "speed": 60
+            },
+            {
+              "type": "motorStart",
+              "port": "C",
+              "direction": "counterclockwise"
+            },
+            {
+              "type": "motorStart",
+              "port": "D",
+              "direction": "clockwise"
+            },
+            {
+              "type": "waitUntil",
+              "predicate": {
+                "type": "distance",
+                "port": "F",
+                "compare": "<",
+                "threshold": 15,
+                "unit": "cm"
+              }
+            },
+            {
+              "type": "motorStop",
+              "port": "C"
+            },
+            {
+              "type": "motorStop",
+              "port": "D"
+            }
+          ],
+          "solution": [
+            {
+              "type": "setSpeed",
+              "port": "C",
+              "speed": 60
+            },
+            {
+              "type": "setSpeed",
+              "port": "D",
+              "speed": 60
+            },
+            {
+              "type": "motorStart",
+              "port": "C",
+              "direction": "counterclockwise"
+            },
+            {
+              "type": "motorStart",
+              "port": "D",
+              "direction": "clockwise"
+            },
+            {
+              "type": "waitUntil",
+              "predicate": {
+                "type": "distance",
+                "port": "F",
+                "compare": "<",
+                "threshold": 15,
+                "unit": "cm"
+              }
+            },
+            {
+              "type": "motorStop",
+              "port": "C"
+            },
+            {
+              "type": "motorStop",
+              "port": "D"
+            },
+            {
+              "type": "wait",
+              "seconds": 1
+            },
+            {
+              "type": "motorStart",
+              "port": "C",
+              "direction": "clockwise"
+            },
+            {
+              "type": "motorStart",
+              "port": "D",
+              "direction": "counterclockwise"
+            },
+            {
+              "type": "wait",
+              "seconds": 1.5
+            },
+            {
+              "type": "motorStop",
+              "port": "C"
+            },
+            {
+              "type": "motorStop",
+              "port": "D"
+            }
+          ],
+          "environment": {
+            "present": true,
+            "distance": 95,
+            "force": 0,
+            "color": "none",
+            "left": false,
+            "right": false
+          },
+          "seconds": 15,
+          "expected": {
+            "running": false,
+            "distanceMin": 20
+          },
+          "answer": "Hay que esperar 1 s, poner en marcha C en horario y D en antihorario durante 1,5 s, y volver a detener ambos motores."
+        }
+      ]
+    },
+    {
+      "slug": "sp-classificador-colors",
+      "title": "El guardián del almacén de piezas",
+      "topic": "Descomposición",
+      "objective": "Combinar el sensor de color, el sensor de fuerza, el giro de un motor y un gráfico de barras para llevar el inventario automatizado de un almacén. Adaptación del recurso \"El guardián del almacén de piezas\" de Escuela 4.0 (Generalitat Valenciana, CC BY-SA 4.0).",
+      "sda": "sp-sensors-logistica",
+      "robot": "Monta el guardián del almacén con el motor en la base (puerto E), el sensor de color en la cabeza (puerto A) y el sensor de fuerza delante (puerto B) (recurso adaptado de Escuela 4.0, Generalitat Valenciana, CC BY-SA 4.0).",
+      "duration": "45 min",
+      "cycle": "Tercer ciclo",
+      "exercises": [
+        {
+          "id": "sp-classificador-colors-1",
+          "title": "Reconoce y cuenta piezas (verde y rojo)",
+          "prompt": "Presenta una pieza roja en el sensor A. Predice qué barra aumenta, qué señal muestra y hacia dónde gira el motor E. Compruébalo y explica cuándo vuelve a 0°.",
+          "project": "sorter",
+          "ports": {
+            "motor": "E",
+            "color": "A",
+            "distance": "D"
+          },
+          "drawProgram": false,
+          "starter": [
+            {
+              "type": "setSpeed",
+              "port": "E",
+              "speed": 55
+            },
+            {
+              "type": "if",
+              "predicate": {
+                "type": "color",
+                "port": "A",
+                "color": "green"
+              },
+              "then": [
+                {
+                  "type": "barChange",
+                  "color": "green",
+                  "delta": 1
+                },
+                {
+                  "type": "hubLight",
+                  "color": "green"
+                },
+                {
+                  "type": "motor",
+                  "port": "E",
+                  "direction": "shortest",
+                  "angle": 90
+                },
+                {
+                  "type": "matrixFor",
+                  "matrix": "0010001000111110100000100",
+                  "seconds": 1
+                },
+                {
+                  "type": "motor",
+                  "port": "E",
+                  "direction": "shortest",
+                  "angle": 0
+                }
+              ],
+              "else": [
+                {
+                  "type": "if",
+                  "predicate": {
+                    "type": "color",
+                    "port": "A",
+                    "color": "red"
+                  },
+                  "then": [
+                    {
+                      "type": "barChange",
+                      "color": "red",
+                      "delta": 1
+                    },
+                    {
+                      "type": "hubLight",
+                      "color": "red"
+                    },
+                    {
+                      "type": "motor",
+                      "port": "E",
+                      "direction": "shortest",
+                      "angle": 270
+                    },
+                    {
+                      "type": "matrixFor",
+                      "matrix": "0010000010111110001000100",
+                      "seconds": 1
+                    },
+                    {
+                      "type": "motor",
+                      "port": "E",
+                      "direction": "shortest",
+                      "angle": 0
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "hubLight",
+                      "color": "yellow"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "solution": [
+            {
+              "type": "setSpeed",
+              "port": "E",
+              "speed": 55
+            },
+            {
+              "type": "if",
+              "predicate": {
+                "type": "color",
+                "port": "A",
+                "color": "green"
+              },
+              "then": [
+                {
+                  "type": "barChange",
+                  "color": "green",
+                  "delta": 1
+                },
+                {
+                  "type": "hubLight",
+                  "color": "green"
+                },
+                {
+                  "type": "motor",
+                  "port": "E",
+                  "direction": "shortest",
+                  "angle": 90
+                },
+                {
+                  "type": "matrixFor",
+                  "matrix": "0010001000111110100000100",
+                  "seconds": 1
+                },
+                {
+                  "type": "motor",
+                  "port": "E",
+                  "direction": "shortest",
+                  "angle": 0
+                }
+              ],
+              "else": [
+                {
+                  "type": "if",
+                  "predicate": {
+                    "type": "color",
+                    "port": "A",
+                    "color": "red"
+                  },
+                  "then": [
+                    {
+                      "type": "barChange",
+                      "color": "red",
+                      "delta": 1
+                    },
+                    {
+                      "type": "hubLight",
+                      "color": "red"
+                    },
+                    {
+                      "type": "motor",
+                      "port": "E",
+                      "direction": "shortest",
+                      "angle": 270
+                    },
+                    {
+                      "type": "matrixFor",
+                      "matrix": "0010000010111110001000100",
+                      "seconds": 1
+                    },
+                    {
+                      "type": "motor",
+                      "port": "E",
+                      "direction": "shortest",
+                      "angle": 0
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "hubLight",
+                      "color": "yellow"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "environment": {
+            "present": false,
+            "distance": 80,
+            "force": 0,
+            "color": "red",
+            "left": false,
+            "right": false
+          },
+          "seconds": 6,
+          "expected": {
+            "bars": {
+              "green": 0,
+              "red": 1
+            },
+            "hubColor": "red",
+            "angle": 0,
+            "running": false
+          },
+          "answer": "Dado que la pieza es roja, incrementa en 1 la barra roja, gira el motor E a 270° hacia el contenedor derecho con la luz roja y vuelve a 0°."
+        },
+        {
+          "id": "sp-classificador-colors-2",
+          "title": "Vacía el inventario con el botón B",
+          "prompt": "El programa cuenta dos piezas verdes y una roja. Completa el bloque que detecta el sensor de fuerza B para que borre el gráfico de barras y encienda la luz azul.",
+          "project": "sorter",
+          "ports": {
+            "motor": "E",
+            "color": "A",
+            "distance": "D"
+          },
+          "drawProgram": false,
+          "starter": [
+            {
+              "type": "barChange",
+              "color": "green",
+              "delta": 2
+            },
+            {
+              "type": "barChange",
+              "color": "red",
+              "delta": 1
+            },
+            {
+              "type": "ifThen",
+              "predicate": {
+                "type": "force",
+                "state": "pressed"
+              },
+              "then": [
+                {
+                  "type": "hubLight",
+                  "color": "blue"
+                },
+                {
+                  "type": "matrixOn",
+                  "matrix": "1111111111111111111111111"
+                }
+              ]
+            }
+          ],
+          "solution": [
+            {
+              "type": "barChange",
+              "color": "green",
+              "delta": 2
+            },
+            {
+              "type": "barChange",
+              "color": "red",
+              "delta": 1
+            },
+            {
+              "type": "ifThen",
+              "predicate": {
+                "type": "force",
+                "state": "pressed"
+              },
+              "then": [
+                {
+                  "type": "barClear"
+                },
+                {
+                  "type": "hubLight",
+                  "color": "blue"
+                },
+                {
+                  "type": "matrixOn",
+                  "matrix": "1111111111111111111111111"
+                }
+              ]
+            }
+          ],
+          "environment": {
+            "present": false,
+            "distance": 80,
+            "force": 5,
+            "color": "none",
+            "left": false,
+            "right": false
+          },
+          "seconds": 2,
+          "expected": {
+            "bars": {
+              "green": 0,
+              "red": 0
+            },
+            "hubColor": "blue",
+            "pixelsOn": 25,
+            "running": false
+          },
+          "answer": "Añadimos el bloque «borra el gráfico de barras» dentro del «si B · está pulsado? entonces» para reiniciar todos los contadores a 0."
+        },
+        {
+          "id": "sp-classificador-colors-3",
+          "title": "Amplía el almacén con piezas azules",
+          "prompt": "Amplía el «si no» para que una pieza azul en el sensor A sume 1 en la barra azul, encienda el hub en azul y gire el motor E hasta 180° antes de volver a 0°.",
+          "project": "sorter",
+          "ports": {
+            "motor": "E",
+            "color": "A",
+            "distance": "D"
+          },
+          "drawProgram": true,
+          "starter": [
+            {
+              "type": "setSpeed",
+              "port": "E",
+              "speed": 55
+            },
+            {
+              "type": "if",
+              "predicate": {
+                "type": "color",
+                "port": "A",
+                "color": "green"
+              },
+              "then": [
+                {
+                  "type": "barChange",
+                  "color": "green",
+                  "delta": 1
+                },
+                {
+                  "type": "hubLight",
+                  "color": "green"
+                },
+                {
+                  "type": "motor",
+                  "port": "E",
+                  "direction": "shortest",
+                  "angle": 90
+                },
+                {
+                  "type": "wait",
+                  "seconds": 0.5
+                },
+                {
+                  "type": "motor",
+                  "port": "E",
+                  "direction": "shortest",
+                  "angle": 0
+                }
+              ],
+              "else": [
+                {
+                  "type": "hubLight",
+                  "color": "red"
+                }
+              ]
+            }
+          ],
+          "solution": [
+            {
+              "type": "setSpeed",
+              "port": "E",
+              "speed": 55
+            },
+            {
+              "type": "if",
+              "predicate": {
+                "type": "color",
+                "port": "A",
+                "color": "green"
+              },
+              "then": [
+                {
+                  "type": "barChange",
+                  "color": "green",
+                  "delta": 1
+                },
+                {
+                  "type": "hubLight",
+                  "color": "green"
+                },
+                {
+                  "type": "motor",
+                  "port": "E",
+                  "direction": "shortest",
+                  "angle": 90
+                },
+                {
+                  "type": "wait",
+                  "seconds": 0.5
+                },
+                {
+                  "type": "motor",
+                  "port": "E",
+                  "direction": "shortest",
+                  "angle": 0
+                }
+              ],
+              "else": [
+                {
+                  "type": "if",
+                  "predicate": {
+                    "type": "color",
+                    "port": "A",
+                    "color": "blue"
+                  },
+                  "then": [
+                    {
+                      "type": "barChange",
+                      "color": "blue",
+                      "delta": 1
+                    },
+                    {
+                      "type": "hubLight",
+                      "color": "blue"
+                    },
+                    {
+                      "type": "motor",
+                      "port": "E",
+                      "direction": "shortest",
+                      "angle": 180
+                    },
+                    {
+                      "type": "wait",
+                      "seconds": 0.5
+                    },
+                    {
+                      "type": "motor",
+                      "port": "E",
+                      "direction": "shortest",
+                      "angle": 0
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "hubLight",
+                      "color": "red"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "environment": {
+            "present": false,
+            "distance": 80,
+            "force": 0,
+            "color": "blue",
+            "left": false,
+            "right": false
+          },
+          "seconds": 6,
+          "expected": {
+            "bars": {
+              "blue": 1
+            },
+            "hubColor": "blue",
+            "angle": 0,
+            "running": false
+          },
+          "answer": "Dentro del «si no» comprobamos «A · ¿es de color azul?», sumamos 1 a la barra azul del gráfico, encendemos la luz azul y giramos a 180° antes de volver a 0°."
+        }
+      ]
+    },
+    {
+      "slug": "sp-comportes-espacials",
+      "title": "Programa una compuerta espacial automatizada",
+      "topic": "Algoritmos",
+      "objective": "Combinar los sensores de fuerza, distancia y color con señales luminosas y sonoras para automatizar el paso seguro de una compuerta. Adaptación del recurso Compuertas espaciales de Escuela 4.0 (Generalitat Valenciana, CC BY-SA 4.0).",
+      "sda": "sp-condicions-compostes",
+      "robot": "Monta la compuerta espacial con dos motores (puertos A y F), sensor de fuerza en el puerto B, sensor de color en el puerto C y sensor de distancia en el puerto D (recurso adaptado de Escuela 4.0, Generalitat Valenciana, CC BY-SA 4.0). Configura A+F como motores de movimiento. Con los brazos desacoplados, comprueba que un movimiento hacia delante hace girar A en sentido antihorario y F en sentido horario antes de ensamblar la hoja en posición cerrada.",
+      "duration": "45–50 min",
+      "cycle": "Tercer ciclo",
+      "exercises": [
+        {
+          "id": "sp-comportes-espacials-1",
+          "title": "Apertura con sensor de fuerza B",
+          "prompt": "Programa la apertura de la compuerta cuando se pulsa el sensor de fuerza B: luz verde, flecha arriba en la matriz, nota 67, apertura de 90° con la pareja A+F, pausa de 2 s, nota 60 y cierre a 0°.",
+          "project": "airlock",
+          "ports": {
+            "motor": "A",
+            "color": "C",
+            "distance": "D"
+          },
+          "drawProgram": true,
+          "starter": [
+            {
+              "type": "setMovementMotors",
+              "leftPort": "A",
+              "rightPort": "F"
+            },
+            {
+              "type": "setMovementSpeed",
+              "movementSpeed": 60
+            },
+            {
+              "type": "waitUntil",
+              "predicate": {
+                "type": "force",
+                "state": "pressed"
+              }
+            },
+            {
+              "type": "hubLight",
+              "color": "green"
+            },
+            {
+              "type": "moveFor",
+              "direction": "forward",
+              "amount": 90,
+              "motionUnit": "degrees"
+            }
+          ],
+          "solution": [
+            {
+              "type": "setMovementMotors",
+              "leftPort": "A",
+              "rightPort": "F"
+            },
+            {
+              "type": "setMovementSpeed",
+              "movementSpeed": 60
+            },
+            {
+              "type": "waitUntil",
+              "predicate": {
+                "type": "force",
+                "state": "pressed"
+              }
+            },
+            {
+              "type": "hubLight",
+              "color": "green"
+            },
+            {
+              "type": "matrixOn",
+              "matrix": "0010001110101010010000100"
+            },
+            {
+              "type": "beepFor",
+              "note": 67,
+              "seconds": 0.2
+            },
+            {
+              "type": "moveFor",
+              "direction": "forward",
+              "amount": 90,
+              "motionUnit": "degrees"
+            },
+            {
+              "type": "wait",
+              "seconds": 2
+            },
+            {
+              "type": "matrixOff"
+            },
+            {
+              "type": "beepFor",
+              "note": 60,
+              "seconds": 0.2
+            },
+            {
+              "type": "moveFor",
+              "direction": "backward",
+              "amount": 90,
+              "motionUnit": "degrees"
+            },
+            {
+              "type": "hubLight",
+              "color": "none"
+            }
+          ],
+          "environment": {
+            "present": true,
+            "distance": 35,
+            "force": 0,
+            "color": "none",
+            "left": false,
+            "right": false
+          },
+          "actions": [
+            {
+              "at": 0.2,
+              "set": {
+                "force": 5
+              }
+            },
+            {
+              "at": 0.6,
+              "set": {
+                "force": 0
+              }
+            }
+          ],
+          "seconds": 1.8,
+          "expected": {
+            "airlockState": "Oberta",
+            "hubColor": "green",
+            "pixelsOn": 9,
+            "airlockAngle": 90
+          },
+          "answer": "Al pulsar el sensor de fuerza B, el hub se ilumina de verde, muestra la flecha en la matriz (9 píxeles), hace sonar la nota 67. La pareja A+F abre la compuerta 90° antes de cerrar pasados 2 segundos."
+        },
+        {
+          "id": "sp-comportes-espacials-2",
+          "title": "Apertura automática por distancia D < 10 cm",
+          "prompt": "El sensor de distancia D activa la comporta demasiado lejos y con el comparador equivocado. Corrige la condición para que abra solo cuando el objeto esté a menos de 10 cm.",
+          "project": "airlock",
+          "ports": {
+            "motor": "A",
+            "color": "C",
+            "distance": "D"
+          },
+          "drawProgram": true,
+          "starter": [
+            {
+              "type": "setMovementMotors",
+              "leftPort": "A",
+              "rightPort": "F"
+            },
+            {
+              "type": "setMovementSpeed",
+              "movementSpeed": 60
+            },
+            {
+              "type": "waitUntil",
+              "predicate": {
+                "type": "distance",
+                "port": "D",
+                "compare": ">",
+                "threshold": 25,
+                "unit": "cm"
+              }
+            },
+            {
+              "type": "hubLight",
+              "color": "green"
+            },
+            {
+              "type": "moveFor",
+              "direction": "forward",
+              "amount": 90,
+              "motionUnit": "degrees"
+            },
+            {
+              "type": "wait",
+              "seconds": 2
+            },
+            {
+              "type": "moveFor",
+              "direction": "backward",
+              "amount": 90,
+              "motionUnit": "degrees"
+            },
+            {
+              "type": "hubLight",
+              "color": "none"
+            }
+          ],
+          "solution": [
+            {
+              "type": "setMovementMotors",
+              "leftPort": "A",
+              "rightPort": "F"
+            },
+            {
+              "type": "setMovementSpeed",
+              "movementSpeed": 60
+            },
+            {
+              "type": "waitUntil",
+              "predicate": {
+                "type": "distance",
+                "port": "D",
+                "compare": "<",
+                "threshold": 10,
+                "unit": "cm"
+              }
+            },
+            {
+              "type": "hubLight",
+              "color": "green"
+            },
+            {
+              "type": "moveFor",
+              "direction": "forward",
+              "amount": 90,
+              "motionUnit": "degrees"
+            },
+            {
+              "type": "wait",
+              "seconds": 2
+            },
+            {
+              "type": "moveFor",
+              "direction": "backward",
+              "amount": 90,
+              "motionUnit": "degrees"
+            },
+            {
+              "type": "hubLight",
+              "color": "none"
+            }
+          ],
+          "environment": {
+            "present": true,
+            "distance": 35,
+            "force": 0,
+            "color": "none",
+            "left": false,
+            "right": false
+          },
+          "actions": [
+            {
+              "at": 0.2,
+              "set": {
+                "distance": 8
+              }
+            }
+          ],
+          "seconds": 1.8,
+          "expected": {
+            "airlockState": "Oberta",
+            "hubColor": "green",
+            "airlockAngle": 90
+          },
+          "answer": "Sustituimos la condición por “D · distancia < 10 cm”: hasta que la nave o el astronauta no baja de 10 cm, la compuerta permanece cerrada a 0°."
+        },
+        {
+          "id": "sp-comportes-espacials-3",
+          "title": "Control de acceso con sensor de color C",
+          "prompt": "Completa el programa: si el sensor C detecta verde, abre 90°, espera 2 segundos y cierra; si detecta rojo, mantén la compuerta cerrada, enciende la luz roja y haz un aviso acústico.",
+          "project": "airlock",
+          "ports": {
+            "motor": "A",
+            "color": "C",
+            "distance": "D"
+          },
+          "drawProgram": true,
+          "starter": [
+            {
+              "type": "setMovementMotors",
+              "leftPort": "A",
+              "rightPort": "F"
+            },
+            {
+              "type": "setMovementSpeed",
+              "movementSpeed": 60
+            },
+            {
+              "type": "if",
+              "predicate": {
+                "type": "color",
+                "port": "C",
+                "color": "green"
+              },
+              "then": [
+                {
+                  "type": "hubLight",
+                  "color": "green"
+                },
+                {
+                  "type": "moveFor",
+                  "direction": "forward",
+                  "amount": 90,
+                  "motionUnit": "degrees"
+                }
+              ],
+              "else": []
+            }
+          ],
+          "solution": [
+            {
+              "type": "setMovementMotors",
+              "leftPort": "A",
+              "rightPort": "F"
+            },
+            {
+              "type": "setMovementSpeed",
+              "movementSpeed": 60
+            },
+            {
+              "type": "if",
+              "predicate": {
+                "type": "color",
+                "port": "C",
+                "color": "green"
+              },
+              "then": [
+                {
+                  "type": "hubLight",
+                  "color": "green"
+                },
+                {
+                  "type": "moveFor",
+                  "direction": "forward",
+                  "amount": 90,
+                  "motionUnit": "degrees"
+                },
+                {
+                  "type": "wait",
+                  "seconds": 2
+                },
+                {
+                  "type": "moveFor",
+                  "direction": "backward",
+                  "amount": 90,
+                  "motionUnit": "degrees"
+                }
+              ],
+              "else": [
+                {
+                  "type": "if",
+                  "predicate": {
+                    "type": "color",
+                    "port": "C",
+                    "color": "red"
+                  },
+                  "then": [
+                    {
+                      "type": "hubLight",
+                      "color": "red"
+                    },
+                    {
+                      "type": "beepFor",
+                      "note": 55,
+                      "seconds": 0.3
+                    }
+                  ],
+                  "else": []
+                }
+              ]
+            }
+          ],
+          "environment": {
+            "present": false,
+            "distance": 35,
+            "force": 0,
+            "color": "red",
+            "left": false,
+            "right": false
+          },
+          "seconds": 1,
+          "expected": {
+            "airlockState": "Tancada",
+            "hubColor": "red",
+            "running": false,
+            "airlockAngle": 0
+          },
+          "answer": "En la rama verde, añadimos una espera de 2 segundos y el movimiento inverso de 90° para cerrar. En la rama «si no», comprobamos el rojo, encendemos la luz roja y hacemos sonar la nota 55."
+        }
+      ]
+    }
+  ]
+}

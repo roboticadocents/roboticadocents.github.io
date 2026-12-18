@@ -1,0 +1,98 @@
+{
+  "type": "robotica-spike-prime",
+  "version": 2,
+  "scenario": "centrifuge",
+  "ports": {
+    "motor": "D",
+    "color": "C",
+    "distance": "D"
+  },
+  "activity": {
+    "slug": "sp-entrenament-astronautes",
+    "exercise": 2
+  },
+  "program": [
+    {
+      "type": "setSpeed",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 20,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "port": "D",
+      "distancePort": "D",
+      "id": "sp-39"
+    },
+    {
+      "type": "motorFor",
+      "angle": 90,
+      "direction": "clockwise",
+      "speed": 30,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "port": "D",
+      "amount": 2,
+      "motionUnit": "rotations",
+      "distancePort": "D",
+      "id": "sp-40"
+    },
+    {
+      "type": "setSpeed",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 50,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "port": "D",
+      "distancePort": "D",
+      "id": "sp-41"
+    },
+    {
+      "type": "motorFor",
+      "angle": 90,
+      "direction": "clockwise",
+      "speed": 30,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "port": "D",
+      "amount": 2,
+      "motionUnit": "rotations",
+      "distancePort": "D",
+      "id": "sp-42"
+    }
+  ],
+  "emptyProgram": false,
+  "environment": {
+    "present": false,
+    "distance": 80,
+    "force": 0,
+    "color": "none",
+    "left": false,
+    "right": false,
+    "capsulePos": "far"
+  }
+}
