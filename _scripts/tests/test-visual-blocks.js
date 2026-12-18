@@ -63,7 +63,7 @@ for (const name of fs.readdirSync(path.join(root, '_content/tutorials'))) {
     diagrams++;
   }
 }
-assert.ok(diagrams >= 19);
+assert.ok(diagrams >= 18); // El tutorial actualizado de Codey ya no usa un bloque mBlock incrustado.
 assert.ok(tangibleDiagrams >= 23);
 for (const code of Object.values(SAMPLES)) {
   assert.doesNotMatch(labels(renderScratchBlocks(code)), /\b(?:quan|mostra|sempre|aleshores|graus|durant|segons|amb|rotacions|detectat)\b/);

@@ -18,9 +18,9 @@ Es **una misma actividad con tres entornos**, con tres ejercicios compartidos. S
 
 ## 🧰 Materiales y preparación
 
-- [Ficha del alumnado (PDF, 2 páginas A4)](_assets/activitats/kits/cr-depura-el-codi.pdf).
-- [Recopilatorio de las ocho actividades (PDF, 16 páginas A4)](_assets/activitats/kits/cr-fitxes-tres-entorns.pdf).
-- [Solucionario separado del profesorado (PDF, 8 páginas A4)](_assets/activitats/kits/cr-solucions-tres-entorns.pdf).
+- [Ficha del alumnado (PDF, 4 páginas A4)](_assets/activitats/kits/cr-depura-el-codi.pdf).
+- [Recopilación de las 9 actividades (PDF, 36 páginas A4)](_assets/activitats/kits/cr-fitxes-tres-entorns.pdf).
+- [Solucionario separado del profesorado (PDF, 27 páginas A4)](_assets/activitats/kits/cr-solucions-tres-entorns.pdf).
 - **Papel:** lápiz, goma y ficha. No hace falta robot ni dispositivo; las lecturas dadas son datos de la prueba.
 - **Simulador:** navegador con el [simulador de Codey Rocky](/sim/index.html?robot=codey-rocky&activity=cr-depura-el-codigo&exercise=1). Cada enlace carga las piezas iniciales y el escenario del ejercicio.
 - **Robot:** Codey Rocky, mBlock, cable o conexión disponible, y los materiales de la prueba. Los JSON son del simulador: en el robot se reconstruyen las mismas piezas en mBlock.

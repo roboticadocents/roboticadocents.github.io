@@ -1,0 +1,102 @@
+{
+  "type": "robotica-spike-prime",
+  "version": 2,
+  "scenario": "",
+  "ports": {
+    "motor": "A",
+    "color": "C",
+    "distance": "D"
+  },
+  "activity": {
+    "slug": "sp-depura-el-mecanisme",
+    "exercise": 2
+  },
+  "program": [
+    {
+      "type": "setSpeed",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 60,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "port": "A",
+      "distancePort": "D",
+      "id": "sp-28"
+    },
+    {
+      "type": "if",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 30,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [
+        {
+          "type": "motor",
+          "angle": 90,
+          "direction": "shortest",
+          "speed": null,
+          "seconds": 1,
+          "count": 3,
+          "compare": "<",
+          "threshold": 30,
+          "unit": "cm",
+          "body": [],
+          "then": [],
+          "else": [],
+          "port": "A",
+          "distancePort": "D",
+          "id": "sp-29"
+        }
+      ],
+      "else": [
+        {
+          "type": "motor",
+          "angle": 0,
+          "direction": "shortest",
+          "speed": null,
+          "seconds": 1,
+          "count": 3,
+          "compare": "<",
+          "threshold": 30,
+          "unit": "cm",
+          "body": [],
+          "then": [],
+          "else": [],
+          "port": "A",
+          "distancePort": "D",
+          "id": "sp-30"
+        }
+      ],
+      "port": "A",
+      "distancePort": "D",
+      "predicate": {
+        "type": "distance",
+        "port": "D",
+        "compare": ">",
+        "threshold": 30,
+        "unit": "cm"
+      },
+      "id": "sp-31"
+    }
+  ],
+  "emptyProgram": false,
+  "environment": {
+    "present": true,
+    "distance": 20,
+    "force": 0,
+    "color": "none",
+    "left": false,
+    "right": false
+  }
+}

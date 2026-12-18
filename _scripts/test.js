@@ -41,6 +41,7 @@ function main() {
   runStep('Proves del bloqueig del build', process.execPath, [path.join(TESTS_DIR, 'test-build-lock.js')]);
   runStep('Validació de pàgines HTML i enllaços', 'python3', [path.join(TESTS_DIR, 'check-static-site.py')]);
   runStep('Diagramas de programación en castellano', process.execPath, [path.join(TESTS_DIR, 'test-visual-blocks.js')]);
+  runStep('Coherencia de las fichas castellanas', process.execPath, [path.join(TESTS_DIR, 'test-fichas-castellano.js')]);
   runStep('Secuencias de bloques tangibles', process.execPath, [path.join(TESTS_DIR, 'test-tangible-blocks.js')]);
   runStep('Control de traducción del pseudocódigo', process.execPath, [path.join(TESTS_DIR, 'test-qa-es.js')]);
   runStep('Proves del pipeline Markdown → HTML semàntic', process.execPath, [path.join(TESTS_DIR, 'test-markdown-renderer.js')]);

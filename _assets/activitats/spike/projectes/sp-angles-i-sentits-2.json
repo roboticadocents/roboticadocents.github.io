@@ -1,0 +1,59 @@
+{
+  "type": "robotica-spike-prime",
+  "version": 2,
+  "scenario": "",
+  "ports": {
+    "motor": "A",
+    "color": "C",
+    "distance": "D"
+  },
+  "activity": {
+    "slug": "sp-angles-i-sentits",
+    "exercise": 2
+  },
+  "program": [
+    {
+      "type": "setSpeed",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 50,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "port": "A",
+      "distancePort": "D",
+      "id": "sp-5"
+    },
+    {
+      "type": "motor",
+      "angle": 270,
+      "direction": "clockwise",
+      "speed": null,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "port": "A",
+      "distancePort": "D",
+      "id": "sp-6"
+    }
+  ],
+  "emptyProgram": false,
+  "environment": {
+    "present": false,
+    "distance": 80,
+    "force": 0,
+    "color": "none",
+    "left": false,
+    "right": false
+  }
+}

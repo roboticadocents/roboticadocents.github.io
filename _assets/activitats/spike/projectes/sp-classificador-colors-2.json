@@ -1,0 +1,121 @@
+{
+  "type": "robotica-spike-prime",
+  "version": 2,
+  "scenario": "sorter",
+  "ports": {
+    "motor": "E",
+    "color": "A",
+    "distance": "D"
+  },
+  "activity": {
+    "slug": "sp-classificador-colors",
+    "exercise": 2
+  },
+  "program": [
+    {
+      "type": "barChange",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 30,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "color": "green",
+      "delta": 2,
+      "port": "A",
+      "distancePort": "D",
+      "id": "sp-83"
+    },
+    {
+      "type": "barChange",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 30,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "color": "red",
+      "delta": 1,
+      "port": "A",
+      "distancePort": "D",
+      "id": "sp-84"
+    },
+    {
+      "type": "ifThen",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 30,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [
+        {
+          "type": "hubLight",
+          "angle": 90,
+          "direction": "shortest",
+          "speed": 30,
+          "seconds": 1,
+          "count": 3,
+          "compare": "<",
+          "threshold": 30,
+          "unit": "cm",
+          "body": [],
+          "then": [],
+          "else": [],
+          "color": "blue",
+          "port": "A",
+          "distancePort": "D",
+          "id": "sp-85"
+        },
+        {
+          "type": "matrixOn",
+          "angle": 90,
+          "direction": "shortest",
+          "speed": 30,
+          "seconds": 1,
+          "count": 3,
+          "compare": "<",
+          "threshold": 30,
+          "unit": "cm",
+          "body": [],
+          "then": [],
+          "else": [],
+          "matrix": "1111111111111111111111111",
+          "port": "A",
+          "distancePort": "D",
+          "id": "sp-86"
+        }
+      ],
+      "else": [],
+      "port": "A",
+      "distancePort": "D",
+      "predicate": {
+        "type": "force",
+        "state": "pressed"
+      },
+      "id": "sp-87"
+    }
+  ],
+  "emptyProgram": false,
+  "environment": {
+    "present": false,
+    "distance": 80,
+    "force": 5,
+    "color": "none",
+    "left": false,
+    "right": false
+  }
+}

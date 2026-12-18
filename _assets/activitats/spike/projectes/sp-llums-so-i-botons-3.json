@@ -1,0 +1,83 @@
+{
+  "type": "robotica-spike-prime",
+  "version": 2,
+  "scenario": "",
+  "ports": {
+    "motor": "A",
+    "color": "C",
+    "distance": "D"
+  },
+  "activity": {
+    "slug": "sp-llums-so-i-botons",
+    "exercise": 3
+  },
+  "program": [
+    {
+      "type": "waitUntil",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 30,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "port": "A",
+      "distancePort": "D",
+      "predicate": {
+        "type": "button",
+        "button": "left",
+        "state": "pressed"
+      },
+      "id": "sp-12"
+    },
+    {
+      "type": "hubLight",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 30,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "color": "green",
+      "port": "A",
+      "distancePort": "D",
+      "id": "sp-13"
+    },
+    {
+      "type": "matrixOn",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 30,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "matrix": "0000000001000101010001000",
+      "port": "A",
+      "distancePort": "D",
+      "id": "sp-14"
+    }
+  ],
+  "emptyProgram": false,
+  "environment": {
+    "present": false,
+    "distance": 80,
+    "force": 0,
+    "color": "none",
+    "left": false,
+    "right": false
+  }
+}

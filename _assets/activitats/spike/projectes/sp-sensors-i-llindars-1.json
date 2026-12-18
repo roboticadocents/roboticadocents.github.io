@@ -1,0 +1,102 @@
+{
+  "type": "robotica-spike-prime",
+  "version": 2,
+  "scenario": "",
+  "ports": {
+    "motor": "A",
+    "color": "C",
+    "distance": "D"
+  },
+  "activity": {
+    "slug": "sp-sensors-i-llindars",
+    "exercise": 1
+  },
+  "program": [
+    {
+      "type": "setSpeed",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 60,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [],
+      "else": [],
+      "port": "A",
+      "distancePort": "D",
+      "id": "sp-15"
+    },
+    {
+      "type": "if",
+      "angle": 90,
+      "direction": "shortest",
+      "speed": 30,
+      "seconds": 1,
+      "count": 3,
+      "compare": "<",
+      "threshold": 30,
+      "unit": "cm",
+      "body": [],
+      "then": [
+        {
+          "type": "motor",
+          "angle": 90,
+          "direction": "shortest",
+          "speed": null,
+          "seconds": 1,
+          "count": 3,
+          "compare": "<",
+          "threshold": 30,
+          "unit": "cm",
+          "body": [],
+          "then": [],
+          "else": [],
+          "port": "A",
+          "distancePort": "D",
+          "id": "sp-16"
+        }
+      ],
+      "else": [
+        {
+          "type": "motor",
+          "angle": 30,
+          "direction": "shortest",
+          "speed": null,
+          "seconds": 1,
+          "count": 3,
+          "compare": "<",
+          "threshold": 30,
+          "unit": "cm",
+          "body": [],
+          "then": [],
+          "else": [],
+          "port": "A",
+          "distancePort": "D",
+          "id": "sp-17"
+        }
+      ],
+      "port": "A",
+      "distancePort": "D",
+      "predicate": {
+        "type": "distance",
+        "port": "D",
+        "compare": "<",
+        "threshold": 20,
+        "unit": "cm"
+      },
+      "id": "sp-18"
+    }
+  ],
+  "emptyProgram": false,
+  "environment": {
+    "present": true,
+    "distance": 25,
+    "force": 0,
+    "color": "none",
+    "left": false,
+    "right": false
+  }
+}

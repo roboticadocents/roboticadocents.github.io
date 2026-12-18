@@ -156,7 +156,16 @@
       "cr-depura-el-codi": "cr-depura-el-codigo",
       "cr-prediu-el-resultat": "cr-predice-el-resultado",
       "cr-respon-als-sensors": "cr-responde-a-los-sensores",
-      "cr-segueix-la-vora": "cr-sigue-el-borde"
+      "cr-segueix-la-vora": "cr-sigue-el-borde",
+      "cr-moviment-discret-continu": "cr-movimiento-discreto-continuo",
+      "sp-comportes-espacials": "sp-comportes-espacials",
+      "sp-entrenament-astronautes": "sp-entrenament-astronautes",
+      "sp-sinia-i-carreto": "sp-sinia-i-carreto",
+      "sp-depura-el-mecanisme": "sp-depura-el-mecanisme",
+      "sp-sensors-i-llindars": "sp-sensors-i-llindars",
+      "sp-angles-i-sentits": "sp-angles-i-sentits",
+      "sp-classificador-colors": "sp-classificador-colors",
+      "sp-llums-so-i-botons": "sp-llums-so-i-botons"
     },
     "tutorial": {
       "ce-bifurcacions": "ce-bifurcaciones",
